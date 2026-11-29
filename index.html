@@ -97,6 +97,7 @@ html:has(body.linked),body.linked{overflow:hidden}
 body.linked #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:60;box-shadow:none}
 body.linked #exit,body.linked #hud,body.linked #hudShow,body.linked #fsNote,body.linked #tapQ,body.linked #tapGo,body.linked #tapX,body.linked #tapPad,body.linked #tapI,body.linked #actBar,body.linked #resCard,body.linked #pipBtns{display:none!important}
 body.linked:not(.ptouch) #tapL{display:none!important}
+body.linked #setupSheet{z-index:450}
 #linkOv{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;color:#cfcfcf;font:500 17px/1.5 system-ui}
 #linkOv[hidden]{display:none}
 #linkOv .lkbox{max-width:520px;text-align:center}
@@ -7959,13 +7960,17 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   function linkControls(){ const groups=[{g:"Test",c:lkGroup($("ctlBase")).concat(lkGroup($("ctlTest")))}];
     const fb=$("filtBlock"); if(fb&&!fb.hidden) groups.push({g:"Glasses calibration",c:lkGroup(fb)});
     const ss=$("setupSheet"); if(ss){ const scr=ss.querySelector('[data-sp="scr"]'), gl=ss.querySelector('[data-sp="gl"]'); groups.push({g:"Tablet screen",c:lkGroup(scr,true)}); groups.push({g:"Glasses",c:lkGroup(gl,true)}); }
-    const extra=[]; ["check","clrBtn"].forEach(id=>{ const b=$(id); if(b&&!b.closest("[hidden]")) extra.push({k:"btn",r:lkRef(b),t:b.textContent.trim(),p:b.getAttribute("aria-pressed")==="true"}); });
+    const extra=[]; ["clrBtn"].forEach(id=>{ const b=$(id); if(b&&!b.closest("[hidden]")) extra.push({k:"btn",r:lkRef(b),t:b.textContent.trim(),p:b.getAttribute("aria-pressed")==="true"}); });
     if(extra.length) groups[0].c.push({l:"",it:extra});
     return groups; }
   function linkAnswers(){ let c=null; try{ const f=TAPS[S.mode]; c=f?f():null; }catch(e){}
     const acts=(()=>{ try{ return window.__tapActs?window.__tapActs():[]; }catch(e){ return []; } })();
     if(!c) return {acts};
     return {run:!!c.run,ans:c.ans!==false,start:c.start||null,z:c.z||[],x:c.x||[],pad:c.pad||[],show:c.show?c.show():null,how:c.how||"",v:!!c.v,hold:!!c.hold,acts}; }
+  function linkOvEl(){ const els=[...document.body.children].filter(e=>{ if(e.id==="linkOv"||e.hidden) return false; const cs=getComputedStyle(e); return cs.position==="fixed"&&cs.display!=="none"&&(+cs.zIndex||0)>=300; }); return els[els.length-1]||null; }
+  const LK_OV_NAME={ccCal:"Screen colour calibration",leakOv:"Leak check"};
+  function linkOvInfo(){ const e=linkOvEl(); if(!e) return null; const bs=[...e.querySelectorAll("button")].filter(b=>b.offsetParent!==null);
+    return {id:e.id||"",name:LK_OV_NAME[e.id]||(bs.some(b=>/pedestal|inside/.test(b.textContent))?"Leak tuner (glasses)":"Calibration screen"),b:bs.map(b=>b.textContent.trim())}; }
   function linkExtra(){ const m=S.mode;
     try{
       if(m==="i"){ const p=PIP.active&&PIP.set?PIP.set[PIP.i]:null; return {active:PIP.active,i:PIP.i,n:PIP.set?PIP.set.length:0,set:S.pipSet||"screen",buf:PIP.buf,
@@ -7984,7 +7989,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     LINK.stT=setTimeout(()=>{ LINK.stT=0; const M_=TMETA[S.mode]||{}; const warn=[...($("warn").hidden?[]:[$("warn")])].map(w=>w.innerText.trim()).filter(Boolean);
       const st={mode:S.mode,name:M_.n||S.mode,group:M_.g||"",eye:S.eye[S.mode]||"",eyeLbl:($("eyeLbl")||{}).textContent||"",dist:S.dist[S.mode],hud:$("hud").innerHTML,readout:$("readout").innerHTML,warn,
         steps:$("steps").innerHTML,tbl:$("readTbl").innerHTML,ctl:linkControls(),ans:linkAnswers(),x:linkExtra(),opt:{ptouch:LINK.ptouch,live:LINK.live},armed:LINK.armed,code:S.linkCode||"",
-        rg:RG_MODES.includes(S.mode),cal:!!S.nullOn};
+        rg:RG_MODES.includes(S.mode),cal:!!S.nullOn,ov:linkOvInfo(),check:!!S.check,setup:!($("setupSheet")||{}).hidden};
       // send only the parts that changed
       const diff={}; let n=0; for(const k in st){ const v=JSON.stringify(st[k]); if(force||LINK.last[k]!==v){ diff[k]=st[k]; LINK.last[k]=v; n++; } }
       if(n) linkSend({t:"state",s:diff,full:!!force});
@@ -8039,7 +8044,25 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     else if(t==="opt"){ if(m.ptouch!=null) LINK.ptouch=!!m.ptouch; if(m.live) LINK.live=String(m.live); document.body.classList.toggle("ptouch",LINK.ptouch); linkState(true); linkSnapSoon(true); }
     else if(t==="code"){ S.linkCode=String(m.v||"").slice(0,40).replace(/[^\w .\-#/]/g,""); save(); linkState(true); }
     else if(t==="log"){ const n=$("logNote"), old=n.value; n.value=((S.linkCode?`[${S.linkCode}] `:"")+String(m.note||"")).slice(0,300); logAdd(); n.value=old; const e=S.log[S.log.length-1]; linkSend({t:"logged",e,code:S.linkCode||""}); }
-    else if(t==="stopall"){ try{ stopAllTests(); }catch(e){} draw(); }
+    else if(t==="stopall"){ let what=""; try{ const f=TAPS[S.mode], c=f?f():null; if(c&&c.run) what=(TMETA[S.mode]||{}).n||S.mode; }catch(e){}
+      const ov=linkOvEl(); if(ov){ const cb=[...ov.querySelectorAll("button")].find(b=>/^cancel$/i.test(b.textContent.trim())); LINK.synth=true; try{ if(cb) cb.click(); else ov.remove(); } finally { LINK.synth=false; } what=what||"calibration screen"; }
+      if(S.check){ $("check").click(); what=what||"glasses calibration"; }
+      try{ stopAllTests(); }catch(e){} draw(); linkSend({t:"stopped",what}); setTimeout(()=>linkState(true),60); }
+    else if(t==="ovclick"){ const ov=linkOvEl(); if(!ov) return; const bs=[...ov.querySelectorAll("button")].filter(b=>b.offsetParent!==null), b=bs[+m.i];
+      if(b&&b.textContent.trim()===String(m.label||b.textContent.trim())){ LINK.synth=true; try{ b.click(); } finally { LINK.synth=false; } } setTimeout(()=>linkState(true),60); }
+    else if(t==="ovclose"){ const ov=linkOvEl(); if(ov){ const cb=[...ov.querySelectorAll("button")].find(b=>/^cancel$/i.test(b.textContent.trim())); if(cb) cb.click(); else ov.remove(); } setTimeout(()=>linkState(true),60); }
+    else if(t==="cal"){ const a=String(m.a||"");
+      const toRG=()=>{ if(!RG_MODES.includes(S.mode)){ const b=document.querySelector('#nav .nb [data-m="W"]'); if(b) b.click(); } };
+      if(a==="glasses"){ toRG(); if(!S.check) $("check").click(); }
+      else if(a==="glassesDone"){ if(S.check) $("check").click(); }
+      else if(a==="tuner"){ toRG(); $("leakTune").click(); }
+      else if(a==="leak"){ $("leakChk").click(); }
+      else if(a==="colour"){ ccCalibrate("quick"); }
+      else if(a==="curve"){ ccCalibrate("curve"); }
+      else if(a==="rglum"){ $("rgLumBtn").click(); }
+      else if(a==="screen"){ const sh=$("setupSheet"); if(sh&&sh.hidden) $("setupBtn").click(); const tb=document.querySelector('[data-st="scr"]'); if(tb) tb.click(); const cd=$("cardDet"); if(cd) cd.open=true; }
+      else if(a==="screenDone"){ const sh=$("setupSheet"); if(sh&&!sh.hidden) $("setupClose").click(); }
+      setTimeout(()=>linkState(true),80); }
     else if(t==="hello"){ linkHello(); linkState(true); linkSnapSoon(true); }
     else if(t==="snap"){ const lv=LINK.live; LINK.live="all"; linkSnap().finally(()=>{ LINK.live=lv; }); }
     else if(t==="reload") location.reload();

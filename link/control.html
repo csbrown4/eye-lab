@@ -114,6 +114,7 @@ svg.sch{width:100%;max-width:300px;background:#0b0b0b;border-radius:10px}
       </div>
       <div id="warn"></div>
     </section>
+    <section class="card" id="ovCard" hidden style="border-color:var(--fg)"><h2 id="ovName">On the tablet now</h2><p class="hint" style="margin:0 0 8px">The person wearing the glasses looks at the tablet and tells you what they see; these press the tablet's own buttons.</p><div class="row" id="ovBtns"></div></section>
     <section class="card" id="panelCard">
       <h2 id="panelTitle">Answers</h2>
       <div id="panel"><p class="muted">Pick a test on the left.</p></div>
@@ -130,6 +131,12 @@ svg.sch{width:100%;max-width:300px;background:#0b0b0b;border-radius:10px}
     </section>
   </main>
   <aside id="side2">
+    <section class="card"><h2>Calibration</h2>
+      <div class="row"><button type="button" data-cal="screen" id="calScr" class="pri">Screen size</button><span class="hint">Pick the tablet below, or open the bank-card check on the tablet.</span></div>
+      <div id="scrBox" class="ctl" style="margin:8px 0 10px"></div>
+      <div class="row"><button type="button" data-cal="glasses" id="calGl">Calibrate glasses</button><button type="button" data-cal="tuner">Leak tuner</button><button type="button" data-cal="leak">Leak check</button></div>
+      <div class="row"><button type="button" data-cal="colour">Screen colour (quick)</button><button type="button" data-cal="curve">Tone curve</button><button type="button" data-cal="rglum">Red/green brightness</button></div>
+      <p class="hint" style="margin:8px 0 0">Once per tablet (and per pair of glasses). Calibrate glasses shows its sliders below under <i>Glasses calibration</i>; the others open a screen on the tablet whose buttons appear above the answers.</p></section>
     <section class="card"><h2>Settings on the tablet</h2><div id="ctl" class="ctl"></div><div id="ctlMore"></div></section>
     <section class="card"><h2>Result</h2><div id="readout" class="muted">–</div>
       <div class="row" style="margin-top:10px"><input id="note" type="text" maxlength="200" placeholder="note (optional)" style="flex:1"><button type="button" id="logBtn">Log this result</button></div></section>
@@ -174,6 +181,7 @@ function onMsg(m){
   else if(m.t==="plate"){ PLATE={i:m.i,img:m.img}; if(ST.mode==="i") renderPanel(); }
   else if(m.t==="result"){ addLog({when:m.when||Date.now(),code:m.code,name:m.name,eye:m.eye,dist:m.dist,text:m.text,auto:true}); flash("Result recorded: "+m.name); }
   else if(m.t==="logged"&&m.e){ addLog({when:m.e.t,code:m.code,name:m.e.name,eye:m.e.eye,dist:m.e.dist,text:m.e.res,note:m.e.note}); }
+  else if(m.t==="stopped"){ flash(m.what?`Stopped: ${m.what}`:"Nothing was running"); }
   else if(m.t==="stale"){ flash("That answer was for the previous screen and was not used: answer again."); }
   else if(m.t==="err"){ console.warn("tablet:",m.msg); }
 }
@@ -208,6 +216,9 @@ function render(keys){
   if(keys.includes("tbl")) $("tbl").innerHTML=ST.tbl||"";
   if(keys.includes("ctl")) renderCtl();
   if(keys.some(k=>["x","ans","mode","eye","opt"].includes(k))) renderPanel();
+  if(keys.includes("ov")) renderOv();
+  if(keys.includes("setup")){ const b=$("calScr"); b.textContent=ST.setup?"Close the screen check on the tablet":"Screen size"; b.dataset.cal=ST.setup?"screenDone":"screen"; }
+  if(keys.includes("check")){ const b=$("calGl"); b.textContent=ST.check?"Done calibrating glasses":"Calibrate glasses"; b.dataset.cal=ST.check?"glassesDone":"glasses"; b.classList.toggle("on",!!ST.check); }
   if(keys.includes("opt")&&ST.opt){ $("ptouch").checked=!!ST.opt.ptouch; }
 }
 // settings: built from the tablet's own controls; changes go back as {t:"ctl"} / {t:"click"}
@@ -219,13 +230,19 @@ function ctlHTML(rows){ return rows.map(row=>{ const its=row.it.map(c=>{
     const btnOnly=row.it.every(c=>c.k==="btn");
     return `<div>${row.l?`<div class="lab">${esc(row.l)} ${row.u?`<span class="u">${esc(row.u)}</span>`:""}</div>`:""}${btnOnly?`<div class="btns">${its.join("")}</div>`:its.join("")}</div>`; }).join(""); }
 function renderCtl(){ const G=ST.ctl||[]; const sig=JSON.stringify(G); if(sig===ctlSig) return;
-  const host=$("ctl"), more=$("ctlMore"); if(host.contains(document.activeElement)||more.contains(document.activeElement)){ setTimeout(renderCtl,400); return; }
+  const host=$("ctl"), more=$("ctlMore"); if(host.contains(document.activeElement)||more.contains(document.activeElement)||$("scrBox").contains(document.activeElement)){ setTimeout(renderCtl,400); return; }
   ctlSig=sig; const g0=G[0]||{c:[]}; host.innerHTML=ctlHTML(g0.c);
   const openNow=[...more.querySelectorAll("details[open]")].map(d=>d.dataset.g);
-  more.innerHTML=G.slice(1).map(g=>`<details class="sub" data-g="${esc(g.g)}"${openNow.includes(g.g)||g.g==="Glasses calibration"?" open":""}><summary>${esc(g.g)}</summary><div class="ctl" style="margin-top:8px">${ctlHTML(g.c)}</div></details>`).join(""); }
+  const sg=G.find(g=>g.g==="Tablet screen"); $("scrBox").innerHTML=sg?ctlHTML(sg.c.filter(r=>/screen|Diagonal|Shape|Width|Card/i.test(r.l))):"";
+  more.innerHTML=G.slice(1).filter(g=>g.g!=="Tablet screen").map(g=>`<details class="sub" data-g="${esc(g.g)}"${openNow.includes(g.g)||g.g==="Glasses calibration"?" open":""}><summary>${esc(g.g)}</summary><div class="ctl" style="margin-top:8px">${ctlHTML(g.c)}</div></details>`).join(""); }
 document.addEventListener("change",e=>{ const r=e.target.dataset&&e.target.dataset.r; if(!r) return; send({t:"ctl",r,v:e.target.type==="checkbox"?e.target.checked:e.target.value}); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-b]"); if(!b) return; send({t:"click",r:b.dataset.b}); b.blur(); });
 
+// ---------------- calibration screens on the tablet
+function renderOv(){ const o=ST.ov; $("ovCard").hidden=!o; if(!o) return; $("ovName").textContent="On the tablet now: "+o.name;
+  $("ovBtns").innerHTML=(o.b||[]).map((l,i)=>`<button type="button" class="big" data-ov="${i}" data-label="${esc(l)}">${esc(l)}</button>`).join("")+`<button type="button" data-ovclose="1">Close it</button>`; }
+$("ovBtns").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.ovclose) send({t:"ovclose"}); else send({t:"ovclick",i:+b.dataset.ov,label:b.dataset.label}); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-cal]"); if(!b) return; send({t:"cal",a:b.dataset.cal}); b.blur(); });
 // ---------------- answer panels
 // each answer carries the plate / step the console was showing, so a click on a screen that is a moment out of date is refused
 const idxOf=()=>{ const X=ST.x||{}, m=ST.mode; return m==="i"?X.i: m==="D"?X.i: m==="z"?(X.order||[]).length: m==="W"?(X.run?X.i:undefined): m==="r"?X.n: undefined; };

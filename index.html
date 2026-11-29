@@ -92,6 +92,17 @@ main>*{min-width:0}
 #stage{position:relative;height:min(64vh,620px);background:#000;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 body.present #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:60;box-shadow:none}
+/* linked to a computer: the tablet shows the test field only */
+html:has(body.linked),body.linked{overflow:hidden}
+body.linked #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:60;box-shadow:none}
+body.linked #exit,body.linked #hud,body.linked #hudShow,body.linked #fsNote,body.linked #tapQ,body.linked #tapGo,body.linked #tapX,body.linked #tapPad,body.linked #tapI,body.linked #actBar,body.linked #resCard,body.linked #pipBtns{display:none!important}
+body.linked:not(.ptouch) #tapL{display:none!important}
+#linkOv{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;color:#cfcfcf;font:500 17px/1.5 system-ui}
+#linkOv[hidden]{display:none}
+#linkOv .lkbox{max-width:520px;text-align:center}
+#linkOv .lkbox b{font-size:1.25rem;color:#eee}
+#linkOv .lkdim{color:#777;font-size:.9rem}
+#linkOv button{margin-top:10px;background:transparent;color:#888;border:1px solid #444;border-radius:999px;padding:8px 16px;font:600 14px system-ui}
 #exit{display:none}
 body.present.vglive #exit{display:none}
 body.present.vglive #stage{cursor:none}
@@ -441,12 +452,16 @@ body.quiet #tapX.keep{display:flex!important}
         <select id="w4Size"><option value="1">1°</option><option value="2">2°</option><option value="4">4°</option><option value="6">6° (near torch)</option><option value="8">8°</option><option value="10">10°</option></select>
       </label>
       <label data-modes="D">Method
-        <select id="stMethod"><option value="tno">TNO-style: random-dot disc with a gap</option><option value="ring">Contour circles (Randot levels)</option><option value="rds">Random-dot quadrants</option><option value="fine">Fine line stereo (staircase)</option></select>
+        <select id="stMethod"><option value="clin">Clinical, Randot-style (demo, forms, circles)</option><option value="tno">TNO-style: random-dot disc with a gap</option><option value="ring">Contour circles (Randot levels)</option><option value="rds">Random-dot quadrants</option><option value="fine">Fine line stereo (staircase)</option></select>
       </label>
       <label data-modes="D">Eye balance
         <select id="stBal"><option value="auto">Auto, from your eye dominance result</option><option value="0">Off</option><option value="3">Weaken green-lens eye 3 dB</option><option value="6">Weaken green-lens eye 6 dB</option><option value="10">Weaken green-lens eye 10 dB</option><option value="15">Weaken green-lens eye 15 dB</option><option value="-3">Weaken red-lens eye 3 dB</option><option value="-6">Weaken red-lens eye 6 dB</option><option value="-10">Weaken red-lens eye 10 dB</option></select>
       </label>
       <label data-modes="D" class="st-fine">Run<div class="btns"><button type="button" id="fsStart" class="primary">Start (S)</button></div></label>
+      <label data-modes="D" class="st-clin">Run<div class="btns"><button type="button" id="stcGo" class="primary">Start (S)</button><button type="button" id="stcStopB">Stop</button><button type="button" id="stcUndoB">Undo last</button></div></label>
+      <label data-modes="D" class="st-clin">Marks
+        <select id="stPolC"><option value="dark">Dark on a lit field, like the card (recommended)</option><option value="light">Bright on black</option></select>
+      </label>
       <label data-modes="D" class="st-rds">Plate
         <div class="btns"><button type="button" id="stPrev" aria-label="Previous plate">◀</button><button type="button" id="stNext" aria-label="Next plate">▶</button><button type="button" id="stNew">Shuffle</button></div>
       </label>
@@ -611,10 +626,13 @@ body.quiet #tapX.keep{display:flex!important}
         <select id="vfLvl"><option value="0.08">Dim (sensitive)</option><option value="0.2">Medium</option><option value="0.5">Bright (coarse)</option></select>
       </label>
       <label data-modes="_">Run<div class="btns"><button type="button" id="vfGo" class="primary">Start (Enter)</button><button type="button" id="vfStop">Stop</button></div></label>
+      <label data-modes="r">Method
+        <select id="rdMeth"><option value="match">Match between the eyes (recommended)</option><option value="rate">Rating out of 100</option><option value="half">Halves of the field, one eye</option></select>
+      </label>
       <label data-modes="r">Compare
         <select id="rdType"><option value="sat">Red saturation</option><option value="bright">Brightness</option></select>
       </label>
-      <label data-modes="r">Run<div class="btns"><button type="button" id="rdGo" class="primary">Start (S)</button></div></label>
+      <label data-modes="r">Run<div class="btns"><button type="button" id="rdGo" class="primary">Start (S)</button><button type="button" id="rdStopB">Stop</button></div></label>
       <label data-modes="c">Test
         <select id="ctType"><option value="cs">Contrast sensitivity (large letters)</option><option value="lc10">Low-contrast acuity, 10%</option><option value="lc25">Low-contrast acuity, 2.5%</option><option value="lc125">Low-contrast acuity, 1.25% (Sloan)</option></select>
       </label>
@@ -832,6 +850,9 @@ body.quiet #tapX.keep{display:flex!important}
     <label>On-screen keypad <span class="u">(for touch screens: arrows, Space, letters and digits)</span>
       <select id="tpadSel"><option value="0">Off</option><option value="1">On</option></select>
     </label>
+    <label>Link to a computer <span class="u">(USB: the computer runs the tests, the tablet shows only the test)</span>
+      <select id="linkSel"><option value="0">Off</option><option value="1">On</option></select>
+    </label>
     <label>Present full screen using
       <select id="fsMode"><option value="api">Browser full screen (hides the bars)</option><option value="fill">Fill the window (no black flash or notice; bars stay)</option></select>
     </label>
@@ -913,6 +934,7 @@ body.quiet #tapX.keep{display:flex!important}
   if(!S.dPolV2){ S.dPol="light"; S.dkField="dim"; S.dPolV2=true; }
   if(!S.dPol) S.dPol=(S.vgPol==="light"&&S.stPol==="light")?"light":"dark";
   if(!S.stPolV){ S.stPolV=1; if(S.stMethod==="rds"||S.stMethod==="ring") S.stMethod="tno"; S.stPlate=0; }
+  if(!S.stClinV){ S.stClinV=1; S.stMethod="clin"; }
   if(!S.vgV3){ if(S.vgRate===2) S.vgRate=1; S.vgV3=true; }
   if(S.ldFollow==null) S.ldFollow=false; if(!Array.isArray(S.log)) S.log=[]; if(S.ldCal===undefined) S.ldCal=null;
   const save=()=>{try{localStorage.setItem("thor6",JSON.stringify(S))}catch(e){}};
@@ -1735,6 +1757,32 @@ Sheard prism = (2 × phoria − reserve) ÷ 3;  Percival = (greater − 2 × les
   const TT={}; function tClear(k){ (TT[k]||[]).forEach(clearTimeout); TT[k]=[]; } function tAdd(k,f,ms){ (TT[k]=TT[k]||[]).push(setTimeout(f,ms)); }
   // ---- adaptive forced-choice stereo (TNO-style gap disc), aniseikonia and cyclo ----
   // Stereo: 4 alternatives (gap up / right / down / left), QUEST-like threshold on log disparity, guess rate 25%.
+  // ---- clinical stereo, Randot-style: a demonstration, random-dot forms at 500″ and 250″, then contour circles
+  // 400″ → 20″ (the Randot circle levels). The examiner enters what the patient says and it moves on by itself; the
+  // circles stop after two misses in a row and the threshold is the finest level read before that.
+  const STC_SHAPES=["circle","square","triangle","star"], STC_CIRC=[400,200,140,100,70,50,40,30,25,20];
+  const STC={active:false,plates:[],i:0,res:[],done:false,miss:0};
+  function stcStart(){ const P=[{k:"demo",eta:1200,n:3}], used=[]; let last="";
+    [500,500,250,250].forEach(e=>{ let sh; do{ sh=STC_SHAPES[Math.random()*4|0]; }while(sh===last); last=sh; P.push({k:"form",eta:e,shape:sh,n:4}); });
+    STC_CIRC.forEach(e=>P.push({k:"circ",eta:e,odd:Math.random()*3|0,n:3}));
+    P[0].odd=Math.random()*3|0; P.forEach(p=>p.seed=Math.floor(Math.random()*1e9)); STC.plates=P; STC.cache=new Map(); STC.i=0; STC.res=[]; STC.done=false; STC.miss=0; STC.active=true; S.stSeed=Math.floor(Math.random()*1e9); draw(); }
+  function stcStop(){ STC.active=false; }
+  function stcAnswerOf(p){ return p.k==="form"?p.shape:["left","middle","right"][p.odd]; }
+  function stcSummary(res){ const forms=res.filter(r=>r.k==="form"), circ=res.filter(r=>r.k==="circ");
+    // finest correct before the first two misses in a row
+    let thr=null, miss=0; for(const r of circ){ if(r.ok){ thr=r.eta; miss=0; } else { miss++; if(miss>=2) break; } }
+    const f5=forms.filter(r=>r.eta===500), f2=forms.filter(r=>r.eta===250);
+    return {forms:`${forms.filter(r=>r.ok).length}/${forms.length}`, f500:`${f5.filter(r=>r.ok).length}/${f5.length}`, f250:`${f2.filter(r=>r.ok).length}/${f2.length}`, circ:thr, nCirc:circ.length}; }
+  function stcFinish(){ STC.active=false; STC.done=true; const red=S.eye.D, sm=stcSummary(STC.res); S.stcRes=S.stcRes||{};
+    const o=Object.assign({red,dist:S.dist.D,res:STC.res.slice(),when:Date.now()},sm); S.stcRes[S.dist.D+"|"+red]=o; save(); draw(); beep(660,200); try{ linkResult("D",o); }catch(e){} }
+  function stcResp(ans){ if(!STC.active) return; const p=STC.plates[STC.i]; if(!p) return; const ok=ans===stcAnswerOf(p);
+    if(p.k==="demo"){ if(!ok&&!p.again){ p.again=1; p.odd=(p.odd+1+(Math.random()*2|0))%3; p.seed=Math.floor(Math.random()*1e9); draw(); return; } STC.i++; }
+    else { STC.res.push({k:p.k,eta:p.eta,ans,ok,want:stcAnswerOf(p)}); STC.i++;
+      if(p.k==="circ"){ STC.miss=ok?0:STC.miss+1; if(STC.miss>=2){ stcFinish(); return; } } }
+    if(STC.i>=STC.plates.length){ stcFinish(); return; } if(ok) beep(880,40); draw(); }
+  function stcUndo(){ if(!STC.active&&!STC.done) return; if(!STC.res.length) return; const r=STC.res.pop(); STC.i=Math.max(1,STC.i-1); STC.active=true; STC.done=false;
+    // recount the misses in a row
+    let m_=0; for(let i=STC.res.length-1;i>=0&&STC.res[i].k==="circ"&&!STC.res[i].ok;i--) m_++; STC.miss=m_; draw(); }
   const STF={active:false,ad:null,cur:480};
   function stfStart(){ STF.ad=THR({lo:Math.log10(8),hi:Math.log10(1500),n:121,gamma:0.25,beta:3.5,minT:24,maxT:40,sdStop:0.06}); STF.active=true; stfNext(); }
   function stfNext(){ STF.cur=Math.round(Math.pow(10,STF.ad.next())); S.stOdd=Math.floor(Math.random()*4); STF.odd=S.stOdd; S.stSeed=Math.floor(Math.random()*1e9); draw(); }
@@ -1825,16 +1873,69 @@ Sheard prism = (2 × phoria − reserve) ÷ 3;  Percival = (greater − 2 × les
     s+=`<text x="${W_/2-4}" y="${-H_/2+12}" text-anchor="end" font-size="11" style="fill:var(--muted)">${S.eye.v} · as the patient sees it</text></svg>`;
     s+=`<p style="margin:6px 0 0;font-size:.86rem" class="muted">Filled = seen at screening level · amber = missed, seen at maximum (relative) · red square = missed at maximum (absolute) · dashed = expected blind spot. Fixation losses ${FLD.fl}/${FLD.flN}, false positives ${FLD.fp}/${FLD.fpN}.</p>`;
     o.innerHTML=s; }
-  // ---- red desaturation / brightness: two-interval matching between the eyes ----
-  const RD={active:false,ad:null,phase:"",x:0};
-  function rdStart(){ RD.ad = S.rdType==="sat" ? PSE({lo:0,hi:1,n:101,sLo:0.02,sHi:0.4,ns:10,minT:14,maxT:34,sdStop:0.04}) : PSE({lo:-1.3,hi:0.3,n:161,sLo:0.02,sHi:0.5,ns:10,minT:14,maxT:34,sdStop:0.04});
-    RD.active=true; rdTrial(); }
-  function rdStop(){ tClear("rd"); RD.active=false; RD.phase=""; }
-  function rdTrial(){ tClear("rd"); RD.x=RD.ad.next(); RD.phase="ref"; beep(700,90); draw();
-    tAdd("rd",()=>{ RD.phase="switch"; draw(); tAdd("rd",()=>{ RD.phase="test"; beep(990,90); draw(); },900); },1600); }
-  function rdResp(more){ if(!RD.active||RD.phase!=="test") return; RD.ad.update(RD.x,more);
-    if(RD.ad.done()){ const e=RD.ad.est(); S.rdRes=S.rdRes||{}; S.rdRes[S.rdType]={v:S.rdType==="sat"?e.mu:Math.pow(10,e.mu), sd:e.sd, eye:S.eye.r}; rdStop(); save(); draw(); return; }
-    rdTrial(); }
+  // ---- Schober: the examiner moves the red cross until it looks centred; the phoria is minus that offset ----
+  function scPhoria(redEye){ const px=-(+S.scX||0), py=-(+S.scY||0), esoRight=redEye==="OD", greenEye=redEye==="OD"?"OS":"OD";
+    return {h:px===0?0:(px>0)===esoRight?Math.abs(px):-Math.abs(px), v:Math.abs(py), vEye:py>0?redEye:greenEye}; }
+  function scMove(dx,dy){ S.scX=Math.round(((+S.scX||0)+dx)*10)/10; S.scY=Math.round(((+S.scY||0)+dy)*10)/10; save(); draw(); }
+  function scRecord(){ const red=S.eye.S, p=scPhoria(red); S.scRes=S.scRes||{}; const o={h:+p.h.toFixed(1),v:+p.v.toFixed(1),vEye:p.vEye,red,dist:S.dist.S,when:Date.now()}; S.scRes[S.dist.S]=o; save(); draw(); beep(660,120); try{ linkResult("S",o); }catch(e){} }
+  // ---- Worth 4 dot: the examiner records what the patient sees; a run steps the pattern down in size ----
+  const W4={run:false,seq:[],i:0,cur:null};
+  const W4_CODES={"4":"4 dots (fusion)","2":"2 red only","3":"3 green only",a:"alternates 2 and 3",r:"5, red to the right",l:"5, red to the left",v:"5, one colour higher"};
+  function w4Meaning(c,red){ const green=red==="OD"?"OS":"OD", unc=(c==="r")===(red==="OD"); return ({"4":"fusion","2":`${green} suppressed`,"3":`${red} suppressed`,a:"alternating suppression",v:"vertical diplopia"})[c]||(c==="r"||c==="l"?(unc?"uncrossed diplopia (eso)":"crossed diplopia (exo)"):c); }
+  function w4MaxA(){ try{ const vh=$("stage").clientHeight*mmpp(), d=S.dist.W*10; return 2*Math.atan((vh-6)/(2*d))*180/Math.PI; }catch(e){ return 10; } }
+  function w4Start(){ const mx=w4MaxA(); W4.seq=[10,8,6,4,2,1].filter(a=>a<=mx+1e-6); if(!W4.seq.length) W4.seq=[1]; W4.i=0; W4.run=true; W4.cur={id:Date.now(),red:S.eye.W,dist:S.dist.W,res:[]}; S.w4Size=W4.seq[0]; save(); sync(); }
+  function w4Stop(){ W4.run=false; }
+  function w4Summary(o){ if(!o||!o.res.length) return ""; const red=o.red, fus=o.res.filter(r=>r.c==="4").map(r=>r.A), non=o.res.filter(r=>r.c!=="4");
+    const sup=o.res.filter(r=>r.c==="2"||r.c==="3"||r.c==="a"), dip=o.res.filter(r=>"rlv".includes(r.c));
+    let t=o.res.map(r=>`${r.A}°: ${W4_CODES[r.c]}`).join(" · ");
+    if(!non.length) t+=" → <b>fusion at every size</b>";
+    else if(dip.length===o.res.length) t+=` → <b>${w4Meaning(dip[0].c,red)} at every size</b>`;
+    else if(fus.length&&sup.length&&Math.min(...fus)>Math.max(...sup.map(r=>r.A))) t+=` → <b>fuses at ${Math.min(...fus)}° and larger, ${w4Meaning(sup[0].c,red)} at ${Math.max(...sup.map(r=>r.A))}° and smaller</b>: central suppression zone about ${Math.max(...sup.map(r=>r.A))}–${Math.min(...fus)}° across`;
+    else if(sup.length===o.res.length) t+=` → <b>${w4Meaning(sup[0].c,red)} at every size</b>`;
+    return t; }
+  function w4Resp(c){ if(!W4_CODES[c]) return; const A=+S.w4Size, red=S.eye.W;
+    if(!W4.run||!W4.cur){ W4.cur={id:Date.now(),red,dist:S.dist.W,res:[],single:1}; }
+    W4.cur.res=W4.cur.res.filter(r=>r.A!==A); W4.cur.res.push({A,c}); W4.cur.res.sort((p,q)=>q.A-p.A);
+    S.w4Res=S.w4Res||{}; S.w4Res[S.dist.W+"|"+red]=Object.assign({},W4.cur,{when:Date.now()}); beep(820,50);
+    if(W4.run){ W4.i++; if(W4.i>=W4.seq.length){ W4.run=false; beep(660,160); try{ linkResult("W",S.w4Res[S.dist.W+"|"+red]); }catch(e){} } else S.w4Size=W4.seq[W4.i]; }
+    else { try{ linkResult("W",S.w4Res[S.dist.W+"|"+red]); }catch(e){} }
+    save(); sync(); }
+  // ---- red desaturation / brightness: observer-led comparison between the eyes (no timing) ----
+  // match: one disc. The suspected eye always sees full red; the better eye sees the same red mixed toward grey of equal
+  //   luminance (only saturation changes). The examiner swaps the occluder (Space), the patient says which eye's disc
+  //   looked redder, the better eye's level steps down or up (10%, then 5% after the first reversal) until they look the
+  //   same. Result: the suspected eye sees red as X% of the better eye.
+  // rate:  the classic bedside question with a standard target: "if this eye's red is 100, what is the other?"
+  // half:  two discs either side of fixation in ONE eye; the redder half is turned down until both halves match
+  //   (hemifield desaturation: chiasmal / temporal loss). Both halves are seen at once, so there is no memory involved.
+  const RD={active:false,meth:"match",phase:"ref",s:1,step:0.1,last:0,rev:[],n:0,blank:false,hist:[]};
+  const rdMeth=()=>S.rdMeth||"match";
+  const rdYr=()=>P3?0.229:0.2126;   // luminance of the red primary (relative to white) in the drawing colour space
+  function rdCss(x){ if(S.rdType!=="bright"){ const Yr=rdYr(), gL=Yr*(1-x), rL=x+gL;
+      return P3?`color(display-p3 ${enc(rL).toFixed(4)} ${enc(gL).toFixed(4)} ${enc(gL).toFixed(4)})`:`rgb(${Math.round(255*enc(rL))},${Math.round(255*enc(gL))},${Math.round(255*enc(gL))})`; }
+    const v_=Math.round(255*enc(Math.max(0,Math.min(1,0.4*x)))); return `rgb(${v_},${v_},${v_})`; }
+  function rdStart(){ const m_=rdMeth(); RD.meth=m_; RD.active=true; RD.rev=[]; RD.last=0; RD.n=0; RD.step=0.1; RD.hist=[]; RD.blank=false;
+    if(m_==="match"){ RD.phase="ref"; RD.s=Math.round((0.5+0.5*Math.random())*20)/20; }        // better eye's level starts anywhere from 50 to 100%
+    else if(m_==="half"){ RD.phase="half"; RD.s=(Math.random()<0.5?-1:1)*Math.round((0.15+0.1*Math.random())*20)/20; }   // one side a little duller to start
+    else { RD.phase="rate"; RD.buf=""; }
+    beep(700,80); save(); draw(); }
+  function rdStop(){ tClear("rd"); RD.active=false; RD.phase=""; RD.blank=false; }
+  function rdKey(){ return rdMeth()+"|"+(S.rdType||"sat")+"|"+S.eye.r; }
+  function rdSave(v,extra){ S.rdRes2=S.rdRes2||{}; const o=Object.assign({v:Math.max(0,Math.min(1,v)),eye:S.eye.r,type:S.rdType||"sat",meth:rdMeth(),n:RD.n,when:Date.now()},extra||{}); S.rdRes2[rdKey()]=o; rdStop(); save(); draw(); beep(660,160); try{ linkResult("r",o); }catch(e){} }
+  // examiner swaps the occluder: a short blank so the eye that is uncovering doesn't catch the switch
+  function rdSwap(){ if(!RD.active||RD.meth!=="match") return; RD.blank=true; RD.phase=RD.phase==="ref"?"test":"ref"; draw(); tClear("rd"); tAdd("rd",()=>{ RD.blank=false; draw(); },350); }
+  // dir: +1 = raise the adjusted level (it looked less red than the other), −1 = lower it, 0 = the same
+  function rdStep(dir){ if(!RD.active) return; RD.n++; RD.hist.push([RD.s,dir]);
+    if(dir===0){ if(RD.meth==="half") rdSave(1-Math.abs(RD.s),{side:RD.s<0?"R":RD.s>0?"L":"",b:RD.s}); else rdSave(RD.s); return; }
+    if(RD.last&&dir!==RD.last){ RD.rev.push(RD.s); RD.step=0.05; }
+    RD.last=dir;
+    if(RD.rev.length>=4){ const v=RD.rev.slice(-4).reduce((a,b)=>a+b,0)/4; if(RD.meth==="half") rdSave(1-Math.abs(v),{side:v<0?"R":v>0?"L":"",b:+v.toFixed(3),auto:1}); else rdSave(v,{auto:1}); return; }
+    if(RD.meth==="half"){ RD.s=Math.max(-0.9,Math.min(0.9,Math.round((RD.s+dir*RD.step)*100)/100)); }
+    else { RD.s=Math.max(0.05,Math.min(1,Math.round((RD.s+dir*RD.step)*100)/100)); }
+    draw(); }
+  // match: "the better eye's disc looked redder" lowers it, "less red" raises it
+  function rdResp(more){ if(!RD.active) return; if(RD.meth==="match") rdStep(more?-1:1); else if(RD.meth==="half") rdStep(more?1:-1); }
+  function rdRate(v){ if(!RD.active||RD.meth!=="rate") return; const n=Math.max(0,Math.min(150,+v)); if(!isFinite(n)) return; RD.n=1; rdSave(n/100,{rated:n}); }
   // ---- contrast: letter contrast sensitivity and low-contrast acuity (10-alternative, typed letters) ----
   const CT={active:false,ad:null,letter:"",x:0};
   function ctStart(){ CT.ad = S.ctType==="cs" ? THR({lo:Math.log10(0.002),hi:0,n:130,beta:3.5,gamma:0.1,minT:20,maxT:40,sdStop:0.05})
@@ -2528,6 +2629,8 @@ card: "+" (vertical lines in the vertical arm, horizontal lines in the horizonta
     const c=[[p.ans,p.ans],[a,a],[b,b]].sort(()=>Math.random()-0.5); return [...c,["","Nothing"]]; }
   function pipResp(ans){ if(!PIP.active||performance.now()-(PIP.shownAt||0)<250) return; const p=PIP.set[PIP.i]; /* the 250 ms guard ignores a double tap landing on the next plate */ PIP.res.push({t:p.t,r:p.r,sep:p.sep||0,ans:p.ans,got:ans,L:p.L,R:p.R}); PIP.i++; PIP.plate=null; PIP.img=null; PIP.buf="";
     if(PIP.i>=PIP.set.length) pipFinish(); else draw(); }
+  // examiner's undo: back to the previous plate (its answer removed)
+  function pipBack(){ if(!PIP.set||!PIP.res.length) return; if(!PIP.active){ PIP.active=true; } PIP.res.pop(); PIP.i=Math.max(0,PIP.i-1); PIP.buf=""; PIP.lastShown=-1; PIP.shownAt=0; draw(); }
   function pipFinish(){ PIP.active=false; const R_=PIP.res, rg=R_.filter(r=>r.t==="RG"), cls=R_.filter(r=>r.t==="cls"), tt=R_.filter(r=>r.t==="T"), demo=R_.find(r=>r.t==="demo"), pl=R_.filter(r=>r.t==="P"), dl=R_.filter(r=>r.t==="D");
     let prot=0,deut=0; cls.forEach(r=>{ if(r.got===r.R) prot++; else if(r.got===r.L) deut++; });
     // faintest separation read at (nearly) every red–green midpoint
@@ -2537,7 +2640,7 @@ card: "+" (vertical lines in the vertical arm, horizontal lines in the horizonta
     const out={when:Date.now(),set:full?"full":"screen",demo:demo&&demo.got===demo.ans,rg:rg.length-rgErr,rgN:rg.length,rgFaint:faint,levels:lv,clsBoth:cls.filter(r=>r.got===r.ans).length,prot,deut,clsN:cls.length,
       tri:tt.filter(r=>r.got===r.ans).length,triN:tt.length,
       pl:pl.filter(r=>r.got===r.ans).length,plN:pl.length,dl:dl.filter(r=>r.got===r.ans).length,dlN:dl.length};
-    ntR("i")[S.eye.i]=out; save(); draw(); }
+    ntR("i")[S.eye.i]=out; save(); draw(); try{ linkResult("i",out); }catch(e){} }
   function pipMake(env,p,Rmax){ const ppd=ntPPD(env), R=Math.round(Math.min(4.5*ppd,Rmax||1e9)), D=2*R, dots=[], cell=Math.max(4,0.7*ppd), G=new Map(), key=(i,j)=>i+","+j;
     const sc_=R/(4.5*ppd); let tries=0, fails=0; while(tries++<140000&&fails<6000){ const r=(0.04+Math.random()*0.10)*ppd*sc_, a=Math.random()*2*Math.PI, q=Math.sqrt(Math.random())*(R-r), x=q*Math.cos(a), y=q*Math.sin(a);
       const ci=Math.floor(x/cell), cj=Math.floor(y/cell); let ok=true;
@@ -2565,14 +2668,14 @@ card: "+" (vertical lines in the vertical arm, horizontal lines in the horizonta
   NT.i={ name:"Ishihara-style plates",
     ctl:`<label data-modes="i">Plates<select data-ntk="pipSet"><option value="screen">Screening (12 plates)</option><option value="full">Detailed (39 plates: graded red–green, protan/deutan lines across the gamut, classification, tritan)</option></select></label>
       <label data-modes="i">Run<div class="btns"><button type="button" data-nta="i:start" class="primary">Start (S)</button></div></label>`+ccCtl("i"),
-    stop(){ PIP.active=false; }, clear(){ S.ntRes&&(S.ntRes.i={}); }, act(a){ if(a==="start") pipStart(); else if(a.startsWith("ans:")) pipResp(a.slice(4)); else if(a==="cal") ccCalibrate("quick"); else if(a==="curve") ccCalibrate("curve"); else if(a==="patch") ccPatches(); else if(a==="ccclear"){ ccClear(); } },
+    stop(){ PIP.active=false; }, clear(){ S.ntRes&&(S.ntRes.i={}); }, act(a){ if(a==="start") pipStart(); else if(a==="back") pipBack(); else if(a==="stop"){ PIP.active=false; draw(); } else if(a.startsWith("ans:")) pipResp(a.slice(4)); else if(a==="cal") ccCalibrate("quick"); else if(a==="curve") ccCalibrate("curve"); else if(a==="patch") ccPatches(); else if(a==="ccclear"){ ccClear(); } },
     hud(){ return PIP.active?`plate ${PIP.i+1}/${PIP.set.length} · tap the number you see · or type it + Enter · Space = nothing`:"S start"; },
     key(k,e,up){ if(up) return false; if(!PIP.active){ if(k==="s"||k==="S"){ pipStart(); return true; } return false; }
       if(/^[0-9]$/.test(k)){ PIP.buf=(PIP.buf+k).slice(-2); draw(); return true; } if(k==="Backspace"){ PIP.buf=PIP.buf.slice(0,-1); draw(); return true; }
       if(k==="Enter"){ pipResp(PIP.buf); return true; } if(k===" "){ pipResp(""); return true; } return false; },
     draw(env){ this.env=env; const g_=ntCv(env,"#111"), ctx=g_.ctx; let host=document.getElementById("pipBtns");
       if(!host){ host=document.createElement("div"); host.id="pipBtns"; host.style.cssText="position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:12px"; $("stage").appendChild(host); }
-      const touchUI=(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches)||S.tpad===true;
+      const touchUI=((matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches)||S.tpad===true)&&!document.body.classList.contains("linked");
       if(PIP.active){ const p=PIP.set[PIP.i], Rfit=0.43*Math.min(g_.Hd,g_.Wd*0.7), Rk=Math.round(Math.min(4.5*ntPPD(env),Rfit));
         // plates are made once (the next one in advance, while this one is being read) and drawn as a single image
         const make=i=>{ const c=PIP.cache.get(i); if(c&&c.R===Rk) return c; const q=PIP.set[i], dots=pipMake(env,q,Rfit), R_=Math.min(4.5*ntPPD(env),Rfit), D=Math.ceil(2*R_*1.03)+4;
@@ -2580,7 +2683,7 @@ card: "+" (vertical lines in the vertical arm, horizontal lines in the horizonta
           x.fillStyle=kcCss([0.62,0.60,0.54]); x.beginPath(); x.arc(o_,o_,R_*1.03,0,7); x.fill();   // paper
           for(const d of dots){ x.fillStyle=d.c; x.beginPath(); x.arc(o_+d.x,o_+d.y,d.r,0,7); x.fill(); }
           const e={R:Rk,cv,D}; PIP.cache.set(i,e); return e; };
-        const E=make(PIP.i), cx=g_.cxp-g_.Wd*0.06, cy=g_.cyp; PIP.plate=true; ctx.drawImage(E.cv,Math.round(cx-E.D/2),Math.round(cy-E.D/2));
+        const E=make(PIP.i), cx=g_.cxp-(touchUI?g_.Wd*0.06:0), cy=g_.cyp; PIP.plate=true; ctx.drawImage(E.cv,Math.round(cx-E.D/2),Math.round(cy-E.D/2));
         if(PIP.lastShown!==PIP.i){ PIP.lastShown=PIP.i; PIP.shownAt=performance.now(); }
         const nx=PIP.i+1; if(nx<PIP.set.length&&!PIP.cache.has(nx)){ clearTimeout(PIP.pre); PIP.pre=setTimeout(()=>{ if(PIP.active&&PIP.i===nx-1) make(nx); },120); }
         const bk=PIP.i+"|"+touchUI+"|"+PIP.set.length;
@@ -3442,9 +3545,13 @@ catch trials: blind spot (15° temporal, 1.5° below) at 0 dB, blanks, and seen 
     return {C:+C.toFixed(2),S:+Sx.toFixed(2),ang:+m.ang.toFixed(1),TES:+TES.toFixed(2),cross,type,sev,near:near.map(([k,d])=>[k,+d.toFixed(1)])}; }
   function arLayout(env,g_){ const ppd=ntPPD(env), D=Math.min(1.5*ppd,g_.Wd*0.92/(16*1.3)), gap=D*0.3, x0=g_.cxp-(16*D+15*gap)/2+D/2, yBox=g_.cyp-1.6*D, yAns=g_.cyp+1.2*D;
     return {D,gap,x0,yBox,yAns,xs:i=>x0+i*(D+gap)}; }
+  // pick: the cap in place k of the top row goes into the next place; put: placed cap k goes back to an empty slot
+  function arPick(k){ if(!AR.set) return; const c=AR.box[k]; if(c==null) return; AR.order.push(c); AR.box[k]=null;
+    if(AR.order.length===15){ AR.res=arScore(AR.order,AR.set.caps); const r=ntR("z"), o={...AR.res,order:AR.order.slice(),r:AR.set.r,ver:AR.set.ver,when:Date.now()}; r[(AR.set.ver)+"|"+S.eye.z]=o; save(); beep(660,160); try{ linkResult("z",o); }catch(e){} } draw(); }
+  function arPut(k){ if(!AR.set||k<0||k>=AR.order.length) return; const c=AR.order.splice(k,1)[0], slot=AR.box.indexOf(null); AR.box[slot]=c; AR.res=null; draw(); }
   function arTap(px,py){ if(!AR.set||!AR.layout) return; const L_=AR.layout, hit=(x,y)=>Math.hypot(px-x,py-y)<=L_.D/2*1.1;
-    for(let k=0;k<15;k++){ const c=AR.box[k]; if(c!=null&&hit(L_.xs(k+1),L_.yBox)){ AR.order.push(c); AR.box[k]=null; if(AR.order.length===15){ AR.res=arScore(AR.order,AR.set.caps); const r=ntR("z"); r[(AR.set.ver)+"|"+S.eye.z]={...AR.res,order:AR.order.slice(),r:AR.set.r,when:Date.now()}; save(); beep(660,160); } draw(); return; } }
-    for(let k=0;k<AR.order.length;k++){ if(hit(L_.xs(k+1),L_.yAns)){ const c=AR.order.splice(k,1)[0], slot=AR.box.indexOf(null); AR.box[slot]=c; AR.res=null; draw(); return; } } }
+    for(let k=0;k<15;k++){ const c=AR.box[k]; if(c!=null&&hit(L_.xs(k+1),L_.yBox)){ arPick(k); return; } }
+    for(let k=0;k<AR.order.length;k++){ if(hit(L_.xs(k+1),L_.yAns)){ arPut(k); return; } } }
   function arDiagram(caps,order,res){ const W_=260,c=W_/2,R=c-26; let s=`<svg viewBox="0 0 ${W_} ${W_}" style="width:100%;max-width:${W_}px;display:block" font-size="9" fill="currentColor">`;
     const P=i=>{ const a=caps[i].a*Math.PI/180; return [c+R*Math.cos(a),c-R*Math.sin(a)]; };
     Object.entries(AR_AX).forEach(([k,a])=>{ const t=a*Math.PI/180, dx=Math.cos(t)*R*1.08, dy=-Math.sin(t)*R*1.08; s+=`<line x1="${c-dx}" y1="${c-dy}" x2="${c+dx}" y2="${c+dy}" stroke="currentColor" stroke-dasharray="3 3" opacity=".35"/><text x="${c+dx}" y="${c+dy}" opacity=".6" text-anchor="middle">${k}</text>`; });
@@ -3454,7 +3561,7 @@ catch trials: blind spot (15° temporal, 1.5° below) at 0 dB, blanks, and seen 
   NT.z={ name:"Colour arrangement",
     ctl:`<label data-modes="z">Caps<select data-ntk="arVer"><option value="sat">Saturated (like the D-15)</option><option value="desat">Desaturated (like the Lanthony D-15d: finds mild defects)</option></select></label>
       <label data-modes="z">Run<div class="btns"><button type="button" data-nta="z:start" class="primary">New arrangement (S)</button></div></label>`+ccCtl("z"),
-    stop(){}, clear(){ S.ntRes&&(S.ntRes.z={}); }, act(a){ if(a==="start") arStart(); else if(a==="cal") ccCalibrate("quick"); else if(a==="curve") ccCalibrate("curve"); else if(a==="patch") ccPatches(); else if(a==="ccclear") ccClear(); },
+    stop(){}, clear(){ S.ntRes&&(S.ntRes.z={}); }, act(a){ if(a==="start") arStart(); else if(a.startsWith("pick:")) arPick(+a.slice(5)); else if(a.startsWith("put:")) arPut(+a.slice(4)); else if(a==="undo") arPut(AR.order.length-1); else if(a==="cal") ccCalibrate("quick"); else if(a==="curve") ccCalibrate("curve"); else if(a==="patch") ccPatches(); else if(a==="ccclear") ccClear(); },
     hud(){ return AR.set?"click or tap the cap that looks most like the last one placed · tap a placed cap to put it back":"S new arrangement"; },
     key(k,e,up){ if(up) return false; if(k==="s"||k==="S"){ arStart(); return true; } return false; },
     draw(env){ this.env=env; const bgY=AR.set&&AR.set.ver==="desat"?0.06:0.03, g_=ntCv(env,kcCss(kcRGB(AR_W[0],AR_W[1],bgY))), ctx=g_.ctx;
@@ -3464,7 +3571,7 @@ catch trials: blind spot (15° temporal, 1.5° below) at 0 dB, blanks, and seen 
         AR.box.forEach((c,k)=>{ const x=L_.xs(k+1); if(c!=null) cap(c,x,L_.yBox); else ring(x,L_.yBox); });
         cap(0,L_.xs(0),L_.yAns); for(let k=0;k<15;k++){ const x=L_.xs(k+1); if(k<AR.order.length) cap(AR.order[k],x,L_.yAns); else ring(x,L_.yAns); }
         ctx.fillStyle="rgba(255,255,255,.35)"; ctx.font=`${Math.round(12*env.dpr)}px system-ui`; ctx.textAlign="left"; ctx.fillText("start",L_.xs(0)-L_.D/2,L_.yAns+L_.D*0.95); }
-      else { ctx.fillStyle="rgba(255,255,255,.45)"; ctx.font=`${Math.round(14*env.dpr)}px system-ui`; ctx.textAlign="center"; ctx.fillText("Press S (or New arrangement) to lay out the caps",g_.cxp,g_.cyp); }
+      else if(!document.body.classList.contains("linked")){ ctx.fillStyle="rgba(255,255,255,.45)"; ctx.font=`${Math.round(14*env.dpr)}px system-ui`; ctx.textAlign="center"; ctx.fillText("Press S (or New arrangement) to lay out the caps",g_.cxp,g_.cyp); }
       const r=ntR("z"), ver=S.arVer||"sat", fmt=o=>o?`<b>${o.type==="normal"?"normal":o.type==="non-specific"?"non-specific (scattered)":o.type+" axis"}</b> (${o.sev}) · C-index ${o.C} · S-index ${o.S} · angle ${o.ang}° · crossings ${o.cross}`:"–";
       const cur=r[ver+"|"+S.eye.z];
       const readout=`<span>${AR.set?`${AR.order.length}/15 placed`:"not started"} · ${ver==="desat"?"desaturated":"saturated"} caps, radius ${(AR.set||arCaps(ver)).r.toFixed(3)} u′v′ at luminance ${(AR.set||arCaps(ver)).Y}</span><span>OD: ${fmt(r[ver+"|OD"])}</span><span>OS: ${fmt(r[ver+"|OS"])}</span>${cur?`<span>${arDiagram((AR.set||arCaps(ver)).caps,cur.order,cur)}</span>`:""}`;
@@ -5053,6 +5160,7 @@ calibration: ${cs.txt}`,
       `delay <b>${S.puDelay>0?"+":""}${S.puDelay.toFixed(1)} ms</b>   S start staircase   D demo   ← → manual   Enter log\n${r}`; }
     else if(m==="M") s=`${MAP.running?"<b>running</b>":"stopped"}  ${Object.keys(MAP.res).length}/${MAP_POS.length}   Enter start/stop   Space = patient saw it`;
     else if(m==="X") s=`clears ${FX.clears}  ${((FX.running?Date.now()-FX.start+FX.elapsed:FX.elapsed)/1000).toFixed(0)} s\nSpace count   Enter pause   R reset`;
+    else if(m==="D"&&S.stMethod==="clin"){ const p=STC.active?STC.plates[STC.i]:null; s = !p ? "S start" : p.k==="form" ? `shape: 1 circle · 2 square · 3 triangle · 4 star · Space can't see · Backspace undo` : `which ring stands out: ← left · ↓ middle · → right · Space can't see · Backspace undo`; }
     else if(m==="D") s = S.stMethod==="fine" ? (FS.active?`which bar is nearer? ← left · → right (or click that half) · trial ${FS.ad.trials()+1}`:`S start fine stereo`) : `${S.stMethod==="ring"?"circles":S.stMethod==="tno"?"TNO-style":"dots"} · plate ${S.stPlate===0?"demo":S.stPlate+"/"+(stLevels().length-1)} · <b>${stLevels()[Math.min(S.stPlate,stLevels().length-1)]}″</b>   ← → plate   S shuffle`;
     else if(m==="I"&&S.coMode==="cac") s = CC.active ? (CC.phase==="answer"?`clearer: ← red · → green`:`look at the middle of the blobs`) : `S start · ${+(S.ccP||0)===0?"no prism":Math.abs(S.ccP)+" Δ "+(S.ccP<0?"BI":"BO")}`;
     else if(m==="I") s = CO.active ? `letters clearer on: ← red side · → green side` : `S start · lens ${S.coLens>0?"+":""}${S.coLens.toFixed(2)}`;
@@ -5067,7 +5175,7 @@ calibration: ${cs.txt}`,
     else if(m==="p") s = `Space: ${S.pmType==="amp"?"blur":PM.phase==="brk"?"single again":"doubled"}   R clear   N new letters`;
     else if(m==="F"&&S.fdMethod!=="card") s = FDX.active ? "" : `S start · after each flash: top line ← left / → right of the bottom line · Space repeats`;
     else if(m==="f") s = FP.active ? "" : `S start · after each flash ${S.fpAxis==="V"?"↑ above / ↓ below":"← left / → right"} of the ring · Space repeats`;
-    else if(m==="r") s = RD.active ? `→ ${S.rdType==="sat"?"more red":"brighter"} · ← ${S.rdType==="sat"?"less red":"dimmer"} than the first eye saw` : `S start`;
+    else if(m==="r"){ const w_=S.rdType==="bright"?"brighter":"redder", oth=S.eye.r==="OD"?"OS":"OD"; s = !RD.active ? `S start` : RD.meth==="match" ? `Space swap eyes (now ${RD.phase==="ref"?S.eye.r:oth} looking)   → ${oth} ${w_}   ← ${S.eye.r} ${w_}   ↓ same` : RD.meth==="half" ? `← left ${w_}   → right ${w_}   ↓ same` : `type the rating (other eye = 100) + Enter: <b>${RD.buf||"_"}</b>`; }
     else if(m==="c") s = CT.active ? `type the letter · Space = can't see` : `Enter start`;
     else if(NT[m]) s = NT[m].hud();
     else if(m==="e"&&S.emType[0]==="c") s = ET.plan ? `Enter: stop · follow the dot · head still` : `Enter: start (9 calibration dots, then the test)`;
@@ -5270,7 +5378,8 @@ arrow tip drawn ${sep.toFixed(1)} mm below the scale line → upper image's arro
         // Cross kept inside the first ring (no overlap with green = less rivalry), drawn bold, optionally flashing:
         // temporal transients strongly resist both suppression and Troxler fading.
         const arm=Math.min(u*1.6, Math.max(1.6,u*1.4)), cw=Math.max(0.8,u*0.24);
-        const X=el("g",S.flash?{class:"flash"}:{});
+        const ox=(+S.scX||0)*u, oy=(+S.scY||0)*u;   // examiner moves the cross until the patient says it is centred
+        const X=el("g",Object.assign(S.flash?{class:"flash"}:{},(ox||oy)?{transform:`translate(${ox.toFixed(3)} ${oy.toFixed(3)})`}:{}));
         X.appendChild(el("line",{x1:-arm,y1:0,x2:arm,y2:0,"stroke-linecap":"round",style:strokeC(R,cw)}));
         X.appendChild(el("line",{x1:0,y1:-arm,x2:0,y2:arm,"stroke-linecap":"round",style:strokeC(R,cw)}));
         g.appendChild(X);
@@ -5279,7 +5388,9 @@ arrow tip drawn ${sep.toFixed(1)} mm below the scale line → upper image's arro
         g.appendChild(el("text",T({x:-lx,y:h/2,"text-anchor":"end"},lab), esoRight?"EXO":"ESO"));
         g.appendChild(el("text",T({x:0,y:nR*u+h*3,"text-anchor":"middle"},lab), RL(redEye)+" HYPER"));
         g.appendChild(el("text",T({x:0,y:-nR*u-h*2,"text-anchor":"middle"},lab), RL(greenEye)+" HYPER"));
-        readout=`<span>red cross → <b>${redEye}</b> · green rings → <b>${greenEye}</b></span><span>rings every 2 Δ = <b>${(2*u).toFixed(2)} mm</b></span><span>range <b>±${nR} Δ</b></span>`;
+        const scR=(S.scRes||{})[S.dist.S]; const scF=o=>{ if(!o) return "no reading recorded"; const h_=o.h===0?"ortho":`<b>${Math.abs(o.h).toFixed(1)} Δ ${o.h>0?"eso":"exo"}</b>`, v_=o.v===0?"no vertical":`<b>${Math.abs(o.v).toFixed(1)} Δ ${o.vEye} hyper</b>`; return `recorded at ${S.dist.S} cm: ${h_} · ${v_} (red over ${o.red})`; };
+        const scNow=scPhoria(redEye);
+        readout=`<span>cross moved ${(+S.scX||0)?`${Math.abs(S.scX).toFixed(1)} Δ ${S.scX>0?"right":"left"}`:"0 Δ horizontally"} · ${(+S.scY||0)?`${Math.abs(S.scY).toFixed(1)} Δ ${S.scY>0?"down":"up"}`:"0 Δ vertically"} → if centred now: ${scNow.h===0?"ortho":`${Math.abs(scNow.h).toFixed(1)} Δ ${scNow.h>0?"eso":"exo"}`}${scNow.v?`, ${Math.abs(scNow.v).toFixed(1)} Δ ${scNow.vEye} hyper`:""}</span><span>${scF(scR)}</span><span>red cross → <b>${redEye}</b> · green rings → <b>${greenEye}</b> · rings every 2 Δ = <b>${(2*u).toFixed(2)} mm</b> · range <b>±${nR} Δ</b></span>`;
         eq=`ring radius r Δ = d · r/100   (d = ${d.toFixed(0)} mm)
 2 Δ ring = ${(2*u).toFixed(2)} mm,  10 Δ ring = ${(10*u).toFixed(1)} mm`;
         opt=`<p>Complementary filters split one screen into two images: the red-lens eye sees only the red cross, the other only the green rings. With no shared detail there is no fusion, so this measures dissociated phoria, like Schober's original.</p>
@@ -5293,7 +5404,7 @@ arrow tip drawn ${sep.toFixed(1)} mm below the scale line → upper image's arro
         <tr><td>Vertical</td><td>Above centre</td><td>${RL(greenEye)} hyper</td></tr>`;
         steps=`<li>Red lens RE, green lens LE over habitual near Rx. Dim room.</li>
         <li>Run the filter check.</li>
-        <li>Ask where the centre of the cross sits relative to the rings, reading the ring numbers.</li>
+        <li>Either ask where the centre of the cross sits relative to the rings, reading the ring numbers, or move the cross with the arrow keys (0.5 Δ; with Shift 2 Δ) until the patient says it is exactly in the centre, and press Enter to record. 0 puts it back.</li>
         <li>If the cross keeps vanishing with flashing on and good filter calibration, the red-lens eye is being suppressed. Note it, and cross-check with a Worth 4 dot.</li>
         <li>Magnitude = ring radius at the cross centre; direction from the table.</li>`;
       }
@@ -5433,7 +5544,8 @@ labels show the offset actually drawn after pixel snapping`;
         g.appendChild(el("circle",{cx:r,cy:0,r:dot/2,style:fillC(G)}));
         g.appendChild(el("circle",{cx:0,cy:r,r:dot/2,style:fillC(Wc)}));
         const esoRight = redEye==="OD";
-        readout=`<span>pattern <b>${A}°</b> = ${ext.toFixed(1)} mm across at ${S.dist.W} cm</span><span>red → <b>${redEye}</b> · green → <b>${greenEye}</b></span>`;
+        const w4o=(S.w4Res||{})[S.dist.W+"|"+redEye];
+        readout=`<span>pattern <b>${A}°</b> = ${ext.toFixed(1)} mm across at ${S.dist.W} cm${W4.run?` · run: size ${W4.i+1} of ${W4.seq.length} (${W4.seq.join(", ")}°)`:""}</span><span>red → <b>${redEye}</b> · green → <b>${greenEye}</b></span><span>${w4o?w4Summary(w4o):"nothing recorded yet"}</span>`;
         if(ext>vh-6) warns.push("Pattern is taller than the window at this size. Use Present full screen or a smaller angle.");
         eq=`extent = 2 · d · tan(A/2) = 2 × ${d.toFixed(0)} × tan(${(A/2).toFixed(1)}°) = ${ext.toFixed(1)} mm
 dot = ${dot.toFixed(1)} mm, centre spacing = ${r.toFixed(1)} mm`;
@@ -5447,8 +5559,8 @@ dot = ${dot.toFixed(1)} mm, centre spacing = ${r.toFixed(1)} mm`;
         <tr><td>5 dots, red to the ${esoRight?"left":"right"}</td><td>Crossed diplopia: exo deviation</td></tr>
         <tr><td>5 dots, red higher</td><td>${RL(greenEye)} hyper (red image displaced up)</td></tr>`;
         steps=`<li>Red lens RE, green lens LE over habitual Rx. Run the filter check first.</li>
-        <li>Ask how many dots and what colours; if 5, where the red ones sit.</li>
-        <li>Repeat at several sizes to separate central from peripheral suppression.</li>`;
+        <li>Ask how many dots and what colours; if 5, where the red ones sit. Record the answer: 4 · 2 (red only) · 3 (green only) · A alternates · R 5 with the red to the right · L 5 with the red to the left · V 5 with one colour higher.</li>
+        <li>S runs the sizes from large to small (${[10,8,6,4,2,1].filter(a=>a<=w4MaxA()+1e-6).join(", ")}° here), moving on after each answer, to separate central from peripheral suppression.</li>`;
       }
 
       else if(m==="D" && S.stMethod==="fine"){ // fine line stereo
@@ -5468,6 +5580,80 @@ each bar jittered by ±(3η + 30″) identically in both eyes, so its position a
         <li>It stops after 10 reversals. Once, try a few trials with one eye closed: you should be guessing.</li>`;
       }
 
+      else if(m==="D" && S.stMethod==="clin"){ // clinical, Randot-style: demo, random-dot forms, contour circles
+        const cv=$("cvs"); cv.hidden=false;
+        const Wd=Math.round(W*dpr), Hd=Math.round(H*dpr); if(cv.width!==Wd) cv.width=Wd; if(cv.height!==Hd) cv.height=Hd;
+        const ctx=p3ctx(cv), sol=rgSolver(), gr=stGain("red"), gg=stGain("green");
+        // print-like polarity by default: through each filter both eyes see dark marks on a lit field, as on the card
+        const inv=(S.stPolC||"dark")==="dark", pix=(a,b)=>inv?sol.pxDark(a*gr,b*gg):sol.px(a*gr,b*gg);
+        ctx.fillStyle=bytesCss(pix(0,0)); ctx.fillRect(0,0,Wd,Hd);
+        const pxs=sc=>d*Math.tan(sc*Math.PI/648000)/dev, deg=a=>d*Math.tan(a*Math.PI/180)/dev;
+        const p=STC.active?STC.plates[STC.i]:null, sgn=redEye==="OD"?-1:1;     // crossed: the right eye's image to the left
+        const geo=[Wd,Hd,d,dev,inv,gr,gg,S.stDotA,redEye,S.rLvl,S.gLvl,S.ped,S.gped,S.nullOn,S.rIn,S.gIn].join("|");
+        if(!STC.cache||STC.geo!==geo){ STC.cache=new Map(); STC.geo=geo; STC.lut=null; }
+        // ink → screen colour through the leak-cancelling solver, tabulated (65 × 65) instead of solved per pixel
+        if(!STC.lut){ const N=65, L=new Uint8Array(N*N*3); for(let a=0;a<N;a++) for(let b_=0;b_<N;b_++){ const q=pix(a/(N-1),b_/(N-1)), o=(a*N+b_)*3; L[o]=q[0]; L[o+1]=q[1]; L[o+2]=q[2]; } STC.lut=L; }
+        const build=pp=>{ const LUT=STC.lut, N=65;
+          let seed=(pp?pp.seed:12345)>>>0; const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+          let NW,NH,Ir,Ig;
+          if(!pp||pp.k!=="form"){
+            // three contour rings; the odd one carries the disparity, split ±η/2 between the eyes. Thick lines (7′, at
+            // least 3 device px) drawn analytically with a soft edge, so the position is exact to a fraction of a pixel
+            const big=!pp||pp.k==="demo", eta=pp?pxs(pp.eta):0, R0=deg(big?0.9:0.6), th=Math.max(3,deg(0.12)), spc=deg(big?2.6:1.8), jit=deg(0.1);
+            NW=Math.ceil(3*spc+2*R0+deg(1.6)); NH=Math.ceil(2*R0+deg(2.0)); Ir=new Float32Array(NW*NH); Ig=new Float32Array(NW*NH);
+            const draw1=(arr,cx_,cyy)=>{ const x0=Math.max(0,Math.floor(cx_-R0-th-2)), x1=Math.min(NW,Math.ceil(cx_+R0+th+2)), y0=Math.max(0,Math.floor(cyy-R0-th-2)), y1=Math.min(NH,Math.ceil(cyy+R0+th+2));
+              for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const r=Math.hypot(x+0.5-cx_,y+0.5-cyy), v=Math.max(0,Math.min(1,th/2+0.5-Math.abs(r-R0))); if(v>0){ const i=y*NW+x; arr[i]=Math.min(1,arr[i]+v); } } };
+            for(let i=0;i<3;i++){ const cx_=NW/2+(i-1)*spc+(rnd()*2-1)*jit, cyy=NH/2, dsp=pp&&i===pp.odd?eta/2:0; draw1(Ir,cx_+sgn*dsp,cyy); draw1(Ig,cx_-sgn*dsp,cyy); }
+          } else {
+            // random-dot form: 8° square of dots; inside the shape each eye's texture is shifted ±η/2 (linear
+            // interpolation, so the shift is sub-pixel). Outside, both eyes see the same dots: a binocular surround that
+            // holds vergence at the screen, as the card itself does.
+            const eta=pxs(pp.eta), Rf=deg(1.9); NW=NH=Math.round(deg(8)); const half=NW/2;
+            const poly=n=>{ const v=[]; if(n===3){ const a=Rf*1.25; for(let k=0;k<3;k++){ const t=-Math.PI/2+k*2*Math.PI/3; v.push([a*Math.cos(t),a*Math.sin(t)+Rf*0.2]); } }
+              else { for(let k=0;k<10;k++){ const t=-Math.PI/2+k*Math.PI/5, r=k%2?Rf*0.55:Rf*1.3; v.push([r*Math.cos(t),r*Math.sin(t)+Rf*0.08]); } } return v; };
+            const V=pp.shape==="triangle"?poly(3):pp.shape==="star"?poly(10):null;
+            // the shape's horizontal extent on each row, once per row (scanline), instead of a test per pixel
+            const spans=y=>{ const dy=y+0.5-half;
+              if(pp.shape==="circle"){ const q=Rf*Rf-dy*dy; if(q<0) return []; const w=Math.sqrt(q); return [[-w,w]]; }
+              if(pp.shape==="square"){ const h=Rf*0.86; return Math.abs(dy)<=h?[[-h,h]]:[]; }
+              const xs=[]; for(let i=0,j=V.length-1;i<V.length;j=i++){ const [xi,yi]=V[i],[xj,yj]=V[j]; if((yi>dy)!==(yj>dy)) xs.push((xj-xi)*(dy-yi)/(yj-yi)+xi); } xs.sort((a,b)=>a-b);
+              const out=[]; for(let k=0;k+1<xs.length;k+=2) out.push([xs[k],xs[k+1]]); return out; };
+            Ir=new Float32Array(NW*NH); Ig=new Float32Array(NW*NH);
+            const sd=Math.max(1,Math.round(am(S.stDotA||6)/dev)), pad=Math.ceil(eta)+2*sd+4, cols=Math.ceil((NW+2*pad)/sd)+2, rows_=Math.ceil(NH/sd)+2, B=new Uint8Array(cols*rows_);
+            for(let i=0;i<B.length;i++) B[i]=rnd()<0.5?1:0;
+            const hr=sgn*eta/2, hg=-sgn*eta/2;
+            for(let y=0;y<NH;y++){ const rowB=Math.floor(y/sd)*cols, sp=spans(y), base=y*NW;
+              for(let x=0;x<NW;x++){ const g0=B[Math.floor((x+pad)/sd)+rowB]; Ir[base+x]=g0; Ig[base+x]=g0; }
+              const shiftIn=(arr,h)=>{ for(const [a,b_] of sp){ const x0=Math.max(0,Math.ceil(a+half+h-0.5)), x1=Math.min(NW-1,Math.floor(b_+half+h-0.5));
+                for(let x=x0;x<=x1;x++){ const t_=x-h, i0=Math.floor(t_), f=t_-i0; arr[base+x]=(1-f)*B[Math.floor((i0+pad)/sd)+rowB]+f*B[Math.floor((i0+1+pad)/sd)+rowB]; } } };
+              shiftIn(Ir,hr); shiftIn(Ig,hg); }
+          }
+          let img; try{ img=ctx.createImageData(NW,NH,{colorSpace:P3?"display-p3":"srgb"}); }catch(e){ img=ctx.createImageData(NW,NH); }
+          const D_=img.data; for(let i=0;i<Ir.length;i++){ const o=(Math.round(Ir[i]*(N-1))*N+Math.round(Ig[i]*(N-1)))*3; D_[i*4]=LUT[o]; D_[i*4+1]=LUT[o+1]; D_[i*4+2]=LUT[o+2]; D_[i*4+3]=255; }
+          return {img,NW,NH}; };
+        const ck=pp=>pp?[pp.k,pp.eta,pp.odd,pp.shape,pp.seed].join("|"):"idle";
+        let E_=STC.cache.get(ck(p)); if(!E_){ E_=build(p); STC.cache.set(ck(p),E_); } STC.img=E_;
+        // make the next plate while this one is being looked at
+        const nx=STC.active?STC.plates[STC.i+1]:null; if(nx&&!STC.cache.has(ck(nx))){ clearTimeout(STC.pre); const want=STC.i; STC.pre=setTimeout(()=>{ if(STC.active&&STC.i===want&&STC.geo===geo&&!STC.cache.has(ck(nx))) STC.cache.set(ck(nx),build(nx)); },150); }
+        const {img,NW,NH}=STC.img, px0=Math.round(cx*dpr-NW/2), py0=Math.round(cy0*dpr-NH/2);
+        ctx.putImageData(img,px0,py0);
+        // binocular frame (both inks: seen alike by both eyes) around the plate
+        ctx.strokeStyle=bytesCss(pix(1,1)); ctx.lineWidth=Math.max(3,Math.round(dpr*2)); ctx.strokeRect(px0-ctx.lineWidth*2,py0-ctx.lineWidth*2,NW+ctx.lineWidth*4,NH+ctx.lineWidth*4);
+        const R_=(S.stcRes||{})[S.dist.D+"|"+redEye], nm=pp=>pp.k==="demo"?"demonstration":pp.k==="form"?`form ${pp.eta}″`:`circles ${pp.eta}″`;
+        const fmtR=o=>o?`forms <b>${o.forms}</b> (500″ ${o.f500}, 250″ ${o.f250}) · circles: <b>${o.circ?o.circ+"″":"none read"}</b>${o.circ?` (finest read before two misses)`:""}`:"no result yet";
+        readout=`<span>${p?`plate ${STC.i+1} of ${STC.plates.length}: ${nm(p)} · answer <b>${stcAnswerOf(p)}</b>${p.k==="demo"&&p.again?" (shown again)":""}`:STC.done?"finished":"press S to start"} · red over ${redEye} · ${inv?"dark marks on a lit field":"bright marks on black"}</span><span>${fmtR(R_)}</span><span>eye balance ${S.stBal==="auto"?((S.sedResBy||{})[S.eye.D]?`auto ${stBalDb().toFixed(1)} dB`:"auto (no Eye dominance result: off)"):`${stBalDb()} dB`} · crosstalk ${(100*sol.x).toFixed(0)}% / ${(100*sol.y).toFixed(0)}%</span>`;
+        if(NW*dev>vw-4||NH*dev>vh-4) warns.push("Plate is larger than the window. Use Present full screen, or a smaller distance.");
+        if(!S.nullOn) warns.push("Calibrate the glasses first (Calibrate glasses, both eyes). Without it each eye sees a ghost of the other eye's image, which flattens the depth and makes the plates much harder than the printed card.");
+        if(p&&p.k==="demo") warns.push(`Demonstration: one ring should stand out toward the patient. If they see it sink behind the page instead, the "Red lens over" setting doesn't match the glasses: switch it.`);
+        eq=`disparity η = d · tan(θ) at ${S.dist.D} cm: 1 device px = ${(Math.atan(dev/d)/ARCMIN*60).toFixed(0)}″; positions sub-pixel (analytic ring edges, interpolated dot texture), η split ±η/2 between the eyes
+forms: 8° random-dot square, ${S.stDotA||6}′ dots, shape about 3.8° across (circle, square, triangle, star) at 500″, 500″, 250″, 250″ crossed
+circles: three rings 1.2° across, 7′ lines, 1.8° apart; ${STC_CIRC.join(", ")}″ crossed; stop after two misses in a row
+threshold = finest circle level read before the first two misses in a row (3 choices: a single lucky guess is possible, so repeat a surprising result)`;
+        opt=`<p>A Randot-style sequence: a large demonstration ring, four random-dot forms (global stereo, 500″ and 250″) and the ten contour circle levels (local stereo, 400″ to 20″). The examiner enters what the patient says and it moves on by itself.</p>
+        <p><b>Why it is harder than the printed card, and what this version does about it.</b> The card uses polarised filters, so both eyes see the same grey marks; red/green glasses give each eye a different colour and brightness, and each eye sees a faint ghost of the other's image. This version draws dark marks on a lit field (as the card does), cancels the ghost with the glasses calibration, splits the disparity between the eyes, uses thicker ring lines and a binocular frame and dot surround to hold the eyes at the screen, and starts with a large demonstration. Calibrate the glasses on this screen first: without that, expect results one or two levels worse than the card.</p>`;
+        rows=`<tr><th>Circles</th><th>Roughly</th></tr><tr><td>20–40″</td><td>Normal adult stereoacuity</td></tr><tr><td>50–100″</td><td>Reduced: check refraction, anisometropia, small-angle deviation</td></tr><tr><td>140–400″ or forms only</td><td>Poor stereo: microtropia, amblyopia, suppression</td></tr><tr><td>Forms not seen</td><td>No global stereo: strabismus, dense suppression (or glasses reversed / not calibrated)</td></tr>`;
+        steps=`<li>Red/green glasses over the near correction, red over ${redEye} (as set). Calibrate the glasses once on this screen. Distance ${S.dist.D} cm, room lit normally.</li><li>Press S. Demonstration: "one ring stands out toward you: which one?" Then four forms: "what shape do you see?" Then the circles: "which ring stands out: left, middle or right?" Enter each answer (Space = can't see); it moves on by itself and stops after two misses in a row.</li><li>Backspace undoes the last answer.</li>`;
+      }
       else if(m==="D"){ // contour circles (Randot levels) and random-dot plates, sub-pixel disparity, composited per pixel
         const cv=$("cvs"); cv.hidden=false;
         const Wd=Math.round(W*dpr), Hd=Math.round(H*dpr); if(cv.width!==Wd) cv.width=Wd; if(cv.height!==Hd) cv.height=Hd;
@@ -6275,26 +6461,40 @@ background ${bgL} (linear), stimulus = background + level × (white − backgrou
         renderVF();
       }
 
-      else if(m==="r"){ // red desaturation / brightness matching between the eyes
-        const deg_=a=>d*Math.tan(a*Math.PI/180), r_=deg_(3), aff=S.eye.r, other_=aff==="OD"?"OS":"OD";
-        const sat=S.rdType==="sat", Yr=0.229;
-        const col=(x)=>{ if(sat){ const gL=Yr*(1-x), rL=x+gL; return P3?`color(display-p3 ${enc(rL).toFixed(4)} ${enc(gL).toFixed(4)} ${enc(gL).toFixed(4)})`:"#f00"; }
-          const L_=Math.min(1,0.4*Math.pow(10,x)), v_=Math.round(255*enc(L_)); return `rgb(${v_},${v_},${v_})`; };
-        const lf=Math.max(3,am(40))/digitRatio, txt=(s_)=>g.appendChild(el("text",{x:0,y:-r_-lf*0.9,"text-anchor":"middle",fill:"#bbb","font-size":lf.toFixed(3),"font-weight":"700"},s_));
-        if(RD.phase==="ref"){ g.appendChild(el("circle",{cx:0,cy:0,r:r_,fill:sat?(P3?"color(display-p3 1 0 0)":"#f00"):col(0)})); txt(`${aff==="OD"?"RIGHT":"LEFT"} eye only`); }
-        else if(RD.phase==="switch"){ txt(`switch: cover ${aff==="OD"?"RIGHT":"LEFT"}, use ${other_==="OD"?"RIGHT":"LEFT"}`); }
-        else if(RD.phase==="test"){ g.appendChild(el("circle",{cx:0,cy:0,r:r_,fill:col(RD.x)})); txt(`${other_==="OD"?"RIGHT":"LEFT"} eye: ${sat?"more or less red":"brighter or dimmer"} than before?`); }
-        else { g.appendChild(el("circle",{cx:0,cy:0,r:r_,fill:"none",stroke:"#444","stroke-width":Math.max(0.4,am(3))})); txt("Press S to start"); }
-        const res=(S.rdRes||{})[S.rdType];
-        readout=`<span>${RD.active?`trial <b>${RD.ad.trials()+1}</b> · test ${sat?Math.round(RD.x*100)+"% saturation":Math.round(100*Math.pow(10,RD.x))+"% brightness"}`:"stopped"}</span><span>${res?`${res.eye} sees ${sat?"red":"brightness"} as <b>${Math.round(100*res.v)}%</b> of the other eye (± ${sat?Math.round(100*res.sd):Math.round(100*res.v*res.sd*2.3)}%)`:"no result yet"}</span>`;
-        eq=sat?`test colour (linear P3) = s·red + (1 − s)·grey, grey luminance = red luminance (Y = ${Yr})
-so only saturation changes, never brightness;  result = matched s (100% = no desaturation)`:`test grey = reference × b;  result = matched b (100% = equal brightness)`;
-        opt=`<p>The suspected eye looks at a full-strength reference; then the other eye looks at a test disc and says whether it looks ${sat?"more or less red":"brighter or dimmer"} than what the first eye saw. The adaptive method finds the test level that matches. Because the test is shown to the <i>better</i> eye and turned down until it matches, a result below 100% is how much the suspected eye is losing.</p>
-        <p>${sat?"Red desaturation is the classic sign of optic neuropathy (optic neuritis, compression). The test colours are matched in luminance, so only saturation varies.":"Subjective brightness loss also tracks optic nerve dysfunction and correlates with a relative afferent pupillary defect."} It relies on comparing with a memory 1–2 seconds old, so expect about ±10%; a consistent result under about 80% is meaningful.</p>`;
-        rows=`<tr><th>Result</th><th>Meaning</th></tr><tr><td>90–100%</td><td>No meaningful difference</td></tr><tr><td>Below about 80%, repeatable</td><td>${sat?"Red desaturation":"Reduced brightness sense"} in the suspected eye</td></tr><tr><td>Hits 100% at once</td><td>The other eye may be the weaker one: swap the suspected eye and repeat</td></tr>`;
-        steps=`<li>No filters. Set the suspected (worse) eye. Room light normal. Have an occluder or hand ready.</li>
-        <li>Press S. When it says ${aff==="OD"?"RIGHT":"LEFT"} eye only, cover the other eye and look at the disc. At the beep, switch eyes.</li>
-        <li>Answer: → ${sat?"more red":"brighter"} than before, ← ${sat?"less red":"dimmer"}. It stops by itself.</li>`;
+      else if(m==="r"){ // red desaturation / brightness: observer-led comparison (see rdStart)
+        const deg_=a=>d*Math.tan(a*Math.PI/180), aff=S.eye.r, other_=aff==="OD"?"OS":"OD", sat=S.rdType!=="bright", meth=rdMeth(), LKD=document.body.classList.contains("linked");
+        const W2=w=>w==="OD"?"RIGHT":"LEFT";
+        const lf=Math.max(3,am(40))/digitRatio, txt=(s_,y_)=>{ if(!LKD) g.appendChild(el("text",{x:0,y:y_,"text-anchor":"middle",fill:"#9a9a9a","font-size":lf.toFixed(3),"font-weight":"700"},s_)); };
+        const ref=sat?1:1;
+        if(meth==="half"){ const r_=deg_(2), ex=deg_(4), b=RD.active?RD.s:0, lv=b<0?1+b:1, rv=b>0?1-b:1, fx=deg_(0.35), lw=Math.max(0.3,am(4));
+          g.appendChild(el("circle",{cx:-ex,cy:0,r:r_,fill:rdCss(lv)})); g.appendChild(el("circle",{cx:ex,cy:0,r:r_,fill:rdCss(rv)}));
+          g.appendChild(el("line",{x1:-fx,y1:0,x2:fx,y2:0,stroke:"#8a8a8a","stroke-width":lw})); g.appendChild(el("line",{x1:0,y1:-fx,x2:0,y2:fx,stroke:"#8a8a8a","stroke-width":lw}));
+          txt(RD.active?`${W2(aff)} eye only: look at the cross · which side is ${sat?"redder":"brighter"}?`:"Press S to start",-r_-lf*0.9); }
+        else { const r_=deg_(3);
+          if(meth==="match"&&RD.active){ if(!RD.blank) g.appendChild(el("circle",{cx:0,cy:0,r:r_,fill:rdCss(RD.phase==="ref"?ref:RD.s)}));
+            txt(`${W2(RD.phase==="ref"?aff:other_)} eye only`,-r_-lf*0.9); }
+          else if(meth==="rate"||!RD.active){ g.appendChild(el("circle",{cx:0,cy:0,r:r_,fill:rdCss(1)})); if(!RD.active) txt("Press S to start",-r_-lf*0.9); } }
+        const R2=S.rdRes2||{}, k_=(mt,e)=>R2[mt+"|"+(sat?"sat":"bright")+"|"+e], what=sat?"red":"brightness";
+        const fmt=(mt,e)=>{ const o=k_(mt,e); if(!o) return null; const p=Math.round(100*o.v);
+          if(mt==="half"){ const sd_=o.side==="R"?"right":"left", tn=(o.side==="R")===(e==="OD")?"temporal":"nasal"; return o.side&&p<100?`${e}: ${sd_} (${tn}) half of the field sees ${what} as <b>${p}%</b> of the other half${o.auto?" (4 reversals)":""} · ${o.n} answers`:`${e}: both halves the same`; }
+          if(mt==="rate") return `${e} rated <b>${o.rated}</b> (other eye = 100)`;
+          return `${e} sees ${what} as <b>${p}%</b> of ${e==="OD"?"OS":"OD"}${o.auto?` (4 reversals)`:``} · ${o.n} answers`; };
+        const lines=[]; ["match","rate","half"].forEach(mt=>["OD","OS"].forEach(e=>{ const f_=fmt(mt,e); if(f_) lines.push(`<span>${({match:"Match",rate:"Rating",half:"Halves"})[mt]}: ${f_}</span>`); }));
+        let st_="stopped"; if(RD.active){ if(meth==="match") st_=`${W2(RD.phase==="ref"?aff:other_)} eye looking (${RD.phase==="ref"?"full "+what:"adjusted"}) · ${other_} level <b>${Math.round(100*RD.s)}%</b> · answer ${RD.n+1}${RD.rev.length?` · ${RD.rev.length} reversal${RD.rev.length>1?"s":""}`:""}`;
+          else if(meth==="half") st_=`${aff} only · left ${Math.round(100*(RD.s<0?1+RD.s:1))}% / right ${Math.round(100*(RD.s>0?1-RD.s:1))}% · answer ${RD.n+1}`; else st_=`ask for the rating, type it, Enter`; }
+        readout=`<span>${({match:"Match between the eyes",rate:"Rating",half:"Halves of one eye's field"})[meth]} · ${sat?"red saturation":"brightness"} · ${st_}</span>`+(lines.join("")||"<span>no result yet</span>");
+        eq=sat?`disc colour (linear ${P3?"P3":"sRGB"}) = s·red + (1 − s)·grey, grey luminance = red luminance (Y = ${rdYr()})
+only saturation changes, never brightness;  100% = full red
+match: suspected eye always sees 100%; the other eye's level steps 10% (5% after the first reversal) until "same", or the mean of 4 reversals
+halves: discs 4° across at 4° either side of fixation; the redder side is turned down until both match`:`test grey luminance = 0.4 × level of white;  100% = same as the reference`;
+        opt=`<p><b>Match</b> is the quantitative version of the bedside red-cap test. The suspected eye always sees full red; the other eye sees the same disc made paler at constant brightness. The examiner swaps the cover, asks which eye's disc looked redder, and the paler disc steps toward a match. There is no time limit: the patient can swap as often as needed. The result is the level at which the better eye's disc matches, so it reads directly as "the suspected eye sees red as X% of the other".</p>
+        <p><b>Rating</b> asks the classic question with a standard target: "if the red with this eye is 100, what is it with the other?" Quick, but it depends on the patient's use of numbers.</p>
+        <p><b>Halves</b> compares the two sides of fixation in one eye at the same moment, so nothing has to be remembered. A duller temporal half in both eyes points to the chiasm; a duller half on the same side in both eyes to the tract or radiations.</p>
+        <p>Red desaturation is the classic sign of optic neuropathy (optic neuritis, compression). The ${P3?"P3":"sRGB"} colours are mixed in linear light at equal luminance, so only saturation changes. A consistent result under about 80% is meaningful; repeat once to check.</p>`;
+        rows=`<tr><th>Result</th><th>Meaning</th></tr><tr><td>90–100%</td><td>No meaningful difference</td></tr><tr><td>Below about 80%, repeatable</td><td>${sat?"Red desaturation":"Reduced brightness sense"} in the suspected eye (or that half of the field)</td></tr><tr><td>Match goes straight to 100%</td><td>The other eye may be the weaker one: swap the suspected eye and repeat</td></tr><tr><td>Halves: temporal duller in both eyes</td><td>Chiasmal pattern</td></tr>`;
+        steps= meth==="match" ? `<li>No filters, normal room light. Set the suspected (worse) eye. Occluder ready.</li><li>Press S. Cover ${other_}: the suspected eye (${aff}) looks at the disc. Press Space and move the cover: now ${aff} is covered and ${other_} looks. Swap as often as the patient likes (Space each time).</li><li>Ask: "which eye's disc looked redder?" ${other_} redder: → (lowers its level). ${aff} redder: ← (raises it). The same: ↓ or Enter (records).</li><li>It also stops by itself after 4 reversals.</li>`
+          : meth==="rate" ? `<li>No filters, normal room light. Press S: a full red disc.</li><li>Cover ${aff}; ${other_} looks: "this is 100". Swap the cover: "how red is it now, out of 100?"</li><li>Type the number and press Enter.</li>`
+          : `<li>Test one eye at a time (${aff} now), the other covered. Press S.</li><li>The patient looks at the cross between the two discs. Ask which side is redder: ← left redder, → right redder, ↓ or Enter when the same.</li><li>Repeat with the other eye.</li>`;
       }
 
       else if(m==="c"){ // contrast sensitivity / low-contrast acuity with dithered rendering
@@ -6504,6 +6704,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     const cr=$("cardRect"); cr.style.width=(85.6/k)+"px"; cr.style.height=(53.98/k)+"px";
     const r=$("ruler"); r.style.width=(100/k)+"px"; r.replaceChildren();
     for(let i=0;i<=10;i++){const t=document.createElement("div");t.style.cssText=`position:absolute;bottom:0;left:${i*10/k-1}px;width:2px;height:${i%5?10:20}px;background:currentColor`;r.appendChild(t);}
+    try{ linkAfterDraw(); }catch(e){}
   }
   function eyeLabel(m){ return {"μ":"Eye being tested","ρ":"Eye being tested","φ":"Eye being tested",w:"Eye being tested","5":"Eye being tested","6":"Eye being tested","7":"Eye being tested",z:"Eye being tested",g:"Eye being tested",i:"Eye being tested",t:"Eye being tested",x:"Eye being tested",k:"Eye being tested",m:"Eye being tested",s:"Eye being tested",o:"Eye being tested",a:"Eye being tested",v:"Eye being tested",c:"Eye being tested",d:"Eye being tested",r:"Suspected (worse) eye",O:"Eye being tested",J:"Eye being tested",T:"Maddox rod over",H:"Prism over",C:S.cyMethod==="dm"?"Red Maddox over":lensOverTxt()}[m] || lensOverTxt(); }
   function lensOverTxt(){ const n=LA().name; return n[0].toUpperCase()+n.slice(1)+" lens over"; }
@@ -6552,12 +6753,12 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     { const M_=TMETA[m]||{}; $("tGroup").textContent=M_.g||""; $("tName").textContent=M_.n||""; $("tDesc").textContent=M_.d||""; $("tKit").innerHTML=(m==="e"&&S.emType[0]==="c"?(S.emType==="c9"?["rg","cam"]:["cam"]):(M_.k||[])).map(x=>x==="cam"?'<span class="tag">◉ Camera</span>':x==="rg"?`<span class="tag"><i class="dot dr"></i><i class="dot dg"></i>${pairTxt()} glasses</span>`:KITS[x]).join(""); document.title="Screen Thorington Card"; }
     { const ls=$("ldStat"); if(ls) document.querySelectorAll(".camstat").forEach(e=>{ if(e.textContent!==ls.textContent) e.textContent=ls.textContent; }); }
     setv("rgPup",S.rgPup||"model"); setv("rgAge",S.asAge||30); setv("rgLight",S.asLight||"indoor"); setv("rgLook",String(S.rgLook??400));
-    setv("pd",S.pd); setv("fpAxis",S.fpAxis); setv("fpDur",S.fpDur); setv("vfLvl",S.vfLvl); setv("rdType",S.rdType); setv("ctType",S.ctType); setv("emType",S.emType); setv("dDuo",S.dDuo?"1":"0"); setv("hVtx",S.hVtx); setv("coLens",S.coLens); setv("coPupil",S.coPupil); setv("coPh0",S.coPh0); setv("coPh1",S.coPh1); setv("coPhL",S.coPhL); ["dcPh","dcAP","dcRes","dcRec","dcSym"].forEach(id=>setv(id,(S.dc||{})[id]??"")); setv("tvPh",S.tvPh); setv("tvDur",S.tvDur); setv("mxHz",S.mxHz); setv("vnDur",S.vnDur); setv("vnLOD",S.vnL.OD); setv("vnLOS",S.vnL.OS); setv("bsEye",S.bsEye); setv("bsPupil",S.bsPupil);
+    setv("pd",S.pd); setv("fpAxis",S.fpAxis); setv("fpDur",S.fpDur); setv("vfLvl",S.vfLvl); setv("rdType",S.rdType); setv("rdMeth",S.rdMeth||"match"); setv("ctType",S.ctType); setv("emType",S.emType); setv("dDuo",S.dDuo?"1":"0"); setv("hVtx",S.hVtx); setv("coLens",S.coLens); setv("coPupil",S.coPupil); setv("coPh0",S.coPh0); setv("coPh1",S.coPh1); setv("coPhL",S.coPhL); ["dcPh","dcAP","dcRes","dcRec","dcSym"].forEach(id=>setv(id,(S.dc||{})[id]??"")); setv("tvPh",S.tvPh); setv("tvDur",S.tvDur); setv("mxHz",S.mxHz); setv("vnDur",S.vnDur); setv("vnLOD",S.vnL.OD); setv("vnLOS",S.vnL.OS); setv("bsEye",S.bsEye); setv("bsPupil",S.bsPupil);
     syncTabs();
     $("eOD").setAttribute("aria-pressed",S.eye[m]==="OD"); $("eOS").setAttribute("aria-pressed",S.eye[m]==="OS");
     $("bD").setAttribute("aria-pressed",S.base==="D"); $("bU").setAttribute("aria-pressed",S.base==="U");
     $("hTrim").value=S.hTrim; $("hTrimVal").textContent=`(${S.hTrim>0?"+":""}${S.hTrim} Δ)`;
-    setv("fdScale",S.fdScale); setv("w4Size",S.w4Size); setv("stDir",S.stDir); setv("stDot",S.stDotA); setv("stMethod",S.stMethod); document.querySelectorAll(".st-rds").forEach(n=>n.hidden=m!=="D"||S.stMethod==="fine"); document.querySelectorAll(".st-dot").forEach(n=>n.hidden=m!=="D"||S.stMethod!=="rds"); setv("stBal",S.stBal||0); document.querySelectorAll(".st-fine").forEach(n=>n.hidden=m!=="D"||S.stMethod!=="fine");
+    setv("fdScale",S.fdScale); setv("w4Size",S.w4Size); setv("stDir",S.stDir); setv("stDot",S.stDotA); setv("stMethod",S.stMethod); document.querySelectorAll(".st-rds").forEach(n=>n.hidden=m!=="D"||S.stMethod==="fine"||S.stMethod==="clin"); document.querySelectorAll(".st-dot").forEach(n=>n.hidden=m!=="D"||(S.stMethod!=="rds"&&S.stMethod!=="clin")); document.querySelectorAll(".st-clin").forEach(n=>n.hidden=m!=="D"||S.stMethod!=="clin"); setv("stPolC",S.stPolC||"dark"); setv("stBal",S.stBal||0); document.querySelectorAll(".st-fine").forEach(n=>n.hidden=m!=="D"||S.stMethod!=="fine");
     setv("anMer",S.anMer); $("anVal").textContent=`${S.anis>0?"+":""}${S.anis.toFixed(1)}%`;
     setv("cyMethod",S.cyMethod); $("cyVal").textContent=`${S.cyAng>0?"+":""}${S.cyAng.toFixed(1)}°`; $("cyRotWrap").hidden = m!=="C" || S.cyMethod!=="rg";
     setv("fxType",S.fxType); setv("fxBin",S.fxBin); setv("hsField",S.hsField); setv("hsFix",S.hsFix);
@@ -6633,7 +6834,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     $("clList").innerHTML=Object.entries(S.customLenses||{}).map(([id,L])=>`<div class="cl-row"><i style="background:${L.css}"></i>${L.name} · passes ${L.vec.map(x=>Math.round(100*x)).join("/")} (R/G/B)${L.lam?` · ${L.lam} nm`:""} <button type="button" data-del="${id}">Remove</button></div>`).join(""); }
   $("eOD").onclick=()=>{S.eye[S.mode]="OD";sync();}; $("eOS").onclick=()=>{S.eye[S.mode]="OS";sync();};
   $("bD").onclick=()=>{S.base="D";sync();}; $("bU").onclick=()=>{S.base="U";sync();};
-  function stopAllTests(){ tvStop(); vnStop(); fsStop(); BS.active=false; CO.active=false; fpStop(); fdStopRun(); STF.active=false; ANF.active=false; CYF.active=false; tClear("an"); tClear("cy"); if(FLD.running) fldStop(); rdStop(); CT.active=false; emStop(); ccStop(); Object.values(NT).forEach(t=>t.stop&&t.stop()); if(ET.plan) etStop(""); EM.naming.running=false; }
+  function stopAllTests(){ try{ stcStop(); w4Stop(); }catch(e){} tvStop(); vnStop(); fsStop(); BS.active=false; CO.active=false; fpStop(); fdStopRun(); STF.active=false; ANF.active=false; CYF.active=false; tClear("an"); tClear("cy"); if(FLD.running) fldStop(); rdStop(); CT.active=false; emStop(); ccStop(); Object.values(NT).forEach(t=>t.stop&&t.stop()); if(ET.plan) etStop(""); EM.naming.running=false; }
   window.__stopAllTests=stopAllTests;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ document.body.classList.remove("nav-open"); if(b.dataset.m!==S.mode) stopAllTests(); if(S.mode==="M"&&b.dataset.m!=="M") mapStop(); if(S.mode==="L"&&b.dataset.m!=="L") hlStop(); VG.ramping=false; S.mode=b.dataset.m;S.check=false;sync();});
   // ---- navigation: collapsible groups, search, recent tests ----
@@ -7077,10 +7278,10 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   // ---- clear this test's stored result(s); the results log (Log this result) is kept ----
   const CLEAR={
     f:()=>{ S.fpRes={}; }, V:()=>{ VG.log={BI:{},BO:{}}; VO.active=false; VO.hist=[]; S.vgObj={}; }, K:()=>{ AD.readings=[]; AD.phase="base"; },
-    F:()=>{ S.fdRes={}; S.fdc=[]; try{ renderFDC(); }catch(e){} }, N:()=>{ S.tvRes=null; S.tvSD=null; S.tvPh=""; }, D:()=>{ S.stRes={}; S.fsRes=null; S.fsSD=null; },
+    F:()=>{ S.fdRes={}; S.fdc=[]; try{ renderFDC(); }catch(e){} }, N:()=>{ S.tvRes=null; S.tvSD=null; S.tvPh=""; }, D:()=>{ S.stRes={}; S.fsRes=null; S.fsSD=null; S.stcRes={}; STC.done=false; },
     A:()=>{ S.anRes={}; S.anis=0; }, C:()=>{ S.cyRes=null; S.cyAng=0; }, M:()=>{ MAP.res={}; MAP.camFL=0; }, E:()=>{ S.sedRes=null; S.sedResBy={}; SED.res=null; SED.resSD=null; },
     P:()=>{ PU.runs={}; S.puDelay=0; PS.sd=null; }, R:()=>{ S.bsRes={}; }, G:()=>{ HS.red=[]; HS.green=[]; }, I:()=>{ if(S.coMode==="cac") S.ccRes={}; else S.coRes={}; }, J:()=>{ S.vnRes={}; },
-    L:()=>{ HL.res={}; HL.camFL=0; }, v:()=>{ FLD.res={}; FLD.fl=0; FLD.flN=0; FLD.fp=0; FLD.fpN=0; FLD.camFL=0; }, r:()=>{ S.rdRes={}; }, c:()=>{ S.ctRes={}; },
+    L:()=>{ HL.res={}; HL.camFL=0; }, v:()=>{ FLD.res={}; FLD.fl=0; FLD.flN=0; FLD.fp=0; FLD.fpN=0; FLD.camFL=0; }, r:()=>{ S.rdRes={}; S.rdRes2={}; }, S:()=>{ S.scRes={}; S.scX=0; S.scY=0; }, W:()=>{ S.w4Res={}; W4.run=false; W4.cur=null; }, c:()=>{ S.ctRes={}; },
     e:()=>{ S.emRes={}; S.etRes={}; ET.last=null; ET.msg=""; S.rnBest=null; EM.naming.el=0; }, p:()=>{ S.pmRes={}; }, Z:()=>{ S.z={}; document.querySelectorAll("#zBox input, [data-z] input").forEach(i=>i.value=""); },
     X:()=>{ fxReset(); } };
   Object.entries(NT).forEach(([m_,t])=>{ CLEAR[m_]=()=>t.clear(); });
@@ -7164,7 +7365,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   },true);
   // ---- v18 handlers ----
   $("hVtx").addEventListener("input",e=>{ const v=parseFloat(e.target.value); if(v>=0&&v<=40){ S.hVtx=v; draw(); save(); } });
-  sel("stMethod","stMethod",v=>{ S.stPlate=Math.min(S.stPlate,(v==="ring"?ST_RING:v==="tno"?ST_TNO:ST_RDS).length-1); return v; }); sel("stBal","stBal",v=>v==="auto"?"auto":+v); $("fsStart").onclick=blurAfter(()=>fsStart());
+  sel("stMethod","stMethod",v=>{ stcStop(); S.stPlate=Math.min(S.stPlate,(v==="ring"?ST_RING:v==="tno"?ST_TNO:ST_RDS).length-1); return v; }); sel("stPolC","stPolC"); $("stcGo").onclick=blurAfter(stcStart); $("stcStopB").onclick=blurAfter(()=>{ stcStop(); draw(); }); $("stcUndoB").onclick=blurAfter(stcUndo); sel("stBal","stBal",v=>v==="auto"?"auto":+v); $("fsStart").onclick=blurAfter(()=>fsStart());
   sel("coMode","coMode",v=>{ ccStop(); CO.active=false; return v; }); sel("ccP","ccP",v=>{ ccStop(); return +v; }); sel("ccDur","ccDur",v=>+v); sel("ccL","ccL",v=>{ ccStop(); return +v; });
   $("ccPD").addEventListener("input",e=>{ const v=parseFloat(e.target.value); if(v>=45&&v<=80){ S.pd=v; save(); draw(); } });
   sel("coLens","coLens",v=>+v); sel("coPhL","coPhL",v=>+v); $("coStart").onclick=blurAfter(()=>{ S.coMode==="cac"?ccStart():coStart(); });
@@ -7195,7 +7396,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   // ---- v23 handlers ----
   sel("fpAxis","fpAxis"); sel("fpDur","fpDur",v=>+v); $("fpGo").onclick=blurAfter(fpStart);
   sel("vfLvl","vfLvl",v=>+v); $("vfGo").onclick=blurAfter(fldStart); $("vfStop").onclick=blurAfter(fldStop);
-  sel("rdType","rdType"); $("rdGo").onclick=blurAfter(rdStart);
+  sel("rdType","rdType",v=>{ rdStop(); return v; }); sel("rdMeth","rdMeth",v=>{ rdStop(); return v; }); $("rdGo").onclick=blurAfter(rdStart); $("rdStopB").onclick=blurAfter(()=>{ rdStop(); draw(); });
   sel("ctType","ctType"); $("ctGo").onclick=blurAfter(ctStart);
   sel("emType","emType",v=>{ if(ET.plan) etStop(""); emStop(); ET.last=null; ET.msg=""; return v; }); $("emGo").onclick=blurAfter(()=>{ if(S.emType==="name") rnSpace(); else if(S.emType[0]==="c") etStart(); else emStart(); });
   sel("purSet","purSet",v=>{ emStop(); return v; }); sel("purExp","purExp",v=>{ emStop(); return +v; }); sel("sacGap","sacGap",v=>{ emStop(); return +v; });
@@ -7220,7 +7421,16 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
       else if(S.fpAxis==="V"&&(k==="ArrowUp"||k==="ArrowDown")){ fpResp(k==="ArrowUp"); stop(); }
       else if(k===" "){ if(FP.active) fpFlash(); stop(); } }
     else if(m==="v"){ if(k==="Enter"){ FLD.running?fldStop():fldStart(); stop(); } else if(k===" "){ if(FLD.awaiting) FLD.resp=true; stop(); } }
-    else if(m==="r"){ if(k==="s"||k==="S"){ rdStart(); stop(); } else if(k==="ArrowRight"){ rdResp(true); stop(); } else if(k==="ArrowLeft"){ rdResp(false); stop(); } }
+    else if(m==="D"&&S.stMethod==="clin"){ const p=STC.active?STC.plates[STC.i]:null;
+      if(k==="s"||k==="S"){ stcStart(); stop(); } else if(k==="Backspace"){ stcUndo(); stop(); }
+      else if(p){ if(k===" "){ stcResp("none"); stop(); }
+        else if(p.k==="form"){ const i_="1234".indexOf(k); if(i_>=0){ stcResp(STC_SHAPES[i_]); stop(); } }
+        else { const mp={ArrowLeft:"left",ArrowDown:"middle",ArrowUp:"middle",ArrowRight:"right","1":"left","2":"middle","3":"right"}; if(mp[k]){ stcResp(mp[k]); stop(); } } } }
+    else if(m==="W"){ const c_=k.toLowerCase(); if(c_==="s"){ w4Start(); stop(); } else if(W4_CODES[c_]){ w4Resp(c_); stop(); } }
+    else if(m==="S"){ const st_=e.shiftKey?2:0.5; if(k==="ArrowLeft"){ scMove(-st_,0); stop(); } else if(k==="ArrowRight"){ scMove(st_,0); stop(); } else if(k==="ArrowUp"){ scMove(0,-st_); stop(); } else if(k==="ArrowDown"){ scMove(0,st_); stop(); } else if(k==="0"){ S.scX=0; S.scY=0; save(); draw(); stop(); } else if(k==="Enter"){ scRecord(); stop(); } }
+    else if(m==="r"){ if((k==="s"||k==="S")&&!(RD.active&&RD.meth==="rate")){ rdStart(); stop(); } else if(!RD.active){ }
+      else if(RD.meth==="rate"){ if(/^[0-9]$/.test(k)){ RD.buf=((RD.buf||"")+k).slice(-3); draw(); stop(); } else if(k==="Backspace"){ RD.buf=(RD.buf||"").slice(0,-1); draw(); stop(); } else if(k==="Enter"&&RD.buf){ rdRate(RD.buf); stop(); } }
+      else if(k===" "){ rdSwap(); stop(); } else if(k==="ArrowRight"){ rdResp(true); stop(); } else if(k==="ArrowLeft"){ rdResp(false); stop(); } else if(k==="ArrowDown"||k==="Enter"){ rdStep(0); stop(); } }
     else if(m==="c"){ if(k==="Enter"){ ctStart(); stop(); } else if(CT.active&&/^[a-zA-Z]$/.test(k)){ ctResp(k); stop(); } else if(CT.active&&k===" "){ ctResp("?"); stop(); } }
     else if(m==="e"){
       if(S.emType==="name"){ if(k===" "){ rnSpace(); stop(); } }
@@ -7272,7 +7482,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     else if(m==="G"&&S.hsTors&&(k==="["||k==="]")){ HSP.rot=Math.round((HSP.rot+(k==="]"?0.5:-0.5))*10)/10; draw(); }
     else if(m==="X"&&k==="Enter"){ $("fxStart").click(); e.preventDefault(); }
     else if(m==="X"&&(k==="r"||k==="R")){ $("fxReset").click(); }
-    else if(m==="D"&&S.stMethod!=="fine"&&(k==="s"||k==="S")){ stepPlate(0); }
+    else if(m==="D"&&S.stMethod!=="fine"&&S.stMethod!=="clin"&&(k==="s"||k==="S")){ stepPlate(0); }
     else if(m==="A"&&k==="0"){ S.anis=0; sync(); }
     else if(m==="C"&&k==="0"){ S.cyAng=0; sync(); }
     else if(m==="M"&&k===" "){ if(MAP.awaiting) MAP.resp=true; e.preventDefault(); }
@@ -7322,7 +7532,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     const m=S.mode, L=e.key==="ArrowLeft", Rk=e.key==="ArrowRight";
     if(m==="A"&&(L||Rk)){ adjA(Rk?0.5:-0.5); e.preventDefault(); }
     else if(m==="C"&&S.cyMethod==="rg"&&(L||Rk)){ adjC(Rk?0.5:-0.5); e.preventDefault(); }
-    else if(m==="D"&&S.stMethod!=="fine"&&(L||Rk)){ stepPlate(Rk?1:-1); e.preventDefault(); }
+    else if(m==="D"&&S.stMethod!=="fine"&&S.stMethod!=="clin"&&(L||Rk)){ stepPlate(Rk?1:-1); e.preventDefault(); }
     else if(m==="X"&&e.key===" "){ fxCount(); e.preventDefault(); }
     else if(m==="G"&&e.key===" "){ hessRecord(); e.preventDefault(); }
     else if(m==="G"&&e.key==="Backspace"){ HS[S.hsFix].pop(); draw(); e.preventDefault(); }
@@ -7400,7 +7610,10 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     A:()=>S.anMer==="V"?{run:ANF.active,ans:!ANF.show,start:"s",q:"Which half was taller?",z:[["ArrowLeft","Left half taller"],["ArrowRight","Right half taller"]],x:[[" ","Repeat"]],how:"After each flash, tap the side whose half looked TALLER."}
                        :{run:ANF.active,ans:!ANF.show,start:"s",q:"Which half was wider?",v:1,z:[["ArrowUp","Top half wider"],["ArrowDown","Bottom half wider"]],x:[[" ","Repeat"]],how:"After each flash, tap the TOP or BOTTOM half of the screen, whichever half looked WIDER."},
     C:()=>S.cyMethod==="rg"&&{run:CYF.active,ans:!CYF.show,start:"s",q:"Lines closer together on the…",z:[["ArrowLeft","Closer on the LEFT"],["ArrowRight","Closer on the RIGHT"]],x:[[" ","Repeat"]],how:"After each flash, tap the side where the lines were closer together."},
-    r:()=>({run:RD.active,ans:true,start:"s",q:"Compared with the first eye…",z:[["ArrowLeft",S.rdType==="sat"?"Less red":"Dimmer"],["ArrowRight",S.rdType==="sat"?"More red":"Brighter"]],how:`Tap LEFT if it looks ${S.rdType==="sat"?"less red":"dimmer"} than the first eye saw, RIGHT if ${S.rdType==="sat"?"more red":"brighter"}.`}),
+    r:()=>{ const w_=S.rdType==="bright"?"brighter":"redder", oth=S.eye.r==="OD"?"OS":"OD", mt=rdMeth();
+      if(mt==="rate") return {run:RD.active,ans:true,start:"s",show:()=>RD.buf||"",pad:[..."1234567890"].map(c=>[c,c]).concat([["Backspace","⌫"],["Enter","Enter ✓"]]),how:"Full red disc. Cover one eye, then the other: ask how red it is with the second eye if the first is 100, and type it."};
+      if(mt==="half") return {run:RD.active,ans:true,start:"s",z:[["ArrowLeft","Left "+w_],["ArrowRight","Right "+w_]],keepX:true,x:[["ArrowDown","Same"]],how:"One eye. Look at the cross: tap the side that looks "+w_+", or Same."};
+      return {run:RD.active,ans:true,start:"s",z:[["ArrowLeft",S.eye.r+" "+w_],["ArrowRight",oth+" "+w_]],keepX:true,x:[[" ","Swap eyes"],["ArrowDown","Same"]],how:`Swap the cover with Swap eyes as often as needed. Tap the side of the eye whose disc looked ${w_}, or Same.`}; },
     P:()=>!PS.demo&&{run:PS.active,ans:true,start:"s",q:"When the bar moves right, is it…",z:[["n","Nearer"],["f","Further"]],x:[[" ","Can't tell"]],how:"Watch the swinging bar. When it moves RIGHT, tap LEFT if it looks nearer, RIGHT if it looks further."},
     I:()=>S.coMode==="cac"?{run:CC.active,ans:CC.phase==="answer",start:"s",q:"Clearer on which side?",z:[["ArrowLeft","Red side"],["ArrowRight","Green side"]],keepX:true,x:[["ArrowDown","Same"]],how:"Tap the side that looks clearer, or Same."}:{run:CO.active,ans:true,start:"s",z:[["ArrowLeft","Red side sharper"],["ArrowRight","Green side sharper"]],keepX:true,x:[["ArrowDown","Same"],[" ","Look again"]],how:"Look between the two panels. The letters show in grey, then briefly in red and green: tap the LEFT half if the black letters were sharper on the red side, the RIGHT half if on the green side, Same if equal. First impression. About 20–40 answers."},
     s:()=>(S.slMethod||"cmp")==="cmp"&&{run:SL.active,ans:SL.phase==="answer",start:"s",q:"Which half of the small disc pulsed more?",z:[["ArrowLeft","Left half"],["ArrowRight","Right half"]],how:"Look at the red dot in the middle. After each look, tap the LEFT or RIGHT half of the screen: whichever half of the small central disc pulsed more. Guess if equal. The first 4 are practice with a beep."},
@@ -7425,7 +7638,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     X:()=>({run:true,ans:true,quiet:1,z:[[" ","Count"]]}),
     Y:()=>({run:true,ans:true,quiet:1,z:[["ArrowLeft","Larger"],["ArrowRight","Smaller"]]}),
     d:()=>({run:true,ans:true,quiet:1,z:[["ArrowLeft","Larger"],["ArrowRight","Smaller"]]}),
-    D:()=>S.stMethod==="fine"?{run:FS.active,ans:!FS.show,start:"s",q:"Which bar is nearer?",z:[["ArrowLeft","Left bar nearer"],["ArrowRight","Right bar nearer"]],how:"Two bars flash. Tap the LEFT half of the screen if the left bar looked nearer, the RIGHT half if the right bar did. Guess if unsure."}
+    D:()=>S.stMethod==="clin"?(()=>{ const p=STC.active?STC.plates[STC.i]:null; return {run:STC.active,ans:true,start:"s",pad:p&&p.k==="form"?[["1","Circle"],["2","Square"],["3","Triangle"],["4","Star"],[" ","Can't see"]]:[["ArrowLeft","Left"],["ArrowDown","Middle"],["ArrowRight","Right"],[" ","Can't see"]],how:"Red/green glasses on. One ring (or a shape) stands out toward you: tap which one, or Can't see."}; })():S.stMethod==="fine"?{run:FS.active,ans:!FS.show,start:"s",q:"Which bar is nearer?",z:[["ArrowLeft","Left bar nearer"],["ArrowRight","Right bar nearer"]],how:"Two bars flash. Tap the LEFT half of the screen if the left bar looked nearer, the RIGHT half if the right bar did. Guess if unsure."}
                               :{run:true,ans:true,quiet:1,z:[["ArrowLeft","Easier plate"],["ArrowRight","Harder plate"]]},
     w:()=>({run:TRI.active,ans:true,start:"s",x:[[" ","All the same"]],how:"Four patches round the dot; one is a slightly different colour. Tap that patch, or All the same at the bottom if they all look alike."}),
     k:()=>({run:KC.active,ans:true,start:"s",pad:KC.mode==="cct"?[["ArrowUp","↑ up"],["ArrowRight","→ right"],["ArrowDown","↓ down"],["ArrowLeft","← left"],[" ","Not seen"]]:[..."1234567890"].map(c=>[c,c]).concat([[" ","None"]]),how:KC.mode==="cct"?"Tap the direction of the C's gap on the right, or Not seen.":"Tap the number you see on the right, or None."}),
@@ -7510,11 +7723,12 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
       const s2=acts.map(a=>a.join("=")).join("|"); if(s2===abSig) return; abSig=s2; AB.innerHTML="";
       acts.slice(0,8).forEach(([k,l])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=l; bindHold(b,k); AB.appendChild(b); });
       AB.hidden=!acts.length; }
-    setInterval(()=>{ sync(); syncAB(); const pb=document.getElementById("pipBtns"); if(pb&&S.mode!=="i") pb.innerHTML=""; },150); window.__tapSync=sync; })();
+    setInterval(()=>{ sync(); syncAB(); const pb=document.getElementById("pipBtns"); if(pb&&S.mode!=="i") pb.innerHTML=""; },150); window.__tapSync=sync; window.__tapActs=actions; })();
   (function(){ const s=$("cspace"); if(!s) return; s.value=S.cspace||"auto";
     let scr=false; try{ scr=matchMedia("(color-gamut: p3)").matches; }catch(e){}
     $("cspaceInfo").textContent=`This screen reports ${scr?"a P3 (wide) gamut":"an sRGB (standard) gamut"}; drawing in ${P3?"Display P3":"sRGB"}. If you change this, redo the red/green calibration.`;
     s.addEventListener("change",()=>{ S.cspace=s.value; save(); location.reload(); });
+    const ls=$("linkSel"); if(ls){ ls.value=S.linkOn?"1":"0"; ls.addEventListener("change",()=>{ S.linkOn=ls.value==="1"; save(); if(window.EyeLabApp&&window.EyeLabApp.setLink){ window.EyeLabApp.setLink(S.linkOn); return; } if(S.linkOn){ try{ linkStart(); }catch(e){} } else { const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); } }); }
     const fm=$("fsMode"); if(fm){ fm.value=S.fsMode||"api"; fm.addEventListener("change",()=>{ S.fsMode=fm.value; save(); }); }
     const mp=$("minPx"); if(mp){ mp.value=S.minPx||"auto"; mp.addEventListener("change",()=>{ S.minPx=mp.value; save(); draw(); }); } })();
 
@@ -7666,11 +7880,162 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   (function(){ if(!matchMedia("(pointer:coarse)").matches) return; const H_=$("hud"); H_.style.pointerEvents="auto";
     H_.addEventListener("click",e=>{ e.stopPropagation(); HUD_ON=false; draw(); showBtn(); });
     const b=document.createElement("button"); b.type="button"; b.textContent="?"; b.title="Show help line"; b.style.cssText="position:absolute;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:7;width:34px;height:34px;border-radius:50%;border:1px solid #333;background:rgba(15,15,15,.85);color:#888;font:700 15px system-ui";
-    b.hidden=true; b.onclick=e=>{ e.stopPropagation(); HUD_ON=true; b.hidden=true; draw(); }; $("stage").appendChild(b);
+    b.id="hudShow"; b.hidden=true; b.onclick=e=>{ e.stopPropagation(); HUD_ON=true; b.hidden=true; draw(); }; $("stage").appendChild(b);
     function showBtn(){ b.hidden=false; } })();
 
   (function(){ const s=$("fdLock"); if(!s) return; s.value=S.fdLock||"full"; s.addEventListener("change",()=>{ S.fdLock=s.value; save(); draw(); }); })();
   try{ Object.assign(window.__thorTest,{BP,SU,VF2,AR,arCaps,arScore,vfGrid,VT,HO,AI,BF,BL,BC,vtGeom,vtImagesRaw,ntCv,hoEccs,PSE,THR,TV,tvStart,tvResp,FP,fpStart,fpResp,ANF,anfStart,anfResp,CYF,cyfStart,cyfResp,BS,bsStart,bsResp,RD,rdStart,rdResp,PS,SED,sedResp,STF,stfStart,stfResp,CT,ctStart,ctResp,VN,vnStart,vnResp,pipMake:typeof pipMake!=="undefined"?pipMake:null,pipDir:typeof pipDir!=="undefined"?pipDir:null,KC_CP:typeof KC_CP!=="undefined"?KC_CP:null,npScale:typeof npScale!=="undefined"?npScale:null}); }catch(e){}
+  // ======================= link to a computer: the tablet shows only the test, the computer runs it =======================
+  // The computer runs a small relay (eyelab_link.py) and, over USB, `adb reverse` makes it reachable from the tablet as
+  // localhost:8765. The tablet connects as "tablet", the instructor console (control.html) as "control". The tablet keeps
+  // all stimulus timing and drawing; the computer only sends commands (test, settings, keys, answers) and receives the
+  // state (settings shown, answer keys, results, a small picture of the screen).
+  const LINK_VER="153";
+  const LINK={on:false,ws:null,tries:0,ptouch:false,live:"auto",last:{},snapT:0,snapQ:0,stT:0,plateSent:"",armed:false,synth:false,hb:0,connected:false};
+  const LIVE_OK="iSWDzrTHUtdckwQGO";   // untimed tests: the live picture is on by default (elsewhere it could disturb flash timing)
+  function linkWanted(){ const q=new URLSearchParams(location.search); if(q.has("link")) return q.get("link")!=="0";
+    if(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true; return !!S.linkOn; }
+  function linkUrl(){ const h=new URLSearchParams(location.search).get("link");
+    if(h&&h!=="1"&&/^[\w.-]+(:\d+)?$/.test(h)) return `ws://${h.includes(":")?h:h+":8765"}/ws?role=tablet`;
+    if(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return `ws://${location.host}/ws?role=tablet`;
+    return "ws://127.0.0.1:8765/ws?role=tablet"; }
+  function linkSend(o){ const w=LINK.ws; if(!w||w.readyState!==1) return false; try{ w.send(JSON.stringify(o)); return true; }catch(e){ return false; } }
+  function linkOverlay(){ let o=$("linkOv"); if(!LINK.on){ if(o) o.remove(); return; }
+    if(!o){ o=document.createElement("div"); o.id="linkOv"; document.body.appendChild(o);
+      o.addEventListener("click",e=>{ if(e.target.id==="linkOff"){ S.linkOn=false; save(); if(window.EyeLabApp&&window.EyeLabApp.setLink){ window.EyeLabApp.setLink(false); return; } const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); return; }
+        if(LINK.connected) linkArm(); }); }
+    const running=(()=>{ try{ const f=TAPS[S.mode], c=f?f():null; return !!(c&&c.run&&c.start); }catch(e){ return false; } })();
+    let html="";
+    if(!LINK.connected){ if(running&&LINK.armed){ o.hidden=true; return; }
+      html=`<div class="lkbox"><b>Eye Lab · waiting for the computer</b><p>On the computer, start <i>Eye Lab link</i> and keep the USB cable plugged in. The first time, allow USB debugging on this tablet when it asks.</p><p class="lkdim">Trying ${linkUrl().replace("/ws?role=tablet","")} …</p><button type="button" id="linkOff">Stop linking</button></div>`; }
+    else if(!LINK.armed) html=`<div class="lkbox"><b>Connected to the computer</b><p>Tap once anywhere to begin. After that this screen shows only the tests.</p></div>`;
+    else { o.hidden=true; return; }
+    if(o.dataset.h!==html){ o.dataset.h=html; o.innerHTML=html; } o.hidden=false; }
+  // a real tap unlocks full screen and sound (browsers allow both only from a user gesture)
+  function linkArm(){ LINK.armed=true; linkOverlay();
+    const inApp=/[?&]app=1/.test(location.search)||matchMedia("(display-mode: fullscreen)").matches;
+    if(!inApp&&!document.fullscreenElement){ try{ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{}); }catch(e){} }
+    try{ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); ACX.resume&&ACX.resume(); }catch(e){}
+    linkWake(); setTimeout(()=>{ try{ draw(); }catch(e){} },400); linkState(true); }
+  async function linkWake(){ try{ if(navigator.wakeLock&&!LINK.wl) { LINK.wl=await navigator.wakeLock.request("screen"); LINK.wl.addEventListener("release",()=>{ LINK.wl=null; }); } }catch(e){} }
+  document.addEventListener("visibilitychange",()=>{ if(LINK.on&&document.visibilityState==="visible") linkWake(); });
+  function linkStart(){ if(LINK.on) return; LINK.on=true; document.body.classList.add("linked"); linkOverlay(); linkConnect(); clearInterval(LINK.hb); LINK.hb=setInterval(()=>{ linkOverlay(); linkState(false); },1000); try{ draw(); }catch(e){} }
+  function linkConnect(){ if(!LINK.on||LINK.ws) return; let ws; try{ ws=new WebSocket(linkUrl()); }catch(e){ linkRetry(); return; }
+    LINK.ws=ws;
+    ws.onopen=()=>{ LINK.tries=0; LINK.connected=true; LINK.last={}; LINK.plateSent=""; linkOverlay(); linkHello(); linkState(true); linkSnapSoon(true); };
+    ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } try{ linkCmd(m); }catch(err){ linkSend({t:"err",msg:String(err&&err.message||err)}); } };
+    ws.onclose=()=>{ LINK.ws=null; LINK.connected=false; linkOverlay(); linkRetry(); };
+    ws.onerror=()=>{ try{ ws.close(); }catch(_){} }; }
+  function linkRetry(){ clearTimeout(LINK.rt); if(!LINK.on) return; LINK.rt=setTimeout(linkConnect,Math.min(4000,700+LINK.tries++*500)); }
+  function linkHello(){ const tests=[...document.querySelectorAll("#nav .nb .ni[data-m]")].map(b=>({m:b.dataset.m,n:(b.querySelector("span")||b).childNodes[0].textContent.trim(),g:((b.closest(".ng")||{}).querySelector?.(".nt")||{}).textContent||""}));
+    let app=null; try{ app=window.EyeLabApp?window.EyeLabApp.version():null; }catch(e){}
+    linkSend({t:"hello",ver:LINK_VER,app,ua:navigator.userAgent,scr:{w:screen.width,h:screen.height,dpr:devicePixelRatio,mmpp:mmpp(),prof:S.scr||""},tests,code:S.linkCode||""}); }
+  // ---- state: the settings panel for the current test as data, the answer keys, the readout and the test's own state
+  let LK_N=0; const lkRef=el=>el.dataset.lk||(el.dataset.lk="k"+(++LK_N));
+  const lkVis=(n,root,ignore)=>{ for(let x=n;x&&x!==root;x=x.parentElement){ if(x.hidden&&!(ignore&&x.classList.contains("spane"))) return false; } return !root.hidden||ignore; };
+  const lkTxt=lb=>{ const c=lb.cloneNode(true); c.querySelectorAll("select,input,.btns,.seg,button,.ldchip,.u,details,p").forEach(x=>x.remove()); return c.textContent.replace(/\s+/g," ").trim(); };
+  function lkGroup(root,ignore){ const out=[]; if(!root) return out;
+    root.querySelectorAll("label").forEach(lb=>{ if(!lkVis(lb,root,ignore)) return; if(lb.closest("details")&&!ignore) return;
+      const it=[]; lb.querySelectorAll("select,input,button").forEach(c=>{ if(c.closest("label")!==lb) return; if(c.hidden||c.disabled&&c.tagName!=="BUTTON") return;
+        if(c.tagName==="SELECT") it.push({k:"sel",r:lkRef(c),v:c.value,o:[...c.options].filter(o=>!o.hidden).map(o=>[o.value,o.textContent.trim()])});
+        else if(c.tagName==="INPUT"){ if(c.type==="checkbox") it.push({k:"chk",r:lkRef(c),v:c.checked}); else it.push({k:"in",r:lkRef(c),ty:c.type,v:c.value,min:c.min,max:c.max,step:c.step,ph:c.placeholder||""}); }
+        else it.push({k:"btn",r:lkRef(c),t:c.textContent.replace(/\s+/g," ").trim(),p:c.getAttribute("aria-pressed")==="true",pri:c.classList.contains("primary")}); });
+      if(it.length) out.push({l:lkTxt(lb),u:(lb.querySelector(".u")||{}).textContent||"",it}); });
+    return out; }
+  function linkControls(){ const groups=[{g:"Test",c:lkGroup($("ctlBase")).concat(lkGroup($("ctlTest")))}];
+    const fb=$("filtBlock"); if(fb&&!fb.hidden) groups.push({g:"Glasses calibration",c:lkGroup(fb)});
+    const ss=$("setupSheet"); if(ss){ const scr=ss.querySelector('[data-sp="scr"]'), gl=ss.querySelector('[data-sp="gl"]'); groups.push({g:"Tablet screen",c:lkGroup(scr,true)}); groups.push({g:"Glasses",c:lkGroup(gl,true)}); }
+    const extra=[]; ["check","clrBtn"].forEach(id=>{ const b=$(id); if(b&&!b.closest("[hidden]")) extra.push({k:"btn",r:lkRef(b),t:b.textContent.trim(),p:b.getAttribute("aria-pressed")==="true"}); });
+    if(extra.length) groups[0].c.push({l:"",it:extra});
+    return groups; }
+  function linkAnswers(){ let c=null; try{ const f=TAPS[S.mode]; c=f?f():null; }catch(e){}
+    const acts=(()=>{ try{ return window.__tapActs?window.__tapActs():[]; }catch(e){ return []; } })();
+    if(!c) return {acts};
+    return {run:!!c.run,ans:c.ans!==false,start:c.start||null,z:c.z||[],x:c.x||[],pad:c.pad||[],show:c.show?c.show():null,how:c.how||"",v:!!c.v,hold:!!c.hold,acts}; }
+  function linkExtra(){ const m=S.mode;
+    try{
+      if(m==="i"){ const p=PIP.active&&PIP.set?PIP.set[PIP.i]:null; return {active:PIP.active,i:PIP.i,n:PIP.set?PIP.set.length:0,set:S.pipSet||"screen",buf:PIP.buf,
+          p:p?{t:p.t,ans:p.ans,L:p.L||"",R:p.R||"",sep:p.sep||0}:null,res:(PIP.res||[]).map(r=>[r.t,r.ans,r.got])}; }
+      if(m==="r") return {active:RD.active,meth:rdMeth(),type:S.rdType||"sat",phase:RD.phase,s:RD.s,n:RD.n,rev:RD.rev.length,aff:S.eye.r,buf:RD.buf||"",blank:RD.blank};
+      if(m==="S"){ const red=S.eye.S; return {x:+S.scX||0,y:+S.scY||0,red,now:scPhoria(red),res:(S.scRes||{})[S.dist.S]||null}; }
+      if(m==="W") return {run:W4.run,seq:W4.seq,i:W4.i,size:+S.w4Size,red:S.eye.W,codes:W4_CODES,cur:W4.cur,res:(S.w4Res||{})[S.dist.W+"|"+S.eye.W]||null};
+      if(m==="D"&&S.stMethod==="clin"){ const p=STC.active?STC.plates[STC.i]:null; return {clin:true,active:STC.active,done:STC.done,i:STC.i,n:STC.plates.length,shapes:STC_SHAPES,
+          p:p?{k:p.k,eta:p.eta,want:stcAnswerOf(p),again:!!p.again}:null,res:STC.res,miss:STC.miss,result:(S.stcRes||{})[S.dist.D+"|"+S.eye.D]||null}; }
+      if(m==="z"){ const css=i=>{ const q=AR.set.caps[i]; return kcCss(kcRGB(q.u,q.v,AR.set.Y)); };
+        return {set:!!AR.set,ver:S.arVer||"sat",box:AR.set?AR.box.map(c=>c==null?null:css(c)):[],order:AR.set?AR.order.map(css):[],pilot:AR.set?css(0):null,
+          res:(ntR("z")||{})[(S.arVer||"sat")+"|"+S.eye.z]||null,bg:AR.set?kcCss(kcRGB(AR_W[0],AR_W[1],AR.set.ver==="desat"?0.06:0.03)):"#222"}; }
+    }catch(e){ return {err:String(e&&e.message||e)}; }
+    return null; }
+  function linkState(force){ if(!LINK.connected) return; if(force){ clearTimeout(LINK.stT); LINK.stT=0; } else if(LINK.stT) return;   // throttled, never starved by frequent redraws
+    LINK.stT=setTimeout(()=>{ LINK.stT=0; const M_=TMETA[S.mode]||{}; const warn=[...($("warn").hidden?[]:[$("warn")])].map(w=>w.innerText.trim()).filter(Boolean);
+      const st={mode:S.mode,name:M_.n||S.mode,group:M_.g||"",eye:S.eye[S.mode]||"",eyeLbl:($("eyeLbl")||{}).textContent||"",dist:S.dist[S.mode],hud:$("hud").innerHTML,readout:$("readout").innerHTML,warn,
+        steps:$("steps").innerHTML,tbl:$("readTbl").innerHTML,ctl:linkControls(),ans:linkAnswers(),x:linkExtra(),opt:{ptouch:LINK.ptouch,live:LINK.live},armed:LINK.armed,code:S.linkCode||"",
+        rg:RG_MODES.includes(S.mode),cal:!!S.nullOn};
+      // send only the parts that changed
+      const diff={}; let n=0; for(const k in st){ const v=JSON.stringify(st[k]); if(force||LINK.last[k]!==v){ diff[k]=st[k]; LINK.last[k]=v; n++; } }
+      if(n) linkSend({t:"state",s:diff,full:!!force});
+      linkPlate(); },force?0:40); }
+  // Ishihara: the plate itself goes to the console once per plate
+  function linkPlate(){ if(S.mode!=="i"||!PIP.active||!PIP.cache) return; const k=PIP.i+"|"+PIP.set.length; if(LINK.plateSent===k) return; const e=PIP.cache.get(PIP.i); if(!e) return;
+    try{ const c=document.createElement("canvas"), sz=Math.min(420,e.D); c.width=c.height=sz; const x=c.getContext("2d"); x.fillStyle="#111"; x.fillRect(0,0,sz,sz); x.drawImage(e.cv,0,0,sz,sz);
+      if(linkSend({t:"plate",i:PIP.i,img:c.toDataURL("image/jpeg",0.82)})) LINK.plateSent=k; }catch(err){} }
+  // ---- a small picture of the tablet's screen: the SVG layer, then the canvases, scaled down, as a JPEG
+  function linkLiveOn(){ return LINK.live==="all"||(LINK.live==="auto"&&LIVE_OK.includes(S.mode)); }
+  function linkSnapSoon(now){ if(!LINK.connected||!linkLiveOn()) return; clearTimeout(LINK.snapQ); const wait=now?60:Math.max(150,600-(performance.now()-LINK.snapT)); LINK.snapQ=setTimeout(linkSnap,wait); }
+  async function linkSnap(){ if(!LINK.connected||!linkLiveOn()) return; LINK.snapT=performance.now();
+    try{ const st=$("stage"), r=st.getBoundingClientRect(); if(!r.width||!r.height) return; const Wc=Math.round(Math.min(560,r.width)), sc=Wc/r.width, Hc=Math.round(r.height*sc);
+      const c=document.createElement("canvas"); c.width=Wc; c.height=Hc; const x=c.getContext("2d"); x.fillStyle=getComputedStyle(st).backgroundColor||"#000"; x.fillRect(0,0,Wc,Hc);
+      const svg=$("svg"); if(svg&&svg.childNodes.length){ const cl=svg.cloneNode(true), b=svg.getBoundingClientRect(); cl.setAttribute("width",Math.round(b.width*sc)); cl.setAttribute("height",Math.round(b.height*sc));
+        const cs=getComputedStyle(document.documentElement); let t=new XMLSerializer().serializeToString(cl).replace(/var\((--[\w-]+)\)/g,(m_,v)=>cs.getPropertyValue(v).trim()||"#888");
+        const url=URL.createObjectURL(new Blob([t],{type:"image/svg+xml"})); await new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ x.drawImage(im,(b.left-r.left)*sc,(b.top-r.top)*sc); }catch(e){} URL.revokeObjectURL(url); res(); }; im.onerror=()=>{ URL.revokeObjectURL(url); res(); }; im.src=url; }); }
+      st.querySelectorAll("canvas").forEach(cv=>{ if(cv.hidden||!cv.width||getComputedStyle(cv).display==="none") return; const b=cv.getBoundingClientRect(); if(!b.width) return; try{ x.drawImage(cv,(b.left-r.left)*sc,(b.top-r.top)*sc,b.width*sc,b.height*sc); }catch(e){} });
+      LINK.snapMode=""; linkSend({t:"snap",img:c.toDataURL("image/jpeg",0.62),w:Wc,h:Hc}); }catch(e){} }
+  function linkAfterDraw(){ if(!LINK.connected) return; linkState(false);
+    if(linkLiveOn()) linkSnapSoon(false); else if(LINK.snapMode!==S.mode){ LINK.snapMode=S.mode; linkSend({t:"snap",img:null,why:LINK.live==="none"?"off":"timed"}); } }
+  // ---- results go to the console (and the computer's session file) as soon as a test records one
+  function linkResult(m,o){ if(!LINK.on) return; setTimeout(()=>{ const M_=TMETA[m]||{};
+      linkSend({t:"result",m,name:M_.n||m,eye:S.eye[m]||"",dist:S.dist[m],code:S.linkCode||"",when:Date.now(),text:logEntryText(),data:o});
+      // keep it in the tablet's own log too, labelled with the participant code
+      try{ const n=$("logNote"), old=n.value; n.value=S.linkCode?`[${S.linkCode}]`:""; logAdd(); n.value=old; }catch(e){} },80); }
+  // ---- commands from the console
+  const LK_KEYS=new Set(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","Enter","Backspace","Escape","[","]",".","-","+"]);
+  function linkKey(key,shift){ if(typeof key!=="string"||key.length>12) return; if(key.length>1&&!LK_KEYS.has(key)&&!/^F\d+$/.test(key)) return; if(key==="Escape") return;
+    LINK.synth=true; try{ document.dispatchEvent(new KeyboardEvent("keydown",{key,shiftKey:!!shift,bubbles:true,cancelable:true})); document.dispatchEvent(new KeyboardEvent("keyup",{key,shiftKey:!!shift,bubbles:true,cancelable:true})); } finally { LINK.synth=false; } }
+  const LK_ACT={
+    r:(a,v)=>{ if(a==="start") rdStart(); else if(a==="stop"){ rdStop(); draw(); } else if(a==="swap") rdSwap(); else if(a==="more") rdResp(true); else if(a==="less") rdResp(false); else if(a==="same") rdStep(0); else if(a==="rate") rdRate(v); },
+    S:(a,v)=>{ if(a==="move"){ const [dx,dy]=String(v).split(",").map(Number); if(isFinite(dx)&&isFinite(dy)) scMove(dx,dy); } else if(a==="set"){ const [x_,y_]=String(v).split(",").map(Number); if(isFinite(x_)&&isFinite(y_)){ S.scX=Math.round(x_*10)/10; S.scY=Math.round(y_*10)/10; save(); draw(); } } else if(a==="reset"){ S.scX=0; S.scY=0; save(); draw(); } else if(a==="record") scRecord(); },
+    W:(a,v)=>{ if(a==="start") w4Start(); else if(a==="stop"){ w4Stop(); sync(); } else if(a==="resp") w4Resp(String(v)); else if(a==="size"){ const A=+v; if(A>0&&A<=20){ S.w4Size=A; save(); sync(); } } },
+    D:(a,v)=>{ if(a==="start"){ if(S.stMethod!=="clin"){ S.stMethod="clin"; save(); sync(); } stcStart(); } else if(a==="stop"){ stcStop(); draw(); } else if(a==="undo") stcUndo(); else if(a==="resp") stcResp(String(v)); },
+    i:(a,v)=>{ if(a==="ans"){ PIP.shownAt=0; pipResp(String(v||"")); } else if(a==="back") pipBack(); else if(a==="start") pipStart(); else if(a==="stop"){ PIP.active=false; draw(); } },
+    z:(a,v)=>{ if(a==="start") arStart(); else if(a==="pick") arPick(+v); else if(a==="put") arPut(+v); else if(a==="undo") arPut(AR.order.length-1); }
+  };
+  function linkCmd(m){ const t=m&&m.t;
+    if(t==="mode"){ const b=document.querySelector(`#nav .nb [data-m="${CSS.escape(String(m.m))}"]`); if(b) b.click(); linkState(true); linkSnapSoon(true); }
+    else if(t==="key") linkKey(m.key,m.shift);
+    else if(t==="ctl"){ const el_=document.querySelector(`[data-lk="${CSS.escape(String(m.r))}"]`); if(!el_) return;
+      if(el_.type==="checkbox") el_.checked=!!m.v; else el_.value=String(m.v);
+      el_.dispatchEvent(new Event("input",{bubbles:true})); el_.dispatchEvent(new Event("change",{bubbles:true})); linkState(true); }
+    else if(t==="click"){ const el_=document.querySelector(`[data-lk="${CSS.escape(String(m.r))}"]`); if(el_){ LINK.synth=true; try{ el_.click(); } finally { LINK.synth=false; } linkState(true); } }
+    else if(t==="nta"){ const v=String(m.v||""), i=v.indexOf(":"), m_=v.slice(0,i), a=v.slice(i+1); if(NT[m_]&&NT[m_].act) NT[m_].act(a); }
+    else if(t==="act"){ const f=LK_ACT[m.m]; if(!f||m.m!==S.mode) return;
+      if(m.i!=null){ const cur_={i:PIP.i,D:STC.i,z:AR.order.length,W:W4.run?W4.i:m.i,r:RD.n}[m.m]; if(cur_!=null&&+m.i!==cur_&&!["start","stop","back","undo","swap","reset"].includes(m.a)){ linkSend({t:"stale",m:m.m}); linkState(true); return; } }
+      f(String(m.a||""),m.v); linkState(true); }
+    else if(t==="tap"){ const st=$("stage"), r=st.getBoundingClientRect(), X=r.left+Math.max(0,Math.min(1,+m.x))*r.width, Y=r.top+Math.max(0,Math.min(1,+m.y))*r.height, tg=document.elementFromPoint(X,Y)||st;
+      LINK.synth=true; try{ const o={clientX:X,clientY:Y,bubbles:true,cancelable:true,pointerId:99,pointerType:"mouse",isPrimary:true}; tg.dispatchEvent(new PointerEvent("pointerdown",o)); tg.dispatchEvent(new PointerEvent("pointerup",o)); tg.dispatchEvent(new MouseEvent("click",o)); } finally { LINK.synth=false; } }
+    else if(t==="opt"){ if(m.ptouch!=null) LINK.ptouch=!!m.ptouch; if(m.live) LINK.live=String(m.live); document.body.classList.toggle("ptouch",LINK.ptouch); linkState(true); linkSnapSoon(true); }
+    else if(t==="code"){ S.linkCode=String(m.v||"").slice(0,40).replace(/[^\w .\-#/]/g,""); save(); linkState(true); }
+    else if(t==="log"){ const n=$("logNote"), old=n.value; n.value=((S.linkCode?`[${S.linkCode}] `:"")+String(m.note||"")).slice(0,300); logAdd(); n.value=old; const e=S.log[S.log.length-1]; linkSend({t:"logged",e,code:S.linkCode||""}); }
+    else if(t==="stopall"){ try{ stopAllTests(); }catch(e){} draw(); }
+    else if(t==="hello"){ linkHello(); linkState(true); linkSnapSoon(true); }
+    else if(t==="snap"){ const lv=LINK.live; LINK.live="all"; linkSnap().finally(()=>{ LINK.live=lv; }); }
+    else if(t==="reload") location.reload();
+    else if(t==="ping") linkSend({t:"pong",n:m.n}); }
+  // while linked, the patient's touches do nothing (the examiner answers), except in tests answered on the tablet itself
+  ["pointerdown","pointerup","click","touchstart","touchend"].forEach(ev=>$("stage").addEventListener(ev,e=>{
+    if(!LINK.on||LINK.synth) return; if(e.touches&&e.touches.length>1) return; if(S.mode==="z"||LINK.ptouch) return; if(e.target&&e.target.closest&&e.target.closest("#linkOv")) return;
+    e.stopImmediatePropagation(); if(e.cancelable&&ev!=="touchstart") e.preventDefault(); },{capture:true,passive:false}));
+  try{ Object.assign(window.__thorTest,{LINK,linkStart,linkCmd,linkExtra,linkControls,linkAnswers,linkSnap,RD,rdStart,rdStep,rdSwap,rdRate,W4,w4Start,w4Resp,STC,stcStart,stcResp,stcUndo,scMove,scRecord,scPhoria,pipBack,arPick,arPut}); }catch(e){}
+  if(linkWanted()) linkStart();
   measure(); newFxText(); sync();
   // the web font usually arrives after the first measurement: measure again once it's loaded and redraw
   try{ document.fonts&&document.fonts.ready.then(()=>{ const r0=digitRatio; measure(); if(Math.abs(digitRatio-r0)>1e-4) draw(); }); document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",()=>{ const r0=digitRatio; measure(); if(Math.abs(digitRatio-r0)>1e-4) draw(); }); }catch(e){}

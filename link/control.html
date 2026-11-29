@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eye Lab Console</title>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--fg:#1d1d1f;--muted:#6b6b70;--line:#e2e2df;--accent:#b3261e;--go:#1f7a45;--warn-bg:#fff6dc;--warn:#8a6100;--btn:#f1f1ef;--btnh:#e7e7e4;--sel:#1d1d1f;--self:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121213;--card:#1c1c1e;--fg:#ececee;--muted:#9a9aa0;--line:#2e2e31;--accent:#ff6b5e;--go:#58c98a;--warn-bg:#3a3017;--warn:#f0c766;--btn:#2a2a2d;--btnh:#343438;--sel:#ececee;--self:#1c1c1e}}
+:root[data-theme="dark"]{--bg:#121213;--card:#1c1c1e;--fg:#ececee;--muted:#9a9aa0;--line:#2e2e31;--accent:#ff6b5e;--go:#58c98a;--warn-bg:#3a3017;--warn:#f0c766;--btn:#2a2a2d;--btnh:#343438;--sel:#ececee;--self:#1c1c1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:56px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:1.05rem;margin:0 8px 0 0;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--btn);font-size:.85rem;color:var(--muted)}
+.pill i{width:9px;height:9px;border-radius:50%;background:#999;display:inline-block}
+.pill.ok i{background:var(--go)} .pill.bad i{background:var(--accent)}
+header label{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+input,select{font:inherit;color:var(--fg);background:var(--self);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
+button{font:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--btnh)} button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.pri:hover{opacity:.9}
+button.on{outline:2px solid var(--fg);outline-offset:1px}
+button.big{font-size:1.05rem;padding:12px 16px;min-width:110px;font-weight:600}
+button.want{box-shadow:inset 0 0 0 2px var(--go)}
+.spacer{flex:1}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 380px;gap:14px;padding:14px;align-items:start}
+@media (max-width:1250px){.wrap{grid-template-columns:200px minmax(0,1fr)} #side2{grid-column:1/-1}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:10px} }
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card+.card{margin-top:14px}
+.card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+nav.card{position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto}
+#adbMsg{max-width:min(460px,40vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){nav.card{position:static;max-height:none}}
+nav .grp{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 4px}
+nav button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:6px 8px;font-size:.92rem}
+nav button:hover{background:var(--btn)} nav button.cur{background:var(--fg);color:var(--bg)}
+nav details summary{cursor:pointer;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 4px}
+#tname{font-size:1.35rem;margin:0}
+#tsub{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.big-status{font-size:1.15rem;font-weight:650;margin:4px 0 10px}
+.muted{color:var(--muted)}
+.key{display:inline-block;min-width:1.6em;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font-size:.78rem;text-align:center;color:var(--muted);margin-left:4px}
+#live{position:relative;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:140px}
+#live img{display:block;width:100%;height:auto}
+#live .none{color:#777;font-size:.9rem;padding:30px}
+#hud{font-size:.88rem;color:var(--muted);white-space:pre-line;margin-top:8px}
+#warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:.88rem;margin-top:10px}
+#warn:empty{display:none}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ctl .lab{font-size:.8rem;color:var(--muted);margin-bottom:3px}
+.ctl .lab .u{opacity:.8}
+.ctl select,.ctl input[type=number],.ctl input[type=text]{width:100%}
+.ctl .btns{display:flex;flex-wrap:wrap;gap:6px}
+.ctl .btns button{padding:5px 10px;font-size:.88rem}
+details.sub{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.sub summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
+#readout span{display:block;margin:2px 0}
+#readout .tech,#readout .techbtn{display:none}
+#readout svg{max-width:260px}
+#steps{margin:0;padding-left:20px;font-size:.9rem}
+#steps li{margin:4px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:.85rem}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+#log .ent{border-bottom:1px solid var(--line);padding:6px 0;font-size:.86rem}
+#log .ent b{font-weight:650}
+.plate{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.plate img{width:220px;height:220px;border-radius:50%;background:#111;object-fit:cover}
+.entry{font-size:2.2rem;font-weight:700;letter-spacing:.08em;min-width:3.2em;padding:4px 12px;border:2px solid var(--line);border-radius:12px;text-align:center;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+.pad button{height:52px;font-size:1.2rem;font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.tally span{font-size:.75rem;padding:2px 6px;border-radius:6px;background:var(--btn)}
+.tally .ok{color:var(--go)} .tally .no{color:var(--accent)}
+.caps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px;border-radius:10px}
+.cap{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+.cap.empty{background:transparent!important;border:1px dashed #777;cursor:default}
+svg.sch{width:100%;max-width:300px;background:#0b0b0b;border-radius:10px}
+.hint{font-size:.82rem;color:var(--muted)}
+.ok{color:var(--go)} .no{color:var(--accent)}
+#keysNote{font-size:.78rem;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.92rem;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:90vw}
+#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Eye Lab · Console</h1>
+  <span class="pill" id="pServer"><i></i><span>server</span></span>
+  <span class="pill" id="pTablet"><i></i><span>tablet</span></span>
+  <span class="hint" id="adbMsg"></span>
+  <span class="spacer"></span>
+  <label>Participant <input id="code" type="text" maxlength="40" placeholder="code, not name" style="width:130px"></label>
+  <button type="button" id="openTab" title="Open the tests on the tablet over USB">Open on tablet</button>
+  <button type="button" id="stopAll">Stop test</button>
+</header>
+<div class="wrap">
+  <nav class="card" id="nav" aria-label="Tests">
+    <h2>Clinical</h2>
+    <div id="navClin"></div>
+    <details id="navAllD"><summary>All tests</summary><div id="navAll"></div></details>
+  </nav>
+  <main>
+    <section class="card">
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:1;min-width:0"><p id="tname">Waiting for the tablet…</p><p id="tsub"></p></div>
+        <div class="row" id="quick"></div>
+      </div>
+      <div id="warn"></div>
+    </section>
+    <section class="card" id="panelCard">
+      <h2 id="panelTitle">Answers</h2>
+      <div id="panel"><p class="muted">Pick a test on the left.</p></div>
+      <div id="hud"></div>
+      <p id="keysNote">Keys typed here go to the tablet (arrows, Space, Enter, digits, letters), unless you are typing in a box.</p>
+    </section>
+    <section class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Tablet screen</h2><span class="spacer"></span>
+        <label class="hint">Live picture <select id="liveSel"><option value="auto">Auto (untimed tests)</option><option value="all">Always</option><option value="off">Off</option></select></label>
+        <label class="hint"><input type="checkbox" id="ptouch"> Patient can tap answers on the tablet</label>
+        <label class="hint"><input type="checkbox" id="clickTap"> Click the picture = tap the tablet</label></div>
+      <div id="live"><div class="none">No picture yet.</div></div>
+      <p class="hint" id="liveInfo"></p>
+    </section>
+  </main>
+  <aside id="side2">
+    <section class="card"><h2>Settings on the tablet</h2><div id="ctl" class="ctl"></div><div id="ctlMore"></div></section>
+    <section class="card"><h2>Result</h2><div id="readout" class="muted">–</div>
+      <div class="row" style="margin-top:10px"><input id="note" type="text" maxlength="200" placeholder="note (optional)" style="flex:1"><button type="button" id="logBtn">Log this result</button></div></section>
+    <section class="card"><h2>How to run it</h2><ol id="steps"></ol><details class="sub"><summary>What the results mean</summary><table class="tbl" id="tbl"></table></details></section>
+    <section class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">This session</h2><span class="spacer"></span><button type="button" id="csv">Save CSV</button></div><div id="log"><p class="muted" style="margin:0">Results appear here as tests finish. They are also saved on this computer in the link's <i>sessions</i> folder.</p></div></section>
+  </aside>
+</div>
+<div id="toast" hidden></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CLIN=[["i","Ishihara-style plates"],["r","Red desaturation"],["S","Schober"],["z","Colour arrangement"],["W","Worth 4 dot"],["D","Stereo"]];
+let ws=null, tries=0, ST={}, HELLO=null, TAB=false, PLATE={i:-1,img:""}, LOG=[], entry="";
+const store={get(k,d){ try{ const v=localStorage.getItem("eyelab_"+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem("eyelab_"+k,JSON.stringify(v)); }catch(e){} }};
+LOG=store.get("log",[]).filter(e=>Date.now()-e.when<12*3600e3);
+$("code").value=store.get("code","");
+$("liveSel").value=store.get("live","auto"); $("ptouch").checked=false;
+
+// ---------------- connection
+function send(o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); return true; } return false; }
+function connect(){ try{ ws=new WebSocket(`ws://${location.host}/ws?role=control`); }catch(e){ retry(); return; }
+  ws.onopen=()=>{ tries=0; pill("pServer",true,"server"); };
+  ws.onclose=()=>{ pill("pServer",false,"server not running"); pill("pTablet",false,"tablet"); TAB=false; ws=null; retry(); };
+  ws.onerror=()=>{ try{ ws.close(); }catch(e){} };
+  ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } onMsg(m); }; }
+function retry(){ setTimeout(connect,Math.min(4000,600+tries++*500)); }
+function pill(id,ok,txt){ const p=$(id); p.classList.toggle("ok",ok); p.classList.toggle("bad",!ok); p.querySelector("span").textContent=txt; }
+function onMsg(m){
+  if(m.t==="link"){ TAB=!!m.tablet; pill("pTablet",TAB,TAB?"tablet connected":"no tablet"); $("adbMsg").textContent=m.adb?m.adb.msg:""; if(TAB){ pushOpts(); const c=$("code").value.trim(); if(c) send({t:"code",v:c}); } }
+  else if(m.t==="hello"){ HELLO=m; renderNav(); renderInfo(); }
+  else if(m.t==="state"){ if(m.full) ST={}; Object.assign(ST,m.s||{}); render(Object.keys(m.s||{})); }
+  else if(m.t==="snap"&&!m.img){ $("live").innerHTML=`<div class="none">${m.why==="off"?"Live picture off.":"No live picture for this test: it uses timed flashes, and drawing the picture could delay them. Choose Always to see it anyway."}</div>`; }
+  else if(m.t==="snap"){ const L=$("live"); let im=L.querySelector("img"); if(!im){ L.innerHTML=""; im=document.createElement("img"); im.alt="Tablet screen"; L.appendChild(im); } im.src=m.img; $("liveInfo").textContent="Updated "+new Date().toLocaleTimeString(); }
+  else if(m.t==="plate"){ PLATE={i:m.i,img:m.img}; if(ST.mode==="i") renderPanel(); }
+  else if(m.t==="result"){ addLog({when:m.when||Date.now(),code:m.code,name:m.name,eye:m.eye,dist:m.dist,text:m.text,auto:true}); flash("Result recorded: "+m.name); }
+  else if(m.t==="logged"&&m.e){ addLog({when:m.e.t,code:m.code,name:m.e.name,eye:m.e.eye,dist:m.e.dist,text:m.e.res,note:m.e.note}); }
+  else if(m.t==="stale"){ flash("That answer was for the previous screen and was not used: answer again."); }
+  else if(m.t==="err"){ console.warn("tablet:",m.msg); }
+}
+function pushOpts(){ const live=$("liveSel").value; send({t:"opt",ptouch:$("ptouch").checked,live:live==="off"?"none":live}); }
+$("liveSel").onchange=()=>{ store.set("live",$("liveSel").value); pushOpts(); if($("liveSel").value==="off") $("live").innerHTML='<div class="none">Live picture off.</div>'; };
+$("ptouch").onchange=pushOpts;
+$("code").onchange=()=>{ const v=$("code").value.trim(); store.set("code",v); send({t:"code",v}); };
+$("openTab").onclick=()=>send({t:"srv",a:"open",how:"auto"});
+$("stopAll").onclick=()=>send({t:"stopall"});
+$("logBtn").onclick=()=>{ send({t:"log",note:$("note").value.trim()}); $("note").value=""; };
+
+// ---------------- nav
+function renderNav(){ const tests=(HELLO&&HELLO.tests)||[];
+  const btn=(m,n)=>`<button type="button" data-m="${esc(m)}">${esc(n)}</button>`;
+  $("navClin").innerHTML=CLIN.map(([m,n])=>btn(m,n)).join("");
+  const groups={}; tests.forEach(t=>{ (groups[t.g]=groups[t.g]||[]).push(t); });
+  $("navAll").innerHTML=Object.entries(groups).map(([g,a])=>`<div class="grp">${esc(g)}</div>`+a.map(t=>btn(t.m,t.n)).join("")).join("");
+  markNav(); }
+function markNav(){ document.querySelectorAll("#nav button[data-m]").forEach(b=>b.classList.toggle("cur",b.dataset.m===ST.mode)); }
+$("nav").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); if(!b) return; send({t:"mode",m:b.dataset.m}); entry=""; });
+function renderInfo(){ if(!HELLO) return; const s=HELLO.scr||{}; $("liveInfo").textContent=`Tablet ${s.w}×${s.h} px · ${(+s.mmpp||0).toFixed(4)} mm per px${HELLO.app?" · app "+HELLO.app:" · browser"} · suite v${HELLO.ver}`; }
+
+// ---------------- render
+let ctlSig="";
+function render(keys){
+  if(keys.includes("mode")){ markNav(); entry=""; }
+  if(keys.some(k=>["name","group","eye","dist","eyeLbl","mode","rg","cal"].includes(k))){ $("tname").textContent=ST.name||ST.mode||""; $("tsub").textContent=[ST.group,ST.eye?`${ST.eyeLbl||"Eye"}: ${ST.eye}`:"",ST.dist?`${ST.dist} cm`:"",ST.rg?(ST.cal?"glasses calibrated":"glasses NOT calibrated on this tablet"):""].filter(Boolean).join(" · "); }
+  if(keys.includes("warn")) $("warn").textContent=(ST.warn||[]).join("  ·  ").replace(/<[^>]+>/g,"");
+  if(keys.includes("hud")) $("hud").innerHTML=(ST.hud||"").replace(/\s*\(tap to hide\)|\s*H hides this/g,"");
+  if(keys.includes("readout")) $("readout").innerHTML=ST.readout||"–";
+  if(keys.includes("steps")) $("steps").innerHTML=ST.steps||"";
+  if(keys.includes("tbl")) $("tbl").innerHTML=ST.tbl||"";
+  if(keys.includes("ctl")) renderCtl();
+  if(keys.some(k=>["x","ans","mode","eye","opt"].includes(k))) renderPanel();
+  if(keys.includes("opt")&&ST.opt){ $("ptouch").checked=!!ST.opt.ptouch; }
+}
+// settings: built from the tablet's own controls; changes go back as {t:"ctl"} / {t:"click"}
+function ctlHTML(rows){ return rows.map(row=>{ const its=row.it.map(c=>{
+    if(c.k==="sel") return `<select data-r="${c.r}">${c.o.map(([v,t])=>`<option value="${esc(v)}"${v===c.v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+    if(c.k==="chk") return `<label class="hint"><input type="checkbox" data-r="${c.r}"${c.v?" checked":""}> on</label>`;
+    if(c.k==="in") return `<input data-r="${c.r}" type="${c.ty==="range"?"range":c.ty==="number"?"number":"text"}" value="${esc(c.v)}"${c.min?` min="${esc(c.min)}"`:""}${c.max?` max="${esc(c.max)}"`:""}${c.step?` step="${esc(c.step)}"`:""}${c.ph?` placeholder="${esc(c.ph)}"`:""}>`;
+    return `<button type="button" data-b="${c.r}" class="${c.pri?"pri":""}${c.p?" on":""}">${esc(c.t)}</button>`; });
+    const btnOnly=row.it.every(c=>c.k==="btn");
+    return `<div>${row.l?`<div class="lab">${esc(row.l)} ${row.u?`<span class="u">${esc(row.u)}</span>`:""}</div>`:""}${btnOnly?`<div class="btns">${its.join("")}</div>`:its.join("")}</div>`; }).join(""); }
+function renderCtl(){ const G=ST.ctl||[]; const sig=JSON.stringify(G); if(sig===ctlSig) return;
+  const host=$("ctl"), more=$("ctlMore"); if(host.contains(document.activeElement)||more.contains(document.activeElement)){ setTimeout(renderCtl,400); return; }
+  ctlSig=sig; const g0=G[0]||{c:[]}; host.innerHTML=ctlHTML(g0.c);
+  const openNow=[...more.querySelectorAll("details[open]")].map(d=>d.dataset.g);
+  more.innerHTML=G.slice(1).map(g=>`<details class="sub" data-g="${esc(g.g)}"${openNow.includes(g.g)||g.g==="Glasses calibration"?" open":""}><summary>${esc(g.g)}</summary><div class="ctl" style="margin-top:8px">${ctlHTML(g.c)}</div></details>`).join(""); }
+document.addEventListener("change",e=>{ const r=e.target.dataset&&e.target.dataset.r; if(!r) return; send({t:"ctl",r,v:e.target.type==="checkbox"?e.target.checked:e.target.value}); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-b]"); if(!b) return; send({t:"click",r:b.dataset.b}); b.blur(); });
+
+// ---------------- answer panels
+// each answer carries the plate / step the console was showing, so a click on a screen that is a moment out of date is refused
+const idxOf=()=>{ const X=ST.x||{}, m=ST.mode; return m==="i"?X.i: m==="D"?X.i: m==="z"?(X.order||[]).length: m==="W"?(X.run?X.i:undefined): m==="r"?X.n: undefined; };
+const act=(a,v)=>send({t:"act",m:ST.mode,a,v,i:idxOf()});
+const keySend=(key,shift)=>send({t:"key",key,shift:!!shift});
+const kn=k=>({" ":"Space","Enter":"Enter","ArrowLeft":"←","ArrowRight":"→","ArrowUp":"↑","ArrowDown":"↓","Backspace":"⌫"})[k]||String(k).toUpperCase();
+function genericPanel(){ const A=ST.ans||{}; let h="";
+  if(A.start) h+=`<div class="row"><button type="button" class="pri big" data-key="${esc(A.start)}">${A.run?"Restart":"Start"}<span class="key">${esc(kn(A.start))}</span></button></div>`;
+  const keys=[...(A.z||[]),...(A.x||[]),...(A.pad||[])];
+  if(keys.length) h+=`<div class="row" style="margin-top:10px">${keys.map(([k,l])=>`<button type="button" class="big" data-key="${esc(k)}"${A.run===false&&A.start?" disabled":""}>${esc(l)}<span class="key">${esc(kn(k))}</span></button>`).join("")}</div>`;
+  if(A.show!=null) h+=`<p>Typed: <b>${esc(A.show||"_")}</b></p>`;
+  const acts=(A.acts||[]).filter(([k])=>!keys.some(q=>q[0]===k)&&k!==A.start);
+  if(acts.length) h+=`<div class="row" style="margin-top:10px">${acts.map(([k,l])=>`<button type="button" data-key="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
+  if(A.how) h+=`<p class="hint" style="margin-top:10px">Patient instructions: ${esc(A.how)}</p>`;
+  return h||`<p class="muted">This test is run with its settings and keys; there are no answer buttons.</p>`; }
+const TYPE_TXT={demo:"Demonstration plate: everyone should read it (checks that the task is understood)",RG:"Red–green plate",P:"Protan-line plate: protans miss it, deutans read it",D:"Deutan-line plate: deutans miss it, protans read it",cls:"Classification plate",T:"Tritan plate: tritan defects miss it"};
+function panelI(X){ if(!X||!X.active){ const done=X&&X.res&&X.res.length;
+    return `<div class="row"><button type="button" class="pri big" data-act="start">Start plates</button><span class="hint">${esc(X&&X.set==="full"?"Detailed set (39 plates)":"Screening set (12 plates)")}: change it in the settings.</span></div>${done?`<p class="hint">Finished: the result is on the right.</p>`:""}`; }
+  const p=X.p||{}, img=PLATE.i===X.i?PLATE.img:"";
+  let key=`Normal: <b>${esc(p.ans||"")}</b>`; if(p.t==="cls") key=`Normal: <b>${esc(p.ans)}</b> · protan reads <b>${esc(p.R)}</b> · deutan reads <b>${esc(p.L)}</b>`;
+  else if(p.t==="RG") key+=` · red–green deficient: nothing or a different number (separation ${p.sep})`;
+  else if(p.t==="T") key+=" · tritan: nothing";
+  const quick=[[p.ans,p.ans]]; if(p.t==="cls"){ quick.push([p.R,p.R]); quick.push([p.L,p.L]); }
+  const ok=X.res.filter(r=>r[1]===r[2]).length;
+  return `<div class="plate">${img?`<img src="${img}" alt="Plate">`:`<div class="plate"><div style="width:220px;height:220px;border-radius:50%;background:#222"></div></div>`}
+    <div style="flex:1;min-width:240px">
+      <div class="big-status">Plate ${X.i+1} of ${X.n}</div>
+      <p style="margin:0 0 4px">${esc(TYPE_TXT[p.t]||p.t)}</p>
+      <p style="margin:0 0 12px">${key}</p>
+      <div class="row" style="align-items:flex-start;gap:14px">
+        <div><div class="entry" id="entry">${esc(entry)||"&nbsp;"}</div><p class="hint" style="margin:6px 0 0">Type what the patient says, Enter.<br>Space = nothing seen.</p></div>
+        <div class="pad">${"789456123".split("").map(d=>`<button type="button" data-dig="${d}">${d}</button>`).join("")}<button type="button" data-dig="bk">⌫</button><button type="button" data-dig="0">0</button><button type="button" class="pri" data-dig="ok">✓</button></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button type="button" class="big" data-ans="">Nothing seen<span class="key">Space</span></button>${quick.filter(q=>q[0]).map(([v,l])=>`<button type="button" class="big" data-ans="${esc(v)}">Said ${esc(l)}</button>`).join("")}<button type="button" data-act="back">← Previous plate</button></div>
+      <div class="tally">${X.res.map((r,k)=>`<span class="${r[1]===r[2]?"ok":"no"}">${k+1}: ${esc(r[2]===""?"–":r[2])}</span>`).join("")}</div>
+      <p class="hint">${X.res.length} answered · ${ok} as a normal reader would</p>
+    </div></div>`; }
+function panelR(X){ if(!X) return ""; const sat=X.type!=="bright", w=sat?"redder":"brighter", oth=X.aff==="OD"?"OS":"OD", W2=e=>e==="OD"?"RIGHT":"LEFT";
+  if(!X.active) return `<div class="row"><button type="button" class="pri big" data-act="start">Start</button><span class="hint">${({match:"Match between the eyes",rate:"Rating out of 100",half:"Halves of one eye's field"})[X.meth]} · suspected eye ${X.aff}. Method and eye are in the settings.</span></div>`;
+  if(X.meth==="match"){ const looking=X.phase==="ref"?X.aff:oth;
+    return `<div class="big-status">Patient looks with the ${W2(looking)} eye (${looking}) · cover ${looking==="OD"?"OS":"OD"}</div>
+      <p class="hint" style="margin-top:-6px">${looking===X.aff?"Full red (suspected eye).":`Adjusted disc (${oth}), now ${Math.round(100*X.s)}% saturation.`} Answers so far: ${X.n}${X.rev?` · ${X.rev} reversal${X.rev>1?"s":""}`:""}</p>
+      <div class="row"><button type="button" class="big" data-act="swap">Swap eyes<span class="key">Space</span></button></div>
+      <p style="margin:12px 0 6px">Which eye's disc looked ${w}?</p>
+      <div class="row"><button type="button" class="big" data-act="less">${X.aff} ${w}<span class="key">←</span></button><button type="button" class="big" data-act="more">${oth} ${w}<span class="key">→</span></button><button type="button" class="big pri" data-act="same">The same<span class="key">↓</span></button></div>`; }
+  if(X.meth==="half") return `<div class="big-status">${X.aff} only, the other eye covered · looking at the cross</div>
+      <p style="margin:0 0 6px">Which side looks ${w}?</p>
+      <div class="row"><button type="button" class="big" data-act="less">Left ${w}<span class="key">←</span></button><button type="button" class="big" data-act="more">Right ${w}<span class="key">→</span></button><button type="button" class="big pri" data-act="same">The same<span class="key">↓</span></button></div><p class="hint">Answers so far: ${X.n}</p>`;
+  return `<div class="big-status">Full ${sat?"red":"grey"} disc</div><p>Cover ${X.aff}: "${oth} is 100". Swap the cover: "how ${sat?"red":"bright"} is it now, out of 100?"</p>
+    <div class="row"><input id="rate" type="number" min="0" max="150" step="5" style="width:110px;font-size:1.3rem" placeholder="0–100"><button type="button" class="big pri" id="rateGo">Record</button></div>`; }
+function schSVG(X){ const R=9, sc=12, w=2*R*sc+40, c=w/2, ring=[2,4,6,8].map(r=>`<circle cx="${c}" cy="${c}" r="${r*sc}" fill="none" stroke="#3fae5a" stroke-width="1.4"/>`).join("");
+  const x=c+X.x*sc, y=c+X.y*sc; return `<svg class="sch" viewBox="0 0 ${w} ${w}">${ring}<g stroke="#e0463a" stroke-width="3" stroke-linecap="round"><line x1="${x-10}" y1="${y}" x2="${x+10}" y2="${y}"/><line x1="${x}" y1="${y-10}" x2="${x}" y2="${y+10}"/></g>${[2,4,6,8].map(r=>`<text x="${c+r*sc+2}" y="${c-3}" fill="#3fae5a" font-size="9">${r}</text>`).join("")}</svg>`; }
+function panelS(X){ if(!X) return ""; const n=X.now||{}, f=o=>`${o.h===0?"ortho":Math.abs(o.h).toFixed(1)+" Δ "+(o.h>0?"eso":"exo")} · ${o.v?Math.abs(o.v).toFixed(1)+" Δ "+o.vEye+" hyper":"no vertical"}`;
+  return `<div class="row" style="align-items:flex-start;gap:18px">${schSVG(X)}<div style="flex:1;min-width:220px">
+    <p style="margin:0 0 8px">Move the cross until the patient says it sits exactly in the centre of the rings, then Record. (What the tablet shows the patient: the red cross to the ${X.red} eye, the rings to the other.)</p>
+    <div class="row"><button type="button" data-mv="0,-0.5">▲</button></div>
+    <div class="row"><button type="button" data-mv="-0.5,0">◀</button><button type="button" data-mv="0.5,0">▶</button><button type="button" data-act="reset">Centre</button></div>
+    <div class="row"><button type="button" data-mv="0,0.5">▼</button><span class="hint">0.5 Δ a press; Shift + arrow keys = 2 Δ</span></div>
+    <p class="big-status" style="margin-top:12px">If centred now: ${esc(f(n))}</p>
+    <div class="row"><button type="button" class="pri big" data-act="record">Record<span class="key">Enter</span></button></div>
+    ${X.res?`<p>Recorded: <b>${esc(f(X.res))}</b> at ${X.res.dist} cm</p>`:""}</div></div>`; }
+function panelW(X){ if(!X) return ""; const red=X.red, green=red==="OD"?"OS":"OD", unc=c=>(c==="r")===(red==="OD")?"uncrossed: eso":"crossed: exo";
+  const B=[["4","4 dots","fusion"],["2","2 red only",`${green} suppressed`],["3","3 green only",`${red} suppressed`],["a","Alternates 2 / 3","alternating suppression"],["r","5: red to the right",unc("r")],["l","5: red to the left",unc("l")],["v","5: one colour higher","vertical deviation"]];
+  const done=new Map(((X.cur&&X.cur.res)||[]).map(r=>[r.A,r.c]));
+  return `<div class="big-status">Pattern ${X.size}°${X.run?` · run size ${X.i+1} of ${X.seq.length}`:""}</div>
+    <div class="row">${[10,8,6,4,2,1].map(a=>`<button type="button" data-size="${a}" class="${a===X.size?"on":""}">${a}°${done.has(a)?" ✓":""}</button>`).join("")}<button type="button" class="pri" data-act="start">Run sizes, large to small<span class="key">S</span></button></div>
+    <p style="margin:12px 0 6px">What does the patient see?</p>
+    <div class="row">${B.map(([c,l,m])=>`<button type="button" class="big" data-resp="${c}" title="${esc(m)}">${esc(l)}<span class="key">${c.toUpperCase()}</span><br><span class="hint">${esc(m)}</span></button>`).join("")}</div>`; }
+function panelD(X){ if(!X||!X.clin) return `<div class="row"><button type="button" class="pri big" data-act="start">Use the clinical (Randot-style) plates</button><span class="hint">The current method answers with its own keys (see below).</span></div>`+genericPanel();
+  const p=X.p, sum=X.result;
+  if(!X.active) return `<div class="row"><button type="button" class="pri big" data-act="start">Start stereo<span class="key">S</span></button><button type="button" data-act="undo">Undo last</button></div>${sum?`<p>Last result: forms <b>${esc(sum.forms)}</b> · circles <b>${sum.circ?esc(sum.circ)+"″":"none"}</b></p>`:""}`;
+  const opts=p.k==="form"?X.shapes.map((s,i)=>[s,s[0].toUpperCase()+s.slice(1),String(i+1)]):[["left","Left","←"],["middle","Middle","↓"],["right","Right","→"]];
+  const q=p.k==="form"?"What shape does the patient see?":"Which ring stands out toward the patient?";
+  return `<div class="big-status">Plate ${X.i+1} of ${X.n}: ${p.k==="demo"?"demonstration":p.k==="form"?"random-dot form":"circles"} · ${p.eta}″${p.again?" (shown again)":""}</div>
+    <p style="margin:0 0 6px">${q} <span class="hint">Correct: <b class="ok">${esc(p.want)}</b></span></p>
+    <div class="row">${opts.map(([v,l,k])=>`<button type="button" class="big${v===p.want?" want":""}" data-resp="${v}">${l}<span class="key">${esc(k)}</span></button>`).join("")}<button type="button" class="big" data-resp="none">Can't see<span class="key">Space</span></button><button type="button" data-act="undo">Undo last</button></div>
+    <div class="tally">${(X.res||[]).map(r=>`<span class="${r.ok?"ok":"no"}">${r.k==="form"?"form":"circ"} ${r.eta}″ ${r.ok?"✓":"✗"}</span>`).join("")}</div>`; }
+function panelZ(X){ if(!X) return ""; if(!X.set) return `<div class="row"><button type="button" class="pri big" data-act="start">Lay out the caps<span class="key">S</span></button><span class="hint">The patient arranges by touching the tablet; you can also place caps here.</span></div>`;
+  const cap=(c,attr)=>c?`<button type="button" class="cap" style="background:${esc(c)}" ${attr}></button>`:`<span class="cap empty"></span>`;
+  return `<p class="hint" style="margin:0 0 6px">The patient taps caps on the tablet in order of colour. You can also click here: a cap in the top row goes into the next place; a placed cap goes back.</p>
+    <div class="caps" style="background:${esc(X.bg)}">${X.box.map((c,k)=>cap(c,`data-pick="${k}" title="place this cap"`)).join("")}</div>
+    <div class="caps" style="background:${esc(X.bg)};margin-top:6px">${cap(X.pilot,'disabled title="start (pilot) cap"')}${Array.from({length:15},(_,k)=>cap(X.order[k],`data-put="${k}" title="put back"`)).join("")}</div>
+    <div class="row" style="margin-top:10px"><button type="button" data-act="undo">Undo last</button><button type="button" data-act="start">New arrangement</button><span class="hint">${X.order.length}/15 placed</span></div>`; }
+function renderPanel(){ const m=ST.mode, X=ST.x; let h="";
+  $("panelTitle").textContent=({i:"Plates: you enter the answers",r:"Red desaturation",S:"Schober",W:"Worth 4 dot",D:"Stereo",z:"Colour arrangement"})[m]||"Answers";
+  try{ h= m==="i"?panelI(X): m==="r"?panelR(X): m==="S"?panelS(X): m==="W"?panelW(X): m==="D"?panelD(X): m==="z"?panelZ(X): genericPanel(); }catch(e){ h=genericPanel(); console.error(e); }
+  const f=document.activeElement&&document.activeElement.id; $("panel").innerHTML=h; if(f==="rate"&&$("rate")) $("rate").focus();
+  const rg=$("rateGo"); if(rg) rg.onclick=()=>{ const v=$("rate").value; if(v!=="") act("rate",v); }; }
+$("panel").addEventListener("click",e=>{ const t=e.target.closest("button"); if(!t) return; const d=t.dataset; t.blur();
+  if(d.key!=null) keySend(d.key);
+  else if(d.act) act(d.act);
+  else if(d.ans!=null){ act("ans",d.ans); entry=""; }
+  else if(d.dig){ if(d.dig==="bk") entry=entry.slice(0,-1); else if(d.dig==="ok"){ act("ans",entry); entry=""; } else entry=(entry+d.dig).slice(-2); const en=$("entry"); if(en) en.innerHTML=esc(entry)||"&nbsp;"; }
+  else if(d.mv) act("move",d.mv);
+  else if(d.size) act("size",d.size);
+  else if(d.resp) act("resp",d.resp);
+  else if(d.pick!=null) act("pick",d.pick);
+  else if(d.put!=null) act("put",d.put); });
+// keyboard: Ishihara digits are typed here; everything else goes to the tablet
+const FWD=new Set(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","Enter","Backspace","[","]",".","-","+"]);
+document.addEventListener("keydown",e=>{ const tg=(e.target.tagName||"").toLowerCase(); if(tg==="input"||tg==="select"||tg==="textarea") { if(e.target.id==="rate"&&e.key==="Enter"){ const v=e.target.value; if(v!=="") act("rate",v); } return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key;
+  if(ST.mode==="i"&&ST.x&&ST.x.active){ if(/^[0-9]$/.test(k)){ entry=(entry+k).slice(-2); } else if(k==="Backspace"){ entry=entry.slice(0,-1); } else if(k==="Enter"){ act("ans",entry); entry=""; } else if(k===" "){ act("ans",""); entry=""; } else return;
+    e.preventDefault(); const en=$("entry"); if(en) en.innerHTML=esc(entry)||"&nbsp;"; return; }
+  if(FWD.has(k)||k.length===1){ e.preventDefault(); keySend(k,e.shiftKey); } });
+// live picture: click to tap (arrangement always)
+$("live").addEventListener("click",e=>{ const im=$("live").querySelector("img"); if(!im) return; if(!$("clickTap").checked&&ST.mode!=="z") return; const r=im.getBoundingClientRect(); send({t:"tap",x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}); });
+// ---------------- session log
+function addLog(e){ LOG.push(e); store.set("log",LOG.slice(-300)); renderLog(); }
+function renderLog(){ if(!LOG.length) return; $("log").innerHTML=LOG.slice().reverse().map(e=>`<div class="ent"><b>${esc(e.name)}</b> ${esc(e.eye||"")} · ${esc(e.dist||"")} cm · ${new Date(e.when).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}${e.code?` · ${esc(e.code)}`:""}<br>${esc(e.text||"")}${e.note?`<br><i>${esc(e.note)}</i>`:""}</div>`).join(""); }
+$("csv").onclick=()=>{ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"'; const rows=[["time","participant","test","eye","distance_cm","result","note"]].concat(LOG.map(e=>[new Date(e.when).toISOString(),e.code,e.name,e.eye,e.dist,e.text,e.note||""]));
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`eyelab-${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+let flT=0; function flash(t){ const p=$("toast"); p.textContent=t; p.hidden=false; clearTimeout(flT); flT=setTimeout(()=>{ p.hidden=true; },3500); }
+renderLog(); connect();
+window.__ctl={get ST(){ return ST; }, send};
+})();
+</script>
+</body></html>

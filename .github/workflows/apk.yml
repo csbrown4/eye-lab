@@ -31,6 +31,14 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk EyeLab.apk
+      # the computer side of the USB link: server, console and the test suite, ready to unzip and double-click
+      - name: Pack the computer link
+        run: |
+          mkdir -p linkpkg/EyeLab-link
+          cp link/eyelab_link.py link/control.html link/README.md "link/Start Eye Lab link (Mac).command" "link/Start Eye Lab link (Windows).bat" index.html manifest.webmanifest linkpkg/EyeLab-link/
+          cp -r icons linkpkg/EyeLab-link/
+          chmod +x "linkpkg/EyeLab-link/Start Eye Lab link (Mac).command"
+          cd linkpkg && zip -qr ../EyeLab-link.zip EyeLab-link
       - uses: actions/upload-artifact@v4
         with: { name: EyeLab-apk, path: EyeLab.apk }
       - name: Publish as a release (download link on the repo's Releases page)
@@ -38,5 +46,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Eye Lab build ${{ github.run_number }}
-          files: EyeLab.apk
+          files: |
+            EyeLab.apk
+            EyeLab-link.zip
           make_latest: true

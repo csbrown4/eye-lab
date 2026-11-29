@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import android.content.pm.PackageManager;
@@ -20,6 +21,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.widget.Toast;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -30,6 +32,10 @@ import androidx.webkit.WebViewAssetLoader;
 /** Full-screen wrapper: the test suite runs from the APK's own files, with no browser bars or full-screen notice. */
 public class MainActivity extends Activity {
   private static final String HOST = "appassets.androidplatform.net";
+  /** Linked to a computer: the page comes from the computer's Eye Lab link through the USB cable (adb reverse makes the
+   *  computer's port 8765 this device's localhost:8765). Same origin as the link, so nothing counts as mixed content. */
+  private static final String LINK_URL = "http://localhost:8765/?app=1";
+  private boolean linkMode = false;
   private WebView web;
   private PermissionRequest pending;
   private SharedPreferences prefs;
@@ -44,6 +50,19 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void stage(String st) { prefs.edit().putString("stage", st == null ? "" : st).commit(); }
     @JavascriptInterface public String lastCrash() { return crashMsg; }
     @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; } }
+    @JavascriptInterface public boolean isLink() { return linkMode; }
+    @JavascriptInterface public void setLink(final boolean on) { runOnUiThread(() -> { linkMode = on; prefs.edit().putBoolean("link", on).apply(); web.loadUrl(startUrl()); }); }
+  }
+
+  private String startUrl() { return linkMode ? LINK_URL : "https://" + HOST + "/assets/index.html?app=1"; }
+  private static boolean isLocal(Uri u) { String h = u.getHost(); return "localhost".equals(h) || "127.0.0.1".equals(h); }
+  /** shown while the computer can't be reached; tries again every 2.5 s */
+  private void showWaiting() {
+    String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;background:#000;color:#ccc;font:17px/1.5 system-ui;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'>"
+      + "<div style='max-width:520px;padding:24px'><b style='font-size:1.25rem;color:#eee'>Eye Lab &middot; waiting for the computer</b><p>On the computer, start <i>Eye Lab link</i> and keep the USB cable plugged in. The first time, allow USB debugging on this tablet when it asks.</p>"
+      + "<p style='color:#777;font-size:.9rem'>Trying localhost:8765 &hellip;</p><button onclick='EyeLabApp.setLink(false)' style='margin-top:10px;background:transparent;color:#888;border:1px solid #444;border-radius:999px;padding:8px 16px;font:600 14px system-ui'>Stop linking</button></div>"
+      + "<script>setTimeout(function(){location.replace('" + LINK_URL + "')},2500)</script></body>";
+    web.loadDataWithBaseURL("https://" + HOST + "/assets/", html, "text/html", "utf-8", null);
   }
 
   @Override protected void onCreate(Bundle b) {
@@ -62,8 +81,10 @@ public class MainActivity extends Activity {
       if (prev != null) prev.uncaughtException(t, e);
     });
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // no dimming mid-test
+    linkMode = prefs.getBoolean("link", false);
+    Intent it = getIntent(); if (it != null && it.hasExtra("link")) { linkMode = it.getBooleanExtra("link", false); prefs.edit().putBoolean("link", linkMode).apply(); }
     makeWeb();
-    if (b != null) web.restoreState(b); else web.loadUrl("https://" + HOST + "/assets/index.html?app=1");
+    if (b != null) web.restoreState(b); else web.loadUrl(startUrl());
     hideBars();
   }
 
@@ -83,7 +104,18 @@ public class MainActivity extends Activity {
         .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-        return loader.shouldInterceptRequest(r.getUrl());
+        Uri u = r.getUrl();
+        // linked: the page comes from the computer, but the face tracker's files are inside the app
+        if (linkMode && isLocal(u) && u.getPath() != null && u.getPath().startsWith("/mp/")) {
+          String p = u.getPath().substring(1);
+          if (p.contains("..")) return null;
+          String mime = p.endsWith(".js") || p.endsWith(".mjs") ? "text/javascript" : p.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
+          try { InputStream in = getAssets().open(p); return new WebResourceResponse(mime, null, in); } catch (Exception e) { return null; }
+        }
+        return loader.shouldInterceptRequest(u);
+      }
+      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError err) {
+        if (linkMode && r.isForMainFrame() && isLocal(r.getUrl())) showWaiting();
       }
       // If the page's renderer dies (a cheap tablet running out of memory under the camera + face tracking), Android
       // would otherwise close the whole app. Rebuild the page instead and say what happened.
@@ -92,13 +124,13 @@ public class MainActivity extends Activity {
           if (prefs.getBoolean("camOn", false)) prefs.edit().putBoolean("camOn", false).commit();
           crashMsg = "The page's process was stopped by Android (usually running out of memory) and has been restarted.";
           try { ViewGroup pv = (ViewGroup) v.getParent(); if (pv != null) pv.removeView(v); } catch (Exception e) { }
-          makeWeb(); try { v.destroy(); } catch (Exception e) { } web.loadUrl("https://" + HOST + "/assets/index.html?app=1");
+          makeWeb(); try { v.destroy(); } catch (Exception e) { } web.loadUrl(startUrl());
           Toast.makeText(MainActivity.this, "The page ran out of memory and was restarted. Close other apps before camera tests.", Toast.LENGTH_LONG).show(); }
         return true;
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
         Uri u = r.getUrl();
-        if (HOST.equals(u.getHost())) return false;
+        if (HOST.equals(u.getHost()) || (linkMode && isLocal(u))) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
         return true;                                 // outside links open in the browser
       }
@@ -129,6 +161,12 @@ public class MainActivity extends Activity {
     final PermissionRequest p = pending; pending = null;
     if (p == null) return;
     try { if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) grantVideo(p); else p.deny(); } catch (Exception e) { }
+  }
+
+  /** opened again by the computer (adb: am start ... --ez link true) while already running */
+  @Override protected void onNewIntent(Intent it) {
+    super.onNewIntent(it); setIntent(it);
+    if (it != null && it.hasExtra("link")) { boolean on = it.getBooleanExtra("link", false); if (on != linkMode || on) { linkMode = on; prefs.edit().putBoolean("link", on).apply(); web.loadUrl(startUrl()); } }
   }
 
   @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }

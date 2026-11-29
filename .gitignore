@@ -5,3 +5,7 @@ android/local.properties
 android/app/src/main/assets/
 *.iml
 .idea/
+link/sessions/
+link/index.html
+link/platform-tools/
+link/__pycache__/

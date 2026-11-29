@@ -138,6 +138,9 @@ public class MainActivity extends Activity {
   private void makeWeb() {
     web = new WebView(this);
     web.setBackgroundColor(0xFF000000);
+    web.setLongClickable(false);                     // a long press doesn't select the page or open a menu
+    web.setOnLongClickListener(v -> true);
+    web.setHapticFeedbackEnabled(false);
     setContentView(web);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);

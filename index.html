@@ -98,6 +98,9 @@ body.linked #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:60
 body.linked #exit,body.linked #hud,body.linked #hudShow,body.linked #fsNote,body.linked #tapQ,body.linked #tapGo,body.linked #tapX,body.linked #tapPad,body.linked #tapI,body.linked #actBar,body.linked #resCard,body.linked #pipBtns{display:none!important}
 body.linked:not(.ptouch) #tapL{display:none!important}
 body.linked #setupSheet{z-index:450}
+/* no text selection, long-press menu or tap highlight on the test field (and on the whole page while linked) */
+#stage,#stage *,body.linked,body.linked *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.linked input,body.linked select,body.linked textarea{-webkit-user-select:auto;user-select:auto}
 #linkOv{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;color:#cfcfcf;font:500 17px/1.5 system-ui}
 #linkOv[hidden]{display:none}
 #linkOv .lkbox{max-width:520px;text-align:center}
@@ -8068,6 +8071,9 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     else if(t==="reload") location.reload();
     else if(t==="ping") linkSend({t:"pong",n:m.n}); }
   // while linked, the patient's touches do nothing (the examiner answers), except in tests answered on the tablet itself
+  // long press: no selection or menu while linked (on the test field always)
+  ["selectstart","contextmenu","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{ const tg=e.target, tag=(tg&&tg.tagName||"").toLowerCase(); if(tag==="input"||tag==="textarea"||tag==="select") return;
+    if(LINK.on||(tg&&tg.closest&&tg.closest("#stage"))){ e.preventDefault(); } },{capture:true}));
   ["pointerdown","pointerup","click","touchstart","touchend"].forEach(ev=>$("stage").addEventListener(ev,e=>{
     if(!LINK.on||LINK.synth) return; if(e.touches&&e.touches.length>1) return; if(S.mode==="z"||LINK.ptouch) return; if(e.target&&e.target.closest&&e.target.closest("#linkOv")) return;
     e.stopImmediatePropagation(); if(e.cancelable&&ev!=="touchstart") e.preventDefault(); },{capture:true,passive:false}));

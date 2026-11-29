@@ -7,6 +7,13 @@ import android.content.SharedPreferences;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.util.Collections;
+import java.util.Random;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import android.content.pm.PackageManager;
@@ -36,6 +43,9 @@ public class MainActivity extends Activity {
    *  computer's port 8765 this device's localhost:8765). Same origin as the link, so nothing counts as mixed content. */
   private static final String LINK_URL = "http://localhost:8765/?app=1";
   private boolean linkMode = false;
+  /** the console server inside the app (see LinkServer): the computer only needs a browser */
+  private LinkServer server;
+  private String serveErr = "";
   private WebView web;
   private PermissionRequest pending;
   private SharedPreferences prefs;
@@ -51,8 +61,44 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String lastCrash() { return crashMsg; }
     @JavascriptInterface public String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; } }
     @JavascriptInterface public boolean isLink() { return linkMode; }
+    @JavascriptInterface public void linkServe(boolean on) { prefs.edit().putBoolean("serve", on).apply(); if (on) startServer(); else stopServer(); }
+    @JavascriptInterface public void linkSend(String text) { LinkServer sv = server; if (sv != null && text != null) sv.broadcast(text); }
+    @JavascriptInterface public String linkInfo() {
+      try {
+        JSONObject o = new JSONObject();
+        o.put("on", server != null && server.isRunning()); o.put("port", LinkServer.PORT); o.put("pin", pin()); o.put("n", server == null ? 0 : server.clientCount()); o.put("err", serveErr);
+        JSONArray a = new JSONArray();
+        for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+          if (!ni.isUp() || ni.isLoopback()) continue;
+          String n = ni.getName();
+          for (InetAddress ad : Collections.list(ni.getInetAddresses())) {
+            if (!(ad instanceof Inet4Address)) continue;
+            String kind = n.startsWith("rndis") || n.startsWith("usb") || n.startsWith("ncm") ? "USB cable" : n.startsWith("wlan") ? "Wi-Fi" : (n.startsWith("ap") || n.startsWith("swlan") || n.contains("softap")) ? "tablet's hotspot" : n;
+            JSONObject q = new JSONObject(); q.put("ip", ad.getHostAddress()); q.put("kind", kind); a.put(q);
+          }
+        }
+        o.put("ips", a);
+        return o.toString();
+      } catch (Exception e) { return "{\"on\":false,\"err\":\"" + e.getClass().getSimpleName() + "\"}"; }
+    }
     @JavascriptInterface public void setLink(final boolean on) { runOnUiThread(() -> { linkMode = on; prefs.edit().putBoolean("link", on).apply(); web.loadUrl(startUrl()); }); }
   }
+
+  private String pin() {
+    String p = prefs.getString("pin", "");
+    if (p.length() != 4) { p = String.format(java.util.Locale.ROOT, "%04d", new Random().nextInt(10000)); prefs.edit().putString("pin", p).apply(); }
+    return p;
+  }
+  private void toPage(final String js) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); }); }
+  private synchronized void startServer() {
+    if (server != null && server.isRunning()) return;
+    server = new LinkServer(this, pin(), new LinkServer.Listener() {
+      @Override public void onMessage(String text) { toPage("window.__linkRecv&&window.__linkRecv(" + JSONObject.quote(text) + ")"); }
+      @Override public void onClients(int n) { toPage("window.__linkStatus&&window.__linkStatus(" + n + ")"); }
+    });
+    try { server.start(); serveErr = ""; } catch (Exception e) { serveErr = "port " + LinkServer.PORT + " busy: " + e.getMessage(); server = null; }
+  }
+  private synchronized void stopServer() { if (server != null) { server.stop(); server = null; } }
 
   private String startUrl() { return linkMode ? LINK_URL : "https://" + HOST + "/assets/index.html?app=1"; }
   private static boolean isLocal(Uri u) { String h = u.getHost(); return "localhost".equals(h) || "127.0.0.1".equals(h); }
@@ -84,6 +130,7 @@ public class MainActivity extends Activity {
     linkMode = prefs.getBoolean("link", false);
     Intent it = getIntent(); if (it != null && it.hasExtra("link")) { linkMode = it.getBooleanExtra("link", false); prefs.edit().putBoolean("link", linkMode).apply(); }
     makeWeb();
+    if (prefs.getBoolean("serve", false)) startServer();
     if (b != null) web.restoreState(b); else web.loadUrl(startUrl());
     hideBars();
   }
@@ -168,6 +215,8 @@ public class MainActivity extends Activity {
     super.onNewIntent(it); setIntent(it);
     if (it != null && it.hasExtra("link")) { boolean on = it.getBooleanExtra("link", false); if (on != linkMode || on) { linkMode = on; prefs.edit().putBoolean("link", on).apply(); web.loadUrl(startUrl()); } }
   }
+
+  @Override protected void onDestroy() { stopServer(); super.onDestroy(); }
 
   @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
   @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }

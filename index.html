@@ -102,6 +102,8 @@ body.linked:not(.ptouch) #tapL{display:none!important}
 #linkOv .lkbox{max-width:520px;text-align:center}
 #linkOv .lkbox b{font-size:1.25rem;color:#eee}
 #linkOv .lkdim{color:#777;font-size:.9rem}
+#linkOv .lkaddr{font:700 1.5rem/1.3 ui-monospace,Menlo,monospace;color:#fff;margin:6px 0}
+#linkOv .lkpin{font-size:1.6rem;letter-spacing:.15em;color:#fff}
 #linkOv button{margin-top:10px;background:transparent;color:#888;border:1px solid #444;border-radius:999px;padding:8px 16px;font:600 14px system-ui}
 #exit{display:none}
 body.present.vglive #exit{display:none}
@@ -7728,7 +7730,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     let scr=false; try{ scr=matchMedia("(color-gamut: p3)").matches; }catch(e){}
     $("cspaceInfo").textContent=`This screen reports ${scr?"a P3 (wide) gamut":"an sRGB (standard) gamut"}; drawing in ${P3?"Display P3":"sRGB"}. If you change this, redo the red/green calibration.`;
     s.addEventListener("change",()=>{ S.cspace=s.value; save(); location.reload(); });
-    const ls=$("linkSel"); if(ls){ ls.value=S.linkOn?"1":"0"; ls.addEventListener("change",()=>{ S.linkOn=ls.value==="1"; save(); if(window.EyeLabApp&&window.EyeLabApp.setLink){ window.EyeLabApp.setLink(S.linkOn); return; } if(S.linkOn){ try{ linkStart(); }catch(e){} } else { const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); } }); }
+    const ls=$("linkSel"); if(ls){ const appOn=(()=>{ try{ return window.EyeLabApp&&window.EyeLabApp.linkInfo?!!JSON.parse(window.EyeLabApp.linkInfo()).on:null; }catch(e){ return null; } })(); ls.value=(appOn==null?S.linkOn:appOn)?"1":"0"; ls.addEventListener("change",()=>{ S.linkOn=ls.value==="1"; save(); if(linkHasApp()&&!linkViaWs()){ try{ window.EyeLabApp.linkServe(S.linkOn); }catch(e){} if(S.linkOn){ try{ linkStart(); }catch(e){} } else location.reload(); return; } if(S.linkOn){ try{ linkStart(); }catch(e){} } else { const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); } }); }
     const fm=$("fsMode"); if(fm){ fm.value=S.fsMode||"api"; fm.addEventListener("change",()=>{ S.fsMode=fm.value; save(); }); }
     const mp=$("minPx"); if(mp){ mp.value=S.minPx||"auto"; mp.addEventListener("change",()=>{ S.minPx=mp.value; save(); draw(); }); } })();
 
@@ -7893,20 +7895,29 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   const LINK_VER="153";
   const LINK={on:false,ws:null,tries:0,ptouch:false,live:"auto",last:{},snapT:0,snapQ:0,stT:0,plateSent:"",armed:false,synth:false,hb:0,connected:false};
   const LIVE_OK="iSWDzrTHUtdckwQGO";   // untimed tests: the live picture is on by default (elsewhere it could disturb flash timing)
+  const linkHasApp=()=>{ try{ return !!(window.EyeLabApp&&window.EyeLabApp.linkServe); }catch(e){ return false; } };
+  function linkAppInfo(){ try{ return JSON.parse(window.EyeLabApp.linkInfo()); }catch(e){ return null; } }
+  const linkViaWs=()=>{ const q=new URLSearchParams(location.search); return q.has("link")||(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)); };
   function linkWanted(){ const q=new URLSearchParams(location.search); if(q.has("link")) return q.get("link")!=="0";
-    if(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true; return !!S.linkOn; }
+    if(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return true;
+    if(linkHasApp()){ const i=linkAppInfo(); return !!(i&&i.on); } return !!S.linkOn; }
   function linkUrl(){ const h=new URLSearchParams(location.search).get("link");
     if(h&&h!=="1"&&/^[\w.-]+(:\d+)?$/.test(h)) return `ws://${h.includes(":")?h:h+":8765"}/ws?role=tablet`;
     if(location.port==="8765"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return `ws://${location.host}/ws?role=tablet`;
     return "ws://127.0.0.1:8765/ws?role=tablet"; }
-  function linkSend(o){ const w=LINK.ws; if(!w||w.readyState!==1) return false; try{ w.send(JSON.stringify(o)); return true; }catch(e){ return false; } }
+  function linkSend(o){ if(LINK.app){ if(!LINK.connected) return false; try{ window.EyeLabApp.linkSend(JSON.stringify(o)); return true; }catch(e){ return false; } }
+    const w=LINK.ws; if(!w||w.readyState!==1) return false; try{ w.send(JSON.stringify(o)); return true; }catch(e){ return false; } }
   function linkOverlay(){ let o=$("linkOv"); if(!LINK.on){ if(o) o.remove(); return; }
     if(!o){ o=document.createElement("div"); o.id="linkOv"; document.body.appendChild(o);
-      o.addEventListener("click",e=>{ if(e.target.id==="linkOff"){ S.linkOn=false; save(); if(window.EyeLabApp&&window.EyeLabApp.setLink){ window.EyeLabApp.setLink(false); return; } const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); return; }
+      o.addEventListener("click",e=>{ if(e.target.id==="linkOff"){ S.linkOn=false; save(); if(LINK.app){ try{ window.EyeLabApp.linkServe(false); }catch(_){} location.reload(); return; } if(window.EyeLabApp&&window.EyeLabApp.setLink){ window.EyeLabApp.setLink(false); return; } const u=new URL(location.href); u.searchParams.delete("link"); location.replace(u.toString()); return; }
         if(LINK.connected) linkArm(); }); }
     const running=(()=>{ try{ const f=TAPS[S.mode], c=f?f():null; return !!(c&&c.run&&c.start); }catch(e){ return false; } })();
     let html="";
-    if(!LINK.connected){ if(running&&LINK.armed){ o.hidden=true; return; }
+    if(!LINK.connected&&LINK.app){ if(running&&LINK.armed){ o.hidden=true; return; } const I=linkAppInfo()||{}, ips=(I.ips||[]);
+      html=`<div class="lkbox"><b>Eye Lab · ready for the computer</b>${I.err?`<p>${String(I.err).replace(/</g,"&lt;")}</p>`:""}`+
+        (ips.length?`<p>On the computer, open the browser and go to:</p>${ips.map(a=>`<p class="lkaddr">http://${a.ip}:${I.port||8765}<span class="lkdim"> · ${a.kind}</span></p>`).join("")}<p>Code: <b class="lkpin">${I.pin||"----"}</b></p>`:`<p>No connection to a computer yet.</p>`)+
+        `<p class="lkdim">USB: plug the cable into the computer, then on this tablet turn on <span style="color:#ddd">USB tethering</span> (Settings › Network › Hotspot &amp; tethering). Or put both on the same Wi-Fi, or join the computer to this tablet's hotspot. The address appears above.</p><button type="button" id="linkOff">Stop linking</button></div>`; }
+    else if(!LINK.connected){ if(running&&LINK.armed){ o.hidden=true; return; }
       html=`<div class="lkbox"><b>Eye Lab · waiting for the computer</b><p>On the computer, start <i>Eye Lab link</i> and keep the USB cable plugged in. The first time, allow USB debugging on this tablet when it asks.</p><p class="lkdim">Trying ${linkUrl().replace("/ws?role=tablet","")} …</p><button type="button" id="linkOff">Stop linking</button></div>`; }
     else if(!LINK.armed) html=`<div class="lkbox"><b>Connected to the computer</b><p>Tap once anywhere to begin. After that this screen shows only the tests.</p></div>`;
     else { o.hidden=true; return; }
@@ -7919,8 +7930,11 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     linkWake(); setTimeout(()=>{ try{ draw(); }catch(e){} },400); linkState(true); }
   async function linkWake(){ try{ if(navigator.wakeLock&&!LINK.wl) { LINK.wl=await navigator.wakeLock.request("screen"); LINK.wl.addEventListener("release",()=>{ LINK.wl=null; }); } }catch(e){} }
   document.addEventListener("visibilitychange",()=>{ if(LINK.on&&document.visibilityState==="visible") linkWake(); });
-  function linkStart(){ if(LINK.on) return; LINK.on=true; document.body.classList.add("linked"); linkOverlay(); linkConnect(); clearInterval(LINK.hb); LINK.hb=setInterval(()=>{ linkOverlay(); linkState(false); },1000); try{ draw(); }catch(e){} }
-  function linkConnect(){ if(!LINK.on||LINK.ws) return; let ws; try{ ws=new WebSocket(linkUrl()); }catch(e){ linkRetry(); return; }
+  function linkStart(){ if(LINK.on) return; LINK.on=true; LINK.app=linkHasApp()&&!linkViaWs();
+    if(LINK.app){ window.__linkRecv=t=>{ let m; try{ m=JSON.parse(t); }catch(_){ return; } try{ linkCmd(m); }catch(err){ linkSend({t:"err",msg:String(err&&err.message||err)}); } };
+      window.__linkStatus=n=>{ const was=LINK.connected; LINK.connected=n>0; if(LINK.connected&&!was){ LINK.last={}; LINK.plateSent=""; linkHello(); linkState(true); linkSnapSoon(true); } linkOverlay(); };
+      const I=linkAppInfo(); LINK.connected=!!(I&&I.n>0); } document.body.classList.add("linked"); linkOverlay(); linkConnect(); clearInterval(LINK.hb); LINK.hb=setInterval(()=>{ linkOverlay(); linkState(false); },1000); try{ draw(); }catch(e){} }
+  function linkConnect(){ if(!LINK.on||LINK.ws||LINK.app) return; let ws; try{ ws=new WebSocket(linkUrl()); }catch(e){ linkRetry(); return; }
     LINK.ws=ws;
     ws.onopen=()=>{ LINK.tries=0; LINK.connected=true; LINK.last={}; LINK.plateSent=""; linkOverlay(); linkHello(); linkState(true); linkSnapSoon(true); };
     ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } try{ linkCmd(m); }catch(err){ linkSend({t:"err",msg:String(err&&err.message||err)}); } };

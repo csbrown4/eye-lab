@@ -83,6 +83,10 @@ svg.sch{width:100%;max-width:300px;background:#0b0b0b;border-radius:10px}
 #keysNote{font-size:.78rem;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.92rem;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:90vw}
 #toast[hidden]{display:none}
+#pinOv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30}
+#pinOv[hidden]{display:none}
+#pinOv .card{max-width:360px;text-align:center}
+#pinIn{font-size:2rem;letter-spacing:.3em;text-align:center;width:180px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -134,12 +138,14 @@ svg.sch{width:100%;max-width:300px;background:#0b0b0b;border-radius:10px}
   </aside>
 </div>
 <div id="toast" hidden></div>
+<div id="pinOv" hidden><form class="card" id="pinForm"><h2>Code from the tablet</h2><p class="hint" style="margin:0">The 4-digit code shown on the tablet's screen.</p><input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="off"><br><button type="submit" class="pri big">Connect</button><p class="hint" id="pinMsg"></p></form></div>
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CLIN=[["i","Ishihara-style plates"],["r","Red desaturation"],["S","Schober"],["z","Colour arrangement"],["W","Worth 4 dot"],["D","Stereo"]];
+let PIN=new URLSearchParams(location.search).get("pin")||"";
 let ws=null, tries=0, ST={}, HELLO=null, TAB=false, PLATE={i:-1,img:""}, LOG=[], entry="";
 const store={get(k,d){ try{ const v=localStorage.getItem("eyelab_"+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem("eyelab_"+k,JSON.stringify(v)); }catch(e){} }};
 LOG=store.get("log",[]).filter(e=>Date.now()-e.when<12*3600e3);
@@ -148,15 +154,19 @@ $("liveSel").value=store.get("live","auto"); $("ptouch").checked=false;
 
 // ---------------- connection
 function send(o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); return true; } return false; }
-function connect(){ try{ ws=new WebSocket(`ws://${location.host}/ws?role=control`); }catch(e){ retry(); return; }
-  ws.onopen=()=>{ tries=0; pill("pServer",true,"server"); };
-  ws.onclose=()=>{ pill("pServer",false,"server not running"); pill("pTablet",false,"tablet"); TAB=false; ws=null; retry(); };
+if(!PIN) PIN=store.get("pin","");
+function connect(){ try{ ws=new WebSocket(`ws://${location.host}/ws?role=control${PIN?"&pin="+encodeURIComponent(PIN):""}`); }catch(e){ retry(); return; }
+  ws.onopen=()=>{ tries=0; pill("pServer",true,"connected"); };
+  ws.onclose=e=>{ ws=null; TAB=false; pill("pTablet",false,"tablet");
+    if(e.code===4001){ pill("pServer",false,"code needed"); $("pinMsg").textContent=PIN?"That code didn't match: check the tablet.":""; $("pinOv").hidden=false; setTimeout(()=>$("pinIn").focus(),50); return; }
+    pill("pServer",false,"not connected"); retry(); };
   ws.onerror=()=>{ try{ ws.close(); }catch(e){} };
   ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } onMsg(m); }; }
+$("pinForm").onsubmit=e=>{ e.preventDefault(); PIN=$("pinIn").value.trim(); store.set("pin",PIN); $("pinOv").hidden=true; connect(); };
 function retry(){ setTimeout(connect,Math.min(4000,600+tries++*500)); }
 function pill(id,ok,txt){ const p=$(id); p.classList.toggle("ok",ok); p.classList.toggle("bad",!ok); p.querySelector("span").textContent=txt; }
 function onMsg(m){
-  if(m.t==="link"){ TAB=!!m.tablet; pill("pTablet",TAB,TAB?"tablet connected":"no tablet"); $("adbMsg").textContent=m.adb?m.adb.msg:""; if(TAB){ pushOpts(); const c=$("code").value.trim(); if(c) send({t:"code",v:c}); } }
+  if(m.t==="link"){ if(m.app){ $("openTab").hidden=true; $("adbMsg").hidden=true; } TAB=!!m.tablet; pill("pTablet",TAB,TAB?"tablet connected":"no tablet"); $("adbMsg").textContent=m.adb?m.adb.msg:""; if(TAB){ pushOpts(); const c=$("code").value.trim(); if(c) send({t:"code",v:c}); } }
   else if(m.t==="hello"){ HELLO=m; renderNav(); renderInfo(); }
   else if(m.t==="state"){ if(m.full) ST={}; Object.assign(ST,m.s||{}); render(Object.keys(m.s||{})); }
   else if(m.t==="snap"&&!m.img){ $("live").innerHTML=`<div class="none">${m.why==="off"?"Live picture off.":"No live picture for this test: it uses timed flashes, and drawing the picture could delay them. Choose Always to see it anyway."}</div>`; }

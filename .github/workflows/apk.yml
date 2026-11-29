@@ -17,6 +17,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/icons
           cp index.html manifest.webmanifest android/app/src/main/assets/
+          cp link/control.html android/app/src/main/assets/   # the console the app serves to the computer
           cp icons/* android/app/src/main/assets/icons/
       # the face tracker for the app: MediaPipe Tasks (CPU / WebAssembly) and its model, packed inside the APK
       - name: Pack the face tracker

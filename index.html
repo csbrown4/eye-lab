@@ -119,7 +119,7 @@ body.present.vglive #exit{display:none}
 body.present.vglive #stage{cursor:none}
 body.present #exit{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:61;background:transparent;color:#444;border-color:#2a2a2a;font-size:.8rem}
 body.present #exit:hover{color:#aaa}
-.fsnote{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;max-width:min(560px,90%);background:#2a1414;color:#f3d9d9;border:1px solid #6b2a2a;border-radius:10px;padding:10px 14px;font-size:.85rem;line-height:1.4}
+.fsnote{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;max-width:min(560px,90%);background:#2a1414;color:#f3d9d9;border:1px solid #6b2a2a;border-radius:10px;padding:10px 14px;font-size:.85rem;line-height:1.4}
 .fsnote button{margin-left:8px;padding:2px 10px;font-size:.8rem;background:#3a1d1d;color:#f3d9d9;border-color:#6b2a2a}
 #hud{position:absolute;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);background:rgba(0,0,0,.72);border-radius:7px;padding:5px 9px;font:12px/1.5 var(--f-data);color:#6c6c6c;pointer-events:none;white-space:pre-wrap}
 #hud b{color:#a2a2a2;font-weight:600}
@@ -390,7 +390,7 @@ body.quiet #tapX.keep{display:flex!important}
       <button type="button" class="primary" id="present">Present full screen</button>
     </section>
 
-    <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="Test field"></svg><canvas id="cvs" hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="hud" aria-live="polite"></div><div id="fsNote" class="fsnote" hidden><b>Full screen was blocked by this viewer.</b> The test only fills this panel, and everything around it (the chat, the page, other windows) is seen by both eyes at zero disparity. That holds your eyes at the screen and makes vergence ranges and phorias read far too small. Open the downloaded <i>thorington.html</i> file directly in Chrome and use Present full screen there. <button type="button" id="fsNoteX">Hide</button></div></div>
+    <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="Test field"></svg><canvas id="cvs" hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div id="hud" aria-live="polite"></div><div id="fsNote" class="fsnote" hidden><span id="fsNoteT"></span> <button type="button" id="fsNoteX">Hide</button></div></div>
     <button type="button" id="exit">Exit (Esc)</button>
 
     <section class="console" aria-label="Test controls">
@@ -7537,8 +7537,16 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
   // zero disparity and holds vergence at the screen. Viewers that embed this page in a frame often block full screen,
   // so check whether it actually happened and say so plainly.
   let FS_BLOCKED=false;
-  function fsNotice(){ const n=$("fsNote"); if(!n) return; n.hidden=!FS_BLOCKED||!document.body.classList.contains("present"); }
-  document.addEventListener("click",e=>{ if(e.target&&e.target.id==="fsNoteX"){ $("fsNote").hidden=true; } });
+  const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let FS_HIDDEN=false;
+  function fsNotice(){ const n=$("fsNote"); if(!n) return; const show=FS_BLOCKED&&!FS_HIDDEN&&document.body.classList.contains("present"); n.hidden=!show; if(!show) return;
+    $("fsNoteT").innerHTML = IOS
+      ? `<b>Not full screen.</b> Safari's bars and the page edges stay visible, and both eyes see them, which holds the eyes at the screen (phorias and vergence read small). For full screen: open the page in Safari, Share › <b>Add to Home Screen</b>, and start it from that icon.`
+      : `<b>Full screen was blocked.</b> Everything around the test is seen by both eyes and holds the eyes at the screen, so phorias and vergence read small. Open the page directly in Chrome (not inside another app) and use Present full screen.`; }
+  // Hide: answered on the first touch (the test's own touch handling would otherwise swallow the click), and it stays hidden
+  const fsHide=e=>{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation&&e.stopImmediatePropagation(); FS_HIDDEN=true; $("fsNote").hidden=true; };
+  ["pointerdown","touchstart","click"].forEach(ev=>$("fsNoteX").addEventListener(ev,fsHide,{passive:false}));
+  ["pointerdown","pointerup","touchstart","touchend","click"].forEach(ev=>$("fsNote").addEventListener(ev,e=>{ e.stopPropagation(); },{passive:true}));
   // Redraw a few times while the browser settles into full screen: Android Chrome resizes the page late in its
   // transition, and drawing only once left the stage black until something else triggered a redraw.
   // One redraw once the size has stopped changing (plus a fallback). Redrawing on every step of the browser's

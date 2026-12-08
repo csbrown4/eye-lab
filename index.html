@@ -4,7 +4,11 @@
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eye Lab">
 </head><body>
 <title>Screen Thorington Card</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,6 +102,7 @@ body.linked #stage{position:fixed;inset:0;height:auto;border-radius:0;z-index:60
 body.linked #exit,body.linked #hud,body.linked #hudShow,body.linked #fsNote,body.linked #tapQ,body.linked #tapGo,body.linked #tapX,body.linked #tapPad,body.linked #tapI,body.linked #actBar,body.linked #resCard,body.linked #pipBtns{display:none!important}
 body.linked:not(.ptouch) #tapL{display:none!important}
 body.linked #setupSheet{z-index:450}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}   /* no double-tap zoom (iPad / iPhone) */
 /* no text selection, long-press menu or tap highlight on the test field (and on the whole page while linked) */
 #stage,#stage *,body.linked,body.linked *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.linked input,body.linked select,body.linked textarea{-webkit-user-select:auto;user-select:auto}
@@ -977,9 +982,29 @@ body.quiet #tapX.keep{display:flex!important}
     tabs6l:{g:"Android tablet",n:"Galaxy Tab S6 Lite 10.4″ (camera on the short edge)",w:2000,h:1200,ppi:224.3,cam:7},
     pixtab:{g:"Android tablet",n:"Pixel Tablet 10.95″",w:2560,h:1600,ppi:275.7,cam:7},
     lenp12:{g:"Android tablet",n:"Lenovo Tab P12 12.7″",w:2944,h:1840,ppi:273.4,cam:6},
+    ipad102:{g:"iPad",n:"iPad 10.2″ (7th–9th gen)",w:2160,h:1620,ppi:264},
+    ipad109:{g:"iPad",n:"iPad 10.9″ / 11″ (10th gen, A16) · iPad Air 10.9″ / 11″",w:2360,h:1640,ppi:264},
+    ipadmini:{g:"iPad",n:"iPad mini 8.3″ (6th, 7th gen)",w:2266,h:1488,ppi:326},
+    ipadair13:{g:"iPad",n:"iPad Air 13″",w:2732,h:2048,ppi:264},
+    ipadpro11:{g:"iPad",n:"iPad Pro 11″ (2018–2022)",w:2388,h:1668,ppi:264},
+    ipadpro11m4:{g:"iPad",n:"iPad Pro 11″ (M4, M5)",w:2420,h:1668,ppi:264},
+    ipadpro129:{g:"iPad",n:"iPad Pro 12.9″ (2015–2022)",w:2732,h:2048,ppi:264},
+    ipadpro13:{g:"iPad",n:"iPad Pro 13″ (M4, M5)",w:2752,h:2064,ppi:264},
+    iphse:{g:"iPhone",n:"iPhone SE (2nd, 3rd gen) 4.7″",w:1334,h:750,ppi:326},
+    iph61a:{g:"iPhone",n:"iPhone 12–14 6.1″",w:2532,h:1170,ppi:460},
+    iph61b:{g:"iPhone",n:"iPhone 15, 16 / 14 Pro, 15 Pro 6.1″",w:2556,h:1179,ppi:460},
+    iph63:{g:"iPhone",n:"iPhone 16 Pro, 17, 17 Pro 6.3″",w:2622,h:1206,ppi:460},
+    iph67:{g:"iPhone",n:"iPhone 14 Pro Max – 16 Plus 6.7″",w:2796,h:1290,ppi:460},
+    iph69:{g:"iPhone",n:"iPhone 16 Pro Max, 17 Pro Max 6.9″",w:2868,h:1320,ppi:460},
     monitor:{g:"Other",n:"Desktop monitor or other laptop (by size)"},
     width:{g:"Other",n:"Measured width (ruler)"},
     card:{g:"Other",n:"Bank-card calibration"} };
+  // iPad / iPhone: the model is found from the screen's pixel size (iPads report a Mac browser, so go by touch + size)
+  (function iosAuto(){ try{ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); if(!ios) return;
+    const cur=SCREENS[S.scr]; if(cur&&/iPad|iPhone/.test(cur.g)) return;
+    const L=Math.round(Math.max(screen.width,screen.height)*devicePixelRatio), Sh=Math.round(Math.min(screen.width,screen.height)*devicePixelRatio);
+    const hit=Object.entries(SCREENS).filter(([k,p])=>p.w&&/iPad|iPhone/.test(p.g)&&Math.abs(Math.max(p.w,p.h)-L)<=4&&Math.abs(Math.min(p.w,p.h)-Sh)<=4);
+    if(hit.length){ S.scr=hit[0][0]; S.scrAuto=1; save&&setTimeout(()=>{ try{ save(); }catch(e){} },0); } }catch(e){} })();
   const scrAsp=()=> (screen.width&&screen.height)? screen.width/screen.height : 1.6;
   function scrWidthMM(){ const P=SCREENS[S.scr]||SCREENS.mbp13;
     if(P.w) return ((screen.width||1)>=(screen.height||0) ? Math.max(P.w,P.h) : Math.min(P.w,P.h))/P.ppi*25.4;
@@ -7526,7 +7551,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     // "Fill the window" skips the browser's full-screen mode: no black transition and no "… is in full screen" notice
     // (that notice is the browser's own and a page can't hide it), at the cost of the browser bars staying visible.
     // inside the Android app or an installed full-screen web app the window is already full screen: no browser request
-    const inApp=/[?&]app=1/.test(location.search)||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: standalone)").matches;
+    const inApp=/[?&]app=1/.test(location.search)||navigator.standalone===true||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: standalone)").matches;
     if((S.fsMode||"api")==="fill"||inApp){ FS_BLOCKED=false; settleDraw(); return; }
     const done=()=>{ FS_BLOCKED=!document.fullscreenElement; fsNotice(); settleDraw(); };
     try{ const o={navigationUI:"hide"}; const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(o); if(p&&p.then) p.then(done,done); else setTimeout(done,300); }catch(e){ done(); }

@@ -4956,7 +4956,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
   // the iris behind it or the camera's focus. A model of the reflection (centre, ellipse, radial profile) is fitted to
   // thousands of pixels; the ellipse gives the corneal astigmatism and axis, the scale gives the radii.
   const KRT={cam:false,stream:null,vid:null,phase:"off",fr:[],msg:"",raf:0,tok:{},pat:null};
-  const KC_P=60, KC_HZ=1.0, KC_SEG=2.2;
+  const KC_P=60, KC_HZ=1.0, KC_SEG=2.2, KC_LOC=1.2;   // KC_LOC: first second or so finds the eye in the whole camera view
   function kcFpx(vw){ if(S.kcFr) return S.kcFr*vw; try{ const c=ldCalib(vw); if(c) return c.f; }catch(e){} return vw/(2*Math.tan(CAM.hfov/2*Math.PI/180)); }
   // camera position in canvas device px, from where it sits on the device's frame (as the patient sees the screen)
   // camera position in canvas device px. The page is taken to fill the screen (full screen or the home-screen app), so the
@@ -4974,8 +4974,8 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       on[i]=hh>=G.h0&&hh<=G.h1?1:0; idx[i]=Math.round(hh/KC_P*256)&255; }
     const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
     KRT.pat={key,w,h,q,idx,on,cv,ctx:cv.getContext("2d"),img:cv.getContext("2d").createImageData(w,h),G}; return KRT.pat; }
-  // phase of the drift at time t (s) from the start: out for KC_SEG, then back
-  const kcPhi=t=>2*Math.PI*KC_HZ*(t<KC_SEG?t:Math.max(0,2*KC_SEG-t));
+  // phase of the drift at time t (s) from the start: out (finding the eye, then the first half), then back
+  const kcPhi=t=>2*Math.PI*KC_HZ*(t<KC_LOC+KC_SEG?t:Math.max(0,2*(KC_LOC+KC_SEG)-t));
   function kcPaint(ctx,env,phi){ const P=kcPattern(env), lut=new Uint8Array(256), o=Math.round(phi/(2*Math.PI)*256);
     for(let b=0;b<256;b++) lut[b]=Math.round(255*enc(0.5+0.5*Math.cos(2*Math.PI*b/256)));
     const D_=P.img.data; for(let i=0;i<P.idx.length;i++){ const v=P.on[i]?lut[(P.idx[i]-o)&255]:0; D_[4*i]=D_[4*i+1]=D_[4*i+2]=v; D_[4*i+3]=255; }
@@ -4989,29 +4989,40 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     for(let i=0;i<40&&!v.videoWidth;i++) await new Promise(r=>setTimeout(r,50));
     KRT.vw=v.videoWidth; KRT.vh=v.videoHeight; KRT.cam=true; KRT.phase="align"; KRT.msg=`Camera ${KRT.vw}×${KRT.vh}.`; kcPreview(); draw(); }
   function kcCamOff(){ KRT.cam=false; if(KRT.phase!=="analyse") KRT.phase="off"; cancelAnimationFrame(KRT.raf); try{ KRT.stream&&KRT.stream.getTracks().forEach(t=>t.stop()); }catch(e){} KRT.stream=null; KRT.vid=null; }
-  function kcCrop(){ const Sc=2*Math.round(Math.min(KRT.vw,KRT.vh)*0.21); return {Sc,sx:Math.round(KRT.vw/2-Sc/2),sy:Math.round(KRT.vh/2-Sc/2)}; }
-  // live view of the eye in the far corner while lining up (not during the measurement)
+  function kcCrop(c){ const Sc=2*Math.round(Math.min(KRT.vw,KRT.vh)*0.22), cx=c?c[0]:KRT.vw/2, cy=c?c[1]:KRT.vh/2;
+    return {Sc,sx:Math.round(Math.max(0,Math.min(KRT.vw-Sc,cx-Sc/2))),sy:Math.round(Math.max(0,Math.min(KRT.vh-Sc,cy-Sc/2)))}; }
+  // live camera view (whole frame, mirrored) in the far corner while lining up; the box is where the eye was found last time
   function kcPreview(){ cancelAnimationFrame(KRT.raf); const tick=()=>{ if(!KRT.cam||KRT.phase!=="align"||S.mode!=="κ") return; const env=NT["κ"].env; if(env&&KRT.vid&&KRT.vid.videoWidth){
-        const cv=$("cvs"), ctx=p3ctx(cv), G=kcGeo(env), C=kcCrop(), sz=Math.round(Math.min(G.Wd,G.Hd)*0.3), far=G.cam[0]<G.Wd/2?G.Wd-sz-8:8, y0=G.cam[1]<G.Hd/2?G.Hd-sz-8:8;
-        ctx.save(); ctx.translate(far+sz,y0); ctx.scale(-1,1); ctx.drawImage(KRT.vid,C.sx,C.sy,C.Sc,C.Sc,0,0,sz,sz); ctx.restore();          // mirrored, like a mirror
-        const f=kcFpx(KRT.vw), r5=f*Math.tan(5*Math.PI/180)/C.Sc*sz; ctx.strokeStyle="#3ad"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(far+sz/2,y0+sz/2,r5,0,2*Math.PI); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(far+sz/2-8,y0+sz/2); ctx.lineTo(far+sz/2+8,y0+sz/2); ctx.moveTo(far+sz/2,y0+sz/2-8); ctx.lineTo(far+sz/2,y0+sz/2+8); ctx.stroke(); }
+        const cv=$("cvs"), ctx=p3ctx(cv), G=kcGeo(env), w=Math.round(Math.min(G.Wd,G.Hd)*0.42), h=Math.round(w*KRT.vh/KRT.vw), far=G.cam[0]<G.Wd/2?G.Wd-w-8:8, y0=G.cam[1]<G.Hd/2?G.Hd-h-8:8, k=w/KRT.vw;
+        ctx.save(); ctx.translate(far+w,y0); ctx.scale(-1,1); ctx.drawImage(KRT.vid,0,0,KRT.vw,KRT.vh,0,0,w,h);
+        if(KRT.C&&KRT.C.found){ ctx.strokeStyle="#3ad"; ctx.lineWidth=2; ctx.strokeRect(KRT.C.sx*k,KRT.C.sy*k,KRT.C.Sc*k,KRT.C.Sc*k); }
+        ctx.restore(); }
       KRT.raf=requestAnimationFrame(tick); }; KRT.raf=requestAnimationFrame(tick); }
+  // where in the whole view the screen's drifting rings are reflected (a cornea, the brightest flicker of all): the phase
+  // fit on small frames, high-passed so that skin lit by the screen doesn't count
+  function kcLocate(sm,ts,sw,sh,q){ const PM=kcPhaseMap(sm,ts,sw,sh,KC_HZ), B=kcBlur(PM.B,sw,sh,1.2), Bb=kcBlur(PM.B,sw,sh,8); let bi=-1, bv=0;
+    for(let y=4;y<sh-4;y++) for(let x=4;x<sw-4;x++){ const i=y*sw+x, v=B[i]-Bb[i]; if(v>bv){ bv=v; bi=i; } }
+    return bi<0?null:{x:(bi%sw+0.5)*q,y:(Math.floor(bi/sw)+0.5)*q,peak:bv}; }
   function kcStopCap(){ KRT.tok.dead=true; KRT.tok={}; if(KRT.phase==="capture") KRT.phase=KRT.cam?"align":"off"; }
   function kcMeasure(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
-    const tok={}; KRT.tok=tok; KRT.phase="capture"; KRT.fr=[]; KRT.msg=""; const C=kcCrop(); KRT.C=C; cancelAnimationFrame(KRT.raf);
-    const oc=document.createElement("canvas"); oc.width=C.Sc; oc.height=C.Sc; const ox=oc.getContext("2d",{willReadFrequently:true}), v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv);
-    KRT.t0=performance.now(); const T=2*KC_SEG+0.15;
+    const tok={}; KRT.tok=tok; KRT.phase="capture"; KRT.fr=[]; KRT.msg=""; KRT.C=kcCrop(null); cancelAnimationFrame(KRT.raf);
+    const v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv), q=Math.max(1,Math.round(KRT.vw/320)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q);
+    const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
+    let oc=null, ox=null; const T=KC_LOC+2*KC_SEG+0.15, A1=KC_LOC+KC_SEG;
+    KRT.t0=performance.now();
     const paint=()=>{ if(tok.dead) return; const t=(performance.now()-KRT.t0)/1000; if(t>T){ kcAnalyseRun(tok); return; } kcPaint(ctx,env,kcPhi(t)); requestAnimationFrame(paint); };
     const grab=(now,md)=>{ if(tok.dead) return; const tc=((md&&(md.captureTime||md.expectedDisplayTime))||now||performance.now()), t=(tc-KRT.t0)/1000;
-      if(t>0.3&&t<T&&!(t>KC_SEG&&t<KC_SEG+0.3)){ ox.drawImage(v,C.sx,C.sy,C.Sc,C.Sc,0,0,C.Sc,C.Sc); const d_=ox.getImageData(0,0,C.Sc,C.Sc).data, g=new Uint8Array(C.Sc*C.Sc);
-        for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; KRT.fr.push({g,t}); }
+      if(t<KC_LOC-0.05){ if(t>0.15){ sx_.drawImage(v,0,0,sw,sh); const d_=sx_.getImageData(0,0,sw,sh).data, g=new Uint8Array(sw*sh); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; sm.push(g); st.push(t); } }
+      else { if(!oc){ const L=sm.length>=8?kcLocate(sm,st,sw,sh,q):null; KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0;
+          oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); }
+        const C=KRT.C; if(t>KC_LOC+0.1&&t<T&&!(t>A1&&t<A1+0.3)){ ox.drawImage(v,C.sx,C.sy,C.Sc,C.Sc,0,0,C.Sc,C.Sc); const d_=ox.getImageData(0,0,C.Sc,C.Sc).data, g=new Uint8Array(C.Sc*C.Sc);
+          for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; KRT.fr.push({g,t}); } }
       if(t<T) next(); };
     let lastT=-1; const next=()=>{ if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(grab); else requestAnimationFrame(now=>{ if(v.currentTime!==lastT){ lastT=v.currentTime; grab(now,null); } else next(); }); };
     draw(); requestAnimationFrame(paint); next(); }
   function kcAnalyseRun(tok){ KRT.phase="analyse"; KRT.msg="Analysing…"; draw();
     setTimeout(()=>{ if(tok.dead) return; let out; try{ out=kcSolve(); }catch(e){ out={ok:false,why:`analysis error (${String(e&&e.message||e)})`}; }
-      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, eye area ${KRT.C?KRT.C.Sc:0} px)`; beep(330,250); }
+      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, eye area ${KRT.C?KRT.C.Sc:0} px${KRT.C?(KRT.C.found?`, eye found (strength ${KRT.C.peak})`:", eye not found"):""})`; beep(330,250); }
       else { const eye=S.eye["κ"], R_=ntR("κ"); (R_[eye]=R_[eye]||[]).push(out); if(R_[eye].length>5) R_[eye].shift(); KRT.msg=`Measured (${out.nf} frames).`; save(); beep(660,200); }
       draw(); if(KRT.cam) kcPreview(); },30); }
   // what the camera saw on the last attempt: the average frame, and where the rings' reflection was found (how much
@@ -5021,10 +5032,11 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       const bs=Array.from(PM.B).sort((a,b)=>a-b), bm=bs[Math.floor(bs.length*0.995)]||1; let am=0; for(const v of PM.A) am=Math.max(am,v);
       KRT.dbg={A:mk(PM.A,am||255),B:mk(PM.B,bm),bm:+bm.toFixed(1)}; }catch(e){} }
   function kcSolve(){ const C=KRT.C, Sc=C.Sc, F=KRT.fr; if(F.length<40) return {ok:false,why:`only ${F.length} camera frames came in (need 40+): the camera is too slow or was busy`};
-    const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; F.forEach((o,i)=>{ if(o.t<KC_SEG){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*KC_SEG-o.t); } });
+    const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; const A1=KC_LOC+KC_SEG; F.forEach((o,i)=>{ if(o.t<A1){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*A1-o.t); } });
     if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
     const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
     const r0=kcPhaseFit(PM,Sc,Sc,{P:KC_P,h0:G.h0},{}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found: centre the eye on the camera, about "+G.Dt/10+" cm away, other eye covered":r0.why};
+    if(!isFinite(r0.rms)||r0.rms>3||!(r0.a1>0)) return {ok:false,why:`the rings' reflection wasn't clear${C.found?"":" (no eye found in the camera view)"}: about "+G.Dt/10+" cm away, looking into the lens, room dim`};
     const wtw=+S.kcWTW>0?+S.kcWTW:11.7, rIn=Math.max(15,(r0.rMax||0)*1.12), rOut=Sc*0.48, LB=rIn<rOut-12?kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],rIn,rOut):null;
     const sec=Math.hypot((r0.cx-ppx)/f,(r0.cy-ppy)/f,1), D=LB?sec*f*wtw/(2*LB.r)-2.5:G.Dt;
     const r=kcPhaseFit(PM,Sc,Sc,{P:KC_P,h0:G.h0,f,ppx,ppy,D},{}); if(!r.ok) return {ok:false,why:r.why};
@@ -5085,7 +5097,7 @@ distance D from the limbus: D = f·WTW/(2·r_limbus) − 2.5 mm; f = camera foca
 K = 337.5 / R (mm)`,
         opt:`<p>A keratometer measures the size of a reflected target in two meridians. This does the same with the screen as a Placido disc centred on the front camera, but instead of finding ring edges (which blur, and which the iris texture behind them shifts) it moves the pattern slowly and times each pixel's brightening: the timing says which point of the screen that pixel sees. That's immune to focus and iris pattern, and uses thousands of points.</p><p>Astigmatism and its axis come from the shape of the reflection and barely depend on the distance; in simulations with realistic blur, noise, iris texture, head movement and display lag, the cylinder vector error was about 0.07 D (median), 0.15 D (90th centile) with the eye centred, rising to about 0.2 D at 5–6° off-axis. Mean K depends on distance squared: the distance comes from the limbus (white-to-white), so a 0.4 mm WTW error is about 3 D. Typing the WTW from biometry, and calibrating the camera once with an eye of known K, are what make mean K usable.</p>`,
         rows:`<tr><th>Corneal astigmatism</th><th>Notes</th></tr><tr><td>Steep axis 60–120°</td><td>With-the-rule (typical when young)</td></tr><tr><td>Steep axis 0–30° or 150–180°</td><td>Against-the-rule (increases with age)</td></tr><tr><td>Repeat SD of cylinder &gt; 0.4 D, or irregular fit</td><td>Tear film or surface irregularity: blink, re-measure; consider topography</td></tr>`,
-        steps:`<li>Full screen. Set where the camera is (default: centred above the top edge) and the patient's white-to-white if known.</li><li>Press C: the rings appear around the camera and a live view of the eye shows in the far corner. Other eye covered; the patient looks straight into the camera lens, about ${G.Dt/10} cm away, room dim.</li><li>Move until the eye is centred in the circle in the live view, then press S. Hold still and don't blink for about 5 seconds while the rings drift out and back.</li><li>Measure 2–3 times per eye; the readout shows the mean and its spread.</li>` }; } };
+        steps:`<li>Full screen. Set where the camera is (default: centred above the top edge) and the patient's white-to-white if known.</li><li>Press C: the rings appear around the camera and a live view of the eye shows in the far corner. Other eye covered; the patient looks straight into the camera lens, about ${G.Dt/10} cm away, room dim.</li><li>Check the eye is in the live view (it needn't be centred), then press S. Hold still and don't blink for about 6 seconds while the rings drift out and back; the first second finds the eye wherever it is in the camera's view.</li><li>Measure 2–3 times per eye; the readout shows the mean and its spread.</li>` }; } };
   try{ Object.assign(window.__thorTest=window.__thorTest||{},{HB2,hb2Start,hb2Resp,RP,rpStart,FD,fdStart,nflSector,nflPhi0,midgetSpacing,rpAnalyse}); }catch(e){}
   try{ Object.assign(window.__thorTest,{QF,qcStart,qcResp,qcSummary,BVQ,bvVals,bvRules,bvFill,bvAns,KRT,kcSolve,kcPhaseFit,kcPhaseMap,kcPhaseJoin,kcRegister,kcGeo,kcPattern,kcMean,kcCalibrate}); }catch(e){}
   // ---------------- visual field → ganglion cells (Harwerth) ----------------

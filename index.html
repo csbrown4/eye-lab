@@ -5047,8 +5047,16 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       KRT.raf=requestAnimationFrame(tick); }; KRT.raf=requestAnimationFrame(tick); }
   // where in the whole view the screen's drifting rings are reflected (a cornea, the brightest flicker of all): the phase
   // fit on small frames, high-passed so that skin lit by the screen doesn't count
-  function kcLocate(sm,ts,sw,sh,q){ const PM=kcPhaseMap(sm,ts,sw,sh,KC_HZ), B=kcBlur(PM.B,sw,sh,1.2), Bb=kcBlur(PM.B,sw,sh,8); let bi=-1, bv=0;
-    for(let y=4;y<sh-4;y++) for(let x=4;x<sw-4;x++){ const i=y*sw+x, v=B[i]-Bb[i]; if(v>bv){ bv=v; bi=i; } }
+  // where in the whole view the cornea reflects the drifting rings. Walls and skin lit by the screen brighten and dim too,
+  // but all together (one phase over a patch); a corneal reflection shows the rings themselves, so its phase changes
+  // across a few pixels. Score = local modulation that doesn't add up in phase (Σ|z| − |Σz|, z = B·e^{iψ}), weighted
+  // toward dark ground (the reflection sits on the pupil and iris).
+  function kcLocate(sm,ts,sw,sh,q){ const PM=kcPhaseMap(sm,ts,sw,sh,KC_HZ), n=sw*sh, re=new Float32Array(n), im=new Float32Array(n);
+    for(let j=0;j<n;j++){ re[j]=PM.B[j]*Math.cos(PM.psi[j]); im[j]=PM.B[j]*Math.sin(PM.psi[j]); }
+    const s=2.5, Re=kcBlur(re,sw,sh,s), Im=kcBlur(im,sw,sh,s), Mb=kcBlur(PM.B,sw,sh,s), Ab=kcBlur(PM.A,sw,sh,4);
+    const as=Array.from(PM.A).sort((a,b)=>a-b), aMed=as[Math.floor(as.length/2)]||128; let bi=-1, bv=0;
+    const mg=Math.round(Math.min(sw,sh)*0.04);
+    for(let y=mg;y<sh-mg;y++) for(let x=mg;x<sw-mg;x++){ const i=y*sw+x, inc=Mb[i]-Math.hypot(Re[i],Im[i]), wd=Math.max(0,Math.min(1,1.3-Ab[i]/aMed)), v=inc*wd; if(v>bv){ bv=v; bi=i; } }
     return bi<0?null:{x:(bi%sw+0.5)*q,y:(Math.floor(bi/sw)+0.5)*q,peak:bv,A:PM.A}; }
   // radius (px) of the dark iris disc around a point: widest dark row near it (lids hide its top and bottom)
   function kcIrisR(A,w,h,x0,y0){ const R=Math.round(Math.min(w,h)*0.25), vals=[]; for(let y=Math.max(0,Math.round(y0-R));y<Math.min(h,y0+R);y+=2) for(let x=Math.max(0,Math.round(x0-R));x<Math.min(w,x0+R);x+=2) vals.push(A[y*w+x]);
@@ -5059,7 +5067,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
   function kcStopCap(){ KRT.tok.dead=true; KRT.tok={}; if(KRT.phase==="capture") KRT.phase=KRT.cam?"align":"off"; }
   function kcMeasure(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
     const tok={}; KRT.tok=tok; KRT.phase="capture"; KRT.fr=[]; KRT.msg=""; KRT.dEst=null; KRT.geoCap=null; KRT.pat=null; KRT.C=kcCrop(null); cancelAnimationFrame(KRT.raf);
-    const v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv), q=Math.max(1,Math.round(KRT.vw/640)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q);
+    const v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv), q=Math.max(1,Math.round(KRT.vw/960)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q);
     const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
     let oc=null, ox=null; const T=KC_LOC+2*KC_SEG+0.15, A1=KC_LOC+KC_SEG;
     KRT.t0=performance.now();
@@ -5164,7 +5172,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; const A1=KC_LOC+KC_SEG; F.forEach((o,i)=>{ if(o.t<A1){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*A1-o.t); } });
     if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
     const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=KRT.geoCap||kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
-    const r0=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0},{}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found"+(C.found?"":" (no eye found in the camera view)")+": about "+G.Dt/10+" cm away, looking into the lens, other eye covered, room dim":r0.why};
+    const r0=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0},{}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found"+(C.found?"":" (no eye found in the camera view)")+": about "+Math.round(G.Dt/10)+" cm away, looking into the lens, other eye covered, room dim":r0.why};
     if(!isFinite(r0.rms)||r0.rms>3||!(r0.a1>0)) return {ok:false,why:`the rings' reflection wasn't clear${C.found?"":" (no eye found in the camera view)"}: about ${Math.round(G.Dt/10)} cm away, looking into the lens, room dim`};
     const wtw=+S.kcWTW>0?+S.kcWTW:11.7, rIn=Math.max(15,(r0.rMax||0)*1.12), rOut=Sc*0.48, LB=rIn<rOut-12?kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],rIn,rOut):null;
     const sec=Math.hypot((r0.cx-ppx)/f,(r0.cy-ppy)/f,1), D=LB?sec*f*wtw/(2*LB.r)-2.5:G.Dt;

@@ -5034,7 +5034,20 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     catch(e){ KRT.msg=`Camera blocked (${e.name||e}).`; draw(); return; }
     const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.srcObject=KRT.stream; KRT.vid=v; try{ await v.play(); }catch(e){}
     for(let i=0;i<40&&!v.videoWidth;i++) await new Promise(r=>setTimeout(r,50));
-    KRT.vw=v.videoWidth; KRT.vh=v.videoHeight; KRT.cam=true; KRT.phase="align"; KRT.msg=`Camera ${KRT.vw}×${KRT.vh}.`; kcPreview(); draw(); }
+    KRT.vw=v.videoWidth; KRT.vh=v.videoHeight; KRT.cam=true; KRT.phase="align"; KRT.msg=`Camera ${KRT.vw}×${KRT.vh}. Loading the face tracker…`; kcPreview(); draw(); await kcFaceInit(); KRT.msg=`Camera ${KRT.vw}×${KRT.vh}.${KRT.fm?"":" (Face tracker unavailable: the eye is found from the rings' reflection instead.)"}`; draw(); }
+  // eye position from the face tracker (iris landmarks), while lining up: where to measure, and the distance from the
+  // iris size. Falls back to finding the rings' reflection if the tracker can't load.
+  async function kcFaceInit(){ if(KRT.fm||KRT.fmFail) return; try{
+      if(!window.FaceMesh) await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=FM_BASE+"face_mesh.js"; sc.crossOrigin="anonymous"; sc.onload=res; sc.onerror=()=>rej(new Error("blocked")); document.head.appendChild(sc); });
+      const fm=new window.FaceMesh({locateFile:f=>FM_BASE+f}); fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5,selfieMode:false});
+      fm.onResults(r=>{ const lm=r.multiFaceLandmarks&&r.multiFaceLandmarks[0]; if(!lm||lm.length<478){ KRT.eyeTr=null; return; } const W=KRT.vw, H=KRT.vh;
+        const iris=a=>{ const c=lm[a], d=Math.hypot((lm[a+1].x-lm[a+3].x)*W,(lm[a+1].y-lm[a+3].y)*H), d2=Math.hypot((lm[a+2].x-lm[a+4].x)*W,(lm[a+2].y-lm[a+4].y)*H); return {x:c.x*W,y:c.y*H,r:(d+d2)/4}; };
+        const A=iris(468), B=iris(473), od=A.x<B.x?A:B, os=A.x<B.x?B:A;      // unmirrored camera: the right eye is on the image's left
+        KRT.eyeTr={OD:od,OS:os,t:performance.now()}; });
+      await fm.initialize(); KRT.fm=fm; }catch(e){ KRT.fmFail=true; } }
+  function kcFaceTick(){ if(!KRT.fm||KRT.fmBusy||!KRT.vid||KRT.phase!=="align") return; KRT.fmBusy=true; KRT.fm.send({image:KRT.vid}).catch(()=>{}).finally(()=>{ KRT.fmBusy=false; }); }
+  function kcEyeNow(){ const T=KRT.eyeTr; if(!T||performance.now()-T.t>1500) return null; const e=T[S.eye["κ"]]; if(!e||!(e.r>3)) return null;
+    const f=kcFpx(KRT.vw), D=f*(+S.kcWTW>0?+S.kcWTW:11.7)/(2*e.r)-2.5; return {x:e.x,y:e.y,r:e.r,D}; }
   function kcCamOff(){ KRT.cam=false; if(KRT.phase!=="analyse") KRT.phase="off"; cancelAnimationFrame(KRT.raf); try{ KRT.stream&&KRT.stream.getTracks().forEach(t=>t.stop()); }catch(e){} KRT.stream=null; KRT.vid=null; }
   function kcCrop(c,D){ const f=kcFpx(KRT.vw||1280), Sc=D?2*Math.round(Math.max(60,Math.min(Math.min(KRT.vw,KRT.vh)*0.45,1.6*f*6/D))):2*Math.round(Math.min(KRT.vw,KRT.vh)*0.22), cx=c?c[0]:KRT.vw/2, cy=c?c[1]:KRT.vh/2;
     return {Sc,sx:Math.round(Math.max(0,Math.min(KRT.vw-Sc,cx-Sc/2))),sy:Math.round(Math.max(0,Math.min(KRT.vh-Sc,cy-Sc/2)))}; }
@@ -5042,8 +5055,11 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
   function kcPreview(){ cancelAnimationFrame(KRT.raf); const tick=()=>{ if(!KRT.cam||KRT.phase!=="align"||S.mode!=="κ") return; const env=NT["κ"].env; if(env&&KRT.vid&&KRT.vid.videoWidth){
         const cv=$("cvs"), ctx=p3ctx(cv), G=kcGeo(env), w=Math.round(Math.min(G.Wd,G.Hd)*0.42), h=Math.round(w*KRT.vh/KRT.vw), far=G.cam[0]<G.Wd/2?G.Wd-w-8:8, y0=G.cam[1]<G.Hd/2?G.Hd-h-8:8, k=w/KRT.vw;
         ctx.save(); ctx.translate(far+w,y0); ctx.scale(-1,1); ctx.drawImage(KRT.vid,0,0,KRT.vw,KRT.vh,0,0,w,h);
-        if(KRT.C&&KRT.C.found){ ctx.strokeStyle="#3ad"; ctx.lineWidth=2; ctx.strokeRect(KRT.C.sx*k,KRT.C.sy*k,KRT.C.Sc*k,KRT.C.Sc*k); }
-        ctx.restore(); }
+        kcFaceTick(); const E=kcEyeNow();
+        if(E){ const C=kcCrop([E.x,E.y],E.D); ctx.strokeStyle="#3ad"; ctx.lineWidth=2; ctx.strokeRect(C.sx*k,C.sy*k,C.Sc*k,C.Sc*k); }
+        ctx.restore();
+        const fs=Math.max(12,Math.round(w/16)); ctx.font=`600 ${fs}px sans-serif`; ctx.textAlign="left"; ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(far,y0,w,fs*1.6);
+        ctx.fillStyle=E?(E.D<90||E.D>200?"#fb4":"#6e6"):"#f66"; ctx.fillText(E?`${S.eye["κ"]} · ${Math.round(E.D/10)} cm${E.D<90?" · move back":E.D>200?" · come closer":" · good"}`:(KRT.fm?`${S.eye["κ"]} not found`:"live view"),far+6,y0+fs*1.15); }
       KRT.raf=requestAnimationFrame(tick); }; KRT.raf=requestAnimationFrame(tick); }
   // where in the whole view the screen's drifting rings are reflected (a cornea, the brightest flicker of all): the phase
   // fit on small frames, high-passed so that skin lit by the screen doesn't count
@@ -5066,7 +5082,9 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     return best>=4&&best<R?best:null; }
   function kcStopCap(){ KRT.tok.dead=true; KRT.tok={}; if(KRT.phase==="capture") KRT.phase=KRT.cam?"align":"off"; }
   function kcMeasure(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
-    const tok={}; KRT.tok=tok; KRT.phase="capture"; KRT.fr=[]; KRT.msg=""; KRT.dEst=null; KRT.geoCap=null; KRT.pat=null; KRT.C=kcCrop(null); cancelAnimationFrame(KRT.raf);
+    const tok={}; KRT.tok=tok; KRT.fr=[]; KRT.msg=""; KRT.dEst=null; KRT.geoCap=null; KRT.pat=null; KRT.C=kcCrop(null);
+    const E0=kcEyeNow(); if(KRT.fm&&!E0){ KRT.msg=`The ${S.eye["κ"]} isn't in the camera's view (or the face tracker can't see it): face the screen with that eye open.`; draw(); return; }
+    KRT.phase="capture"; if(E0){ KRT.dEst=Math.max(50,Math.min(300,E0.D)); KRT.C=kcCrop([E0.x,E0.y],KRT.dEst); KRT.C.found=true; KRT.C.src="tracker"; KRT.geoCap=kcGeo(env); } cancelAnimationFrame(KRT.raf);
     const v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv), q=Math.max(1,Math.round(KRT.vw/960)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q);
     const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
     let oc=null, ox=null; const T=KC_LOC+2*KC_SEG+0.15, A1=KC_LOC+KC_SEG;
@@ -5074,7 +5092,8 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const paint=()=>{ if(tok.dead) return; const t=(performance.now()-KRT.t0)/1000; if(t>T){ kcAnalyseRun(tok); return; } kcPaint(ctx,env,kcPhi(t)); requestAnimationFrame(paint); };
     const grab=(now,md)=>{ if(tok.dead) return; const tc=((md&&(md.captureTime||md.expectedDisplayTime))||now||performance.now()), t=(tc-KRT.t0)/1000;
       if(t<KC_LOC-0.05){ if(t>0.15){ sx_.drawImage(v,0,0,sw,sh); const d_=sx_.getImageData(0,0,sw,sh).data, g=new Uint8Array(sw*sh); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; sm.push(g); st.push(t); } }
-      else { if(!oc){ const L=sm.length>=8?kcLocate(sm,st,sw,sh,q):null; KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0;
+      else { if(!oc&&KRT.C.src==="tracker"){ oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); }
+        if(!oc){ const L=sm.length>=8?kcLocate(sm,st,sw,sh,q):null; KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0;
           if(L&&L.A){ const r_=kcIrisR(L.A,sw,sh,L.x/q,L.y/q); if(r_){ const f=kcFpx(KRT.vw), De=f*(+S.kcWTW>0?+S.kcWTW:11.7)/(2*r_*q)-2.5; KRT.dEst=Math.max(50,Math.min(300,De)); } }
           KRT.C=kcCrop(L?[L.x,L.y]:null,KRT.dEst); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0; KRT.geoCap=kcGeo(env); KRT.pat=null;
           oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); }
@@ -5090,7 +5109,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
   // broken up. NIBUT = time from the blink until that share passes 5% (and stays). Blinks: sudden change in brightness
   // over the cornea (the lid).
   function kcTear(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
-    const tok={}; KRT.tok=tok; KRT.phase="tear"; KRT.msg="Find the eye…"; KRT.C=kcCrop(null); cancelAnimationFrame(KRT.raf);
+    const tok={}; KRT.tok=tok; KRT.msg="Find the eye…"; KRT.C=kcCrop(null); const E0=kcEyeNow(); if(KRT.fm&&!E0){ KRT.msg=`The ${S.eye["κ"]} isn't in the camera's view: face the screen with that eye open.`; draw(); return; } KRT.phase="tear"; if(E0){ KRT.C=kcCrop([E0.x,E0.y],Math.max(50,Math.min(300,E0.D))); KRT.C.found=true; KRT.C.src="tracker"; } cancelAnimationFrame(KRT.raf);
     const v=KRT.vid, ctx=p3ctx($("cvs")), q=Math.max(1,Math.round(KRT.vw/320)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q), w=2*Math.PI*KC_HZ;
     const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
     let oc=null, ox=null, n=0, mask=null, lum=[], state="wait", tOpen=null, blinks=0, inBlink=false, base=null, wins=[], hist=[], lastMap=null, ended=null;
@@ -5132,7 +5151,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const grab=(now,md)=>{ if(tok.dead||state==="done") return; const tc=((md&&(md.captureTime||md.expectedDisplayTime))||now||performance.now()), t=(tc-KRT.t0)/1000;
       if(t>MAXT){ finish("time limit"); return; }
       if(t<KC_LOC-0.05){ if(t>0.15){ sx_.drawImage(v,0,0,sw,sh); const d_=sx_.getImageData(0,0,sw,sh).data, g=new Uint8Array(sw*sh); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; sm.push(g); st.push(t); } next(); return; }
-      if(!oc){ const L=sm.length>=8?kcLocate(sm,st,sw,sh,q):null; KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); KRT.msg="Blink twice, then keep the eyes open."; draw(); }
+      if(!oc){ const L=KRT.C.src==="tracker"?null:(sm.length>=8?kcLocate(sm,st,sw,sh,q):null); if(KRT.C.src!=="tracker"){ KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; } oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); KRT.msg="Blink twice, then keep the eyes open."; draw(); }
       const C=KRT.C, Sc=C.Sc; ox.drawImage(v,C.sx,C.sy,Sc,Sc,0,0,Sc,Sc); const d_=ox.getImageData(0,0,Sc,Sc).data, g=new Uint8Array(Sc*Sc); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8;
       // blink detector: mean brightness of the central half of the crop against its recent level
       let m=0,c_=0; const r0=Sc/4; for(let y=Math.round(Sc/2-r0);y<Sc/2+r0;y+=2) for(let x=Math.round(Sc/2-r0);x<Sc/2+r0;x+=2){ m+=g[y*Sc+x]; c_++; } m/=c_;
@@ -5155,7 +5174,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     KRT.tearStop=()=>finish("stopped"); draw(); requestAnimationFrame(paint); next(); }
   function kcAnalyseRun(tok){ KRT.phase="analyse"; KRT.msg="Analysing…"; draw();
     setTimeout(()=>{ if(tok.dead) return; let out; try{ out=kcSolve(); }catch(e){ out={ok:false,why:`analysis error (${String(e&&e.message||e)})`}; }
-      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, distance ≈ ${KRT.dEst?Math.round(KRT.dEst/10)+" cm":"?"}, eye area ${KRT.C?KRT.C.Sc:0} px${KRT.C?(KRT.C.found?`, eye found (strength ${KRT.C.peak})`:", eye not found"):""})`; beep(330,250); }
+      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, distance ≈ ${KRT.dEst?Math.round(KRT.dEst/10)+" cm":"?"}, eye area ${KRT.C?KRT.C.Sc:0} px${KRT.C?(KRT.C.found?`, eye ${KRT.C.src==="tracker"?"from the face tracker":`found (strength ${KRT.C.peak})`}`:", eye not found"):""})`; beep(330,250); }
       else { const eye=S.eye["κ"], R_=ntR("κ"); (R_[eye]=R_[eye]||[]).forEach(o=>{ if(o.topo){ delete o.topo.img; delete o.topo.leg; } }); R_[eye].push(out); if(R_[eye].length>5) R_[eye].shift(); KRT.msg=`Measured (${out.nf} frames).`; save(); beep(660,200); }
       draw(); if(KRT.cam) kcPreview(); },30); }
   // what the camera saw on the last attempt: the average frame, and where the rings' reflection was found (how much
@@ -5168,7 +5187,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const hdr=JSON.stringify({v:1,Sc:L.C.Sc,C:L.C,vw:L.vw,vh:L.vh,f:L.f,G:L.G,ts:L.fr.map(o=>o.t),dEst:L.dEst,hz:KC_HZ,seg:KC_SEG,loc:KC_LOC,ua:navigator.userAgent}), hb=new TextEncoder().encode(hdr), len=new Uint8Array(new Uint32Array([hb.length]).buffer);
     const blob=new Blob([len,hb,...L.fr.map(o=>o.g)],{type:"application/octet-stream"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`eyelab-kerato-${Date.now()}.bin`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); KRT.msg="Capture saved (send it to Claude to check)."; }
   function kcSolve(){ const C=KRT.C, Sc=C.Sc, F=KRT.fr; KRT.lastCap={fr:F,C,vw:KRT.vw,vh:KRT.vh,f:kcFpx(KRT.vw),G:KRT.geoCap,dEst:KRT.dEst};
-    if(KRT.dEst&&KRT.dEst<75) return {ok:false,why:`too close (about ${Math.round(KRT.dEst/10)} cm): move back to 12–16 cm, where the camera can focus`}; if(F.length<40) return {ok:false,why:`only ${F.length} camera frames came in (need 40+): the camera is too slow or was busy`};
+    if(KRT.dEst&&KRT.dEst<45) return {ok:false,why:`too close (about ${Math.round(KRT.dEst/10)} cm by the iris size): move back to 12–16 cm. If you weren't that close, use "I'm at 30 cm" to calibrate the distance`}; if(F.length<40) return {ok:false,why:`only ${F.length} camera frames came in (need 40+): the camera is too slow or was busy`};
     const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; const A1=KC_LOC+KC_SEG; F.forEach((o,i)=>{ if(o.t<A1){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*A1-o.t); } });
     if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
     const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=KRT.geoCap||kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
@@ -5198,7 +5217,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     return {n,Km,cyl,ax1:Math.round(ax)%180,K1:Km-cyl/2,K2:Km+cyl/2,sdK,sdC}; }
   const kcType=ax=>{ const st=(ax+90)%180; return st>=60&&st<=120?"with-the-rule":st<=30||st>=150?"against-the-rule":"oblique"; };
   NT["κ"]={ name:"Keratometry (camera)",
-    ctl:`<label data-modes="κ">Camera<div class="btns"><button type="button" data-nta="κ:cam" class="primary">Start / stop camera (C)</button><button type="button" data-nta="κ:start">Measure K (S)</button><button type="button" data-nta="κ:tear">Tear film (T)</button><button type="button" data-nta="κ:tearstop">End tear film</button><button type="button" data-nta="κ:save">Save last capture</button></div></label>
+    ctl:`<label data-modes="κ">Camera<div class="btns"><button type="button" data-nta="κ:cam" class="primary">Start / stop camera (C)</button><button type="button" data-nta="κ:start">Measure K (S)</button><button type="button" data-nta="κ:tear">Tear film (T)</button><button type="button" data-nta="κ:tearstop">End tear film</button><button type="button" data-nta="κ:save">Save last capture</button><button type="button" data-nta="κ:dcal">I'm at 30 cm (calibrate distance)</button></div></label>
       <label data-modes="κ">Working distance<select data-ntk="kcDt" data-ntt="num"><option value="11">11 cm</option><option value="13" selected>13 cm</option><option value="16">16 cm</option><option value="20">20 cm</option></select></label>
       <label data-modes="κ">Patient's white-to-white <span class="u">(mm)</span><input data-ntk="kcWTW" data-ntt="num" type="number" step="0.1" min="9" max="14" placeholder="11.7"></label>
       <label data-modes="κ">Camera is on the screen's<select data-ntk="kcSide"><option value="top">top edge</option><option value="left">left edge</option><option value="right">right edge</option><option value="bottom">bottom edge</option></select></label>
@@ -5207,7 +5226,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       <label data-modes="κ">Calibrate with an eye of known K <span class="u">(mean K, D)</span><input data-ntk="kcKnownK" data-ntt="num" type="number" step="0.01" placeholder="e.g. 43.50"><div class="btns"><button type="button" data-nta="κ:cal">Calibrate from last measurement</button><button type="button" data-nta="κ:calx">Clear calibration</button></div></label>`,
     stop(){ if(KRT.phase==="tear"){ KRT.tok.dead=true; KRT.phase="align"; } kcStopCap(); kcCamOff(); }, clear(){ S.ntRes&&(S.ntRes["κ"]={}); KRT.dbg=null; },
     act(a){ if(a==="cam"){ if(KRT.cam){ kcStopCap(); kcCamOff(); KRT.msg="Camera off."; } else kcCamOn(); }
-      else if(a==="start") kcMeasure(); else if(a==="tear") kcTear(); else if(a==="save") kcSave(); else if(a==="tearstop"){ if(KRT.phase==="tear"&&KRT.tearStop) KRT.tearStop(); } else if(a==="cal") kcCalibrate(); else if(a==="calx"){ S.kcFr=null; save(); KRT.msg="Calibration cleared."; }
+      else if(a==="start") kcMeasure(); else if(a==="tear") kcTear(); else if(a==="save") kcSave(); else if(a==="dcal"){ const T=KRT.eyeTr&&performance.now()-KRT.eyeTr.t<1500?KRT.eyeTr:null; if(!KRT.cam||!T){ KRT.msg="Start the camera and face it with both eyes open first."; } else { const r=(T.OD.r+T.OS.r)/2, wtw=+S.kcWTW>0?+S.kcWTW:11.7, f=2*r*(300+2.5)/wtw; S.kcFr=f/KRT.vw; save(); KRT.msg=`Distance calibrated: camera focal length ${f.toFixed(0)} px (from your iris size at 30 cm). The live view distance should now read right.`; } } else if(a==="tearstop"){ if(KRT.phase==="tear"&&KRT.tearStop) KRT.tearStop(); } else if(a==="cal") kcCalibrate(); else if(a==="calx"){ S.kcFr=null; save(); KRT.msg="Calibration cleared."; }
       else { kcStopCap(); } draw(); },
     hud(){ return KRT.phase==="tear"?"blink twice, then keep the eyes open · Space ends":KRT.phase==="capture"?"look into the camera lens · hold still · don't blink":KRT.cam?"S measure · C camera off":"C start the camera"; },
     key(k,e,up){ if(up) return false; if(k==="s"||k==="S"){ kcMeasure(); return true; } if(k==="c"||k==="C"){ this.act("cam"); return true; } if(k==="t"||k==="T"){ kcTear(); return true; } if(k===" "&&KRT.phase==="tear"&&KRT.tearStop){ KRT.tearStop(); return true; } return false; },
@@ -5244,7 +5263,7 @@ distance D from the limbus: D = f·WTW/(2·r_limbus) − 2.5 mm; f = camera foca
 K = 337.5 / R (mm)`,
         opt:`<p>A keratometer measures the size of a reflected target in two meridians. This does the same with the screen as a Placido disc centred on the front camera, but instead of finding ring edges (which blur, and which the iris texture behind them shifts) it moves the pattern slowly and times each pixel's brightening: the timing says which point of the screen that pixel sees. That's immune to focus and iris pattern, and uses thousands of points.</p><p>Astigmatism and its axis come from the shape of the reflection and barely depend on the distance; in simulations with realistic blur, noise, iris texture, head movement and display lag, the cylinder vector error was about 0.07 D (median), 0.15 D (90th centile) with the eye centred, rising to about 0.2 D at 5–6° off-axis. Mean K depends on distance squared: the distance comes from the limbus (white-to-white), so a 0.4 mm WTW error is about 3 D. Typing the WTW from biometry, and calibrating the camera once with an eye of known K, are what make mean K usable.</p>`,
         rows:`<tr><th>Corneal astigmatism</th><th>Notes</th></tr><tr><td>Steep axis 60–120°</td><td>With-the-rule (typical when young)</td></tr><tr><td>Steep axis 0–30° or 150–180°</td><td>Against-the-rule (increases with age)</td></tr><tr><td>Repeat SD of cylinder &gt; 0.4 D, or irregular fit</td><td>Tear film or surface irregularity: blink, re-measure</td></tr><tr><td>Inferior tangential steepening &gt; 1.5 D, irregularity &gt; 0.5 D, or axis skew &gt; 21°</td><td>Possible keratoconus or ectasia (experimental screen): refer for Pentacam/OCT topography</td></tr><tr><td>NIBUT &lt; 10 s</td><td>Unstable tear film (dry eye); repeat after the eye has rested</td></tr>`,
-        steps:`<li>Full screen. Set where the camera is (default: centred above the top edge) and the patient's white-to-white if known.</li><li>Press C: the rings appear around the camera and a live view of the eye shows in the far corner. Other eye covered; the patient looks straight into the camera lens, about ${G.Dt/10} cm away, room dim.</li><li>Check the eye is in the live view (it needn't be centred), then press S. Hold still and don't blink for about 6 seconds while the rings drift out and back; the first second finds the eye wherever it is in the camera's view.</li><li>Measure 2–3 times per eye; the readout shows the mean and its spread, and the topography map of the last measurement.</li><li>Tear film: press T. The patient looks into the camera, blinks twice, then keeps the eyes open as long as comfortable (up to 22 s). It ends at the next blink, or press Space. NIBUT is the time from the blink until 5% of the reflection is distorted.</li>` }; } };
+        steps:`<li>Full screen. Set where the camera is (default: centred above the top edge) and the patient's white-to-white if known.</li><li>Press C: the rings appear around the camera and a live view of the eye shows in the far corner. Other eye covered; the patient looks straight into the camera lens, about ${G.Dt/10} cm away, room dim.</li><li>First time on a device: hold a ruler, put your eyes exactly 30 cm from the screen and press "I'm at 30 cm": that sets the camera's scale, so the distance reads right. (Calibrating with a known K later refines it.)</li><li>The live view shows a box on the chosen eye (OD/OS above) and the distance: get it to say "good" (9–20 cm), then press S. Hold still and don't blink for about 6 seconds while the rings drift out and back; the first second finds the eye wherever it is in the camera's view.</li><li>Measure 2–3 times per eye; the readout shows the mean and its spread, and the topography map of the last measurement.</li><li>Tear film: press T. The patient looks into the camera, blinks twice, then keeps the eyes open as long as comfortable (up to 22 s). It ends at the next blink, or press Space. NIBUT is the time from the blink until 5% of the reflection is distorted.</li>` }; } };
   try{ Object.assign(window.__thorTest=window.__thorTest||{},{HB2,hb2Start,hb2Resp,RP,rpStart,FD,fdStart,nflSector,nflPhi0,midgetSpacing,rpAnalyse}); }catch(e){}
   try{ Object.assign(window.__thorTest,{QF,qcStart,qcResp,qcSummary,BVQ,bvVals,bvRules,bvFill,bvAns,KRT,kcSolve,kcTopo,kcTear,kcPhaseFit,kcPhaseMap,kcPhaseJoin,kcRegister,kcGeo,kcPattern,kcMean,kcCalibrate}); }catch(e){}
   // ---------------- visual field → ganglion cells (Harwerth) ----------------

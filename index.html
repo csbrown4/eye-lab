@@ -738,8 +738,8 @@ body.quiet #tapX.keep{display:flex!important}
     </section>
 
     <div class="panels">
-  <section class="card" data-modes="μρφ">
-    <h2>Results map</h2>
+  <section class="card" data-modes="μρφΨκ">
+    <h2>Results</h2>
     <div id="nflChart"></div>
   </section>
   <section class="card" data-modes="v">
@@ -4833,7 +4833,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     return out; }
   const kcBil=(I,W,H,x,y)=>{ if(x<0||y<0||x>W-2||y>H-2) return NaN; const x0=x|0, y0=y|0, fx=x-x0, fy=y-y0, i=y0*W+x0;
     return (I[i]*(1-fx)+I[i+1]*fx)*(1-fy)+(I[i+W]*(1-fx)+I[i+W+1]*fx)*fy; };
-  function kcProf(B,W,H,c,dx,dy,r0,r1){ const n=Math.ceil((r1-r0)/0.25), p=new Float32Array(n); for(let i=0;i<n;i++){ const r=r0+i*0.25; p[i]=kcBil(B,W,H,c[0]+r*dx,c[1]+r*dy); } return p; }
+  function kcProf(B,W,H,c,dx,dy,r0,r1){ const n=Math.max(0,Math.ceil((r1-r0)/0.25)), p=new Float32Array(n); for(let i=0;i<n;i++){ const r=r0+i*0.25; p[i]=kcBil(B,W,H,c[0]+r*dx,c[1]+r*dy); } return p; }
   function kcSolveLin(M,b){ const n=b.length, A=M.map((r,i)=>[...r,b[i]]);
     for(let i=0;i<n;i++){ let p=i; for(let j=i+1;j<n;j++) if(Math.abs(A[j][i])>Math.abs(A[p][i])) p=j; if(Math.abs(A[p][i])<1e-14) return null; [A[i],A[p]]=[A[p],A[i]];
       for(let j=i+1;j<n;j++){ const f=A[j][i]/A[i][i]; if(!f) continue; for(let k=i;k<=n;k++) A[j][k]-=f*A[i][k]; } }
@@ -4921,7 +4921,8 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const E=Math.hypot(pr[2],pr[3]), phi=0.5*Math.atan2(pr[3],pr[2]);
     // ρe for a screen radius h (inverse of the radial model)
     const rhoOf=h=>{ let r=(h-pr[4])/pr[5]; for(let i=0;i<30;i++){ const g=pr[4]+pr[5]*r+pr[6]*r*r*r/1e4+pr[7]*10/r-h, dg=pr[5]+3*pr[6]*r*r/1e4-pr[7]*10/(r*r); r-=g/dg; } return r; };
-    return {ok:true,cx:pr[0],cy:pr[1],e1:pr[2],e2:pr[3],E,q:(1+E)/(1-E),ax:Math.cos(phi),ay:Math.sin(phi),a0:pr[4],a1:pr[5],a3:pr[6]/1e4,blurS:pr[7],rhoOf,rms,n:inl.length,nPx:px.length,m0:m,sigma,er,off:geoOff}; }
+    const rhoAll=px.map(p=>Math.hypot((p.x0??p.x)-c[0],(p.y0??p.y)-c[1])).sort((a,b)=>a-b), rMax=rhoAll[Math.floor(rhoAll.length*0.98)]||0;
+    return {rMax,ok:true,cx:pr[0],cy:pr[1],e1:pr[2],e2:pr[3],E,q:(1+E)/(1-E),ax:Math.cos(phi),ay:Math.sin(phi),a0:pr[4],a1:pr[5],a3:pr[6]/1e4,blurS:pr[7],rhoOf,rms,n:inl.length,nPx:px.length,m0:m,sigma,er,off:geoOff}; }
   // exact meridional reflection off a sphere (radius R, vertex d mm from the camera, camera in the screen plane):
   // image radius (px) of the screen radius h. Corneal point at angle ψ from the axis, solved by bisection.
   function kcRhoSphere(h,R,d,f){ const hit=ps=>{ const Px=R*Math.sin(ps), Pz=d+R-R*Math.cos(ps), L=Math.hypot(Px,Pz), vx=Px/L, vz=Pz/L, nx=Math.sin(ps), nz=-Math.cos(ps), dt=vx*nx+vz*nz, rx=vx-2*dt*nx, rz=vz-2*dt*nz; return {h:Px+(-Pz/rz)*rx, rho:f*Px/Pz}; };
@@ -5009,20 +5010,27 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     let lastT=-1; const next=()=>{ if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(grab); else requestAnimationFrame(now=>{ if(v.currentTime!==lastT){ lastT=v.currentTime; grab(now,null); } else next(); }); };
     draw(); requestAnimationFrame(paint); next(); }
   function kcAnalyseRun(tok){ KRT.phase="analyse"; KRT.msg="Analysing…"; draw();
-    setTimeout(()=>{ if(tok.dead) return; let out; try{ out=kcSolve(); }catch(e){ out={ok:false,why:String(e&&e.message||e)}; }
-      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}.`; beep(330,250); }
+    setTimeout(()=>{ if(tok.dead) return; let out; try{ out=kcSolve(); }catch(e){ out={ok:false,why:`analysis error (${String(e&&e.message||e)})`}; }
+      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, eye area ${KRT.C?KRT.C.Sc:0} px)`; beep(330,250); }
       else { const eye=S.eye["κ"], R_=ntR("κ"); (R_[eye]=R_[eye]||[]).push(out); if(R_[eye].length>5) R_[eye].shift(); KRT.msg=`Measured (${out.nf} frames).`; save(); beep(660,200); }
       draw(); if(KRT.cam) kcPreview(); },30); }
+  // what the camera saw on the last attempt: the average frame, and where the rings' reflection was found (how much
+  // each pixel brightened and dimmed with the drift)
+  function kcDbg(PM,Sc){ try{ const mk=(arr,norm)=>{ const c=document.createElement("canvas"); c.width=c.height=Sc; const x=c.getContext("2d"), im=x.createImageData(Sc,Sc);
+        for(let i=0;i<Sc*Sc;i++){ const v=Math.max(0,Math.min(255,Math.round(255*arr[i]/norm))); im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=v; im.data[4*i+3]=255; } x.putImageData(im,0,0); return c.toDataURL("image/jpeg",0.8); };
+      const bs=Array.from(PM.B).sort((a,b)=>a-b), bm=bs[Math.floor(bs.length*0.995)]||1; let am=0; for(const v of PM.A) am=Math.max(am,v);
+      KRT.dbg={A:mk(PM.A,am||255),B:mk(PM.B,bm),bm:+bm.toFixed(1)}; }catch(e){} }
   function kcSolve(){ const C=KRT.C, Sc=C.Sc, F=KRT.fr; if(F.length<40) return {ok:false,why:`only ${F.length} camera frames came in (need 40+): the camera is too slow or was busy`};
     const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; F.forEach((o,i)=>{ if(o.t<KC_SEG){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*KC_SEG-o.t); } });
     if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
-    const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)), env=NT["κ"].env, G=kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
+    const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
     const r0=kcPhaseFit(PM,Sc,Sc,{P:KC_P,h0:G.h0},{}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found: centre the eye on the camera, about "+G.Dt/10+" cm away, other eye covered":r0.why};
-    const wtw=+S.kcWTW>0?+S.kcWTW:11.7, LB=kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],Math.max(15,r0.rhoOf(G.h1)*1.15),Sc*0.48);
+    const wtw=+S.kcWTW>0?+S.kcWTW:11.7, rIn=Math.max(15,(r0.rMax||0)*1.12), rOut=Sc*0.48, LB=rIn<rOut-12?kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],rIn,rOut):null;
     const sec=Math.hypot((r0.cx-ppx)/f,(r0.cy-ppy)/f,1), D=LB?sec*f*wtw/(2*LB.r)-2.5:G.Dt;
     const r=kcPhaseFit(PM,Sc,Sc,{P:KC_P,h0:G.h0,f,ppx,ppy,D},{}); if(!r.ok) return {ok:false,why:r.why};
     const Rm=7.8, href=Math.min(G.h1-8,Math.max(G.h0+6,1.5*(2*D+Rm)/Rm)), re=r.rhoOf(href), RL=kcRfromRho(re*(1+r.E),href,D,f), RS=kcRfromRho(re*(1-r.E),href,D,f);
     const ax=((Math.atan2(-r.ay,r.ax)*180/Math.PI)%180+180)%180, K1=337.5/RL, K2=337.5/RS;
+    if(!(K1>33&&K2<62)||r.rms>1.2) return {ok:false,why:`the fit didn't make sense (K ${K1.toFixed(1)}/${K2.toFixed(1)}, fit error ${r.rms.toFixed(2)} mm, distance ${D.toFixed(0)} mm): check the camera settings and that the reflection shows clearly in the right-hand picture below`};
     return {ok:true,K1:+K1.toFixed(2),K2:+K2.toFixed(2),ax1:Math.round(ax)%180,cyl:+(K2-K1).toFixed(2),Km:+((K1+K2)/2).toFixed(2),R1:+RL.toFixed(2),R2:+RS.toFixed(2),
       zone:+(2*href*((RL+RS)/2)/(2*D+(RL+RS)/2)).toFixed(1),D:+D.toFixed(0),Dsrc:LB?"limbus":"assumed",alpha:+(r.off?r.off.alpha:0).toFixed(1),sigma:+r.sigma.toFixed(1),rms:+r.rms.toFixed(2),n:r.n,nf:F.length,
       lag:+(PM.lagPhase/(2*Math.PI*KC_HZ)*1000).toFixed(0),reg:+Math.max(...RG.shifts.map(s=>Math.hypot(s[0],s[1]))).toFixed(1),wtw,cal:!!S.kcFr,
@@ -5064,7 +5072,8 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
         if(last.sigma>3) warns.push(`The reflection was blurred (σ ${last.sigma} px): try a little further away.`); if(last.Dsrc!=="limbus") warns.push("The limbus wasn't found, so the distance was assumed: K values are rough."); }
       if(!S.kcFr) warns.push("Uncalibrated: astigmatism and axis are good, but mean K depends on the camera's focal length. Calibrate once with an eye of known K (and its white-to-white).");
       warns.push("Present full screen so the rings are centred on the camera. Experimental: compare with a keratometer before relying on it.");
-      return {readout,warns,
+      const chart=KRT.dbg?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><figure style="margin:0"><img src="${KRT.dbg.A}" style="width:200px;transform:scaleX(-1)"><figcaption class="u" style="font-size:12px">Last attempt: average camera view (mirrored)</figcaption></figure><figure style="margin:0"><img src="${KRT.dbg.B}" style="width:200px;transform:scaleX(-1)"><figcaption class="u" style="font-size:12px">Rings' reflection (bright = found; peak ${KRT.dbg.bm} levels)</figcaption></figure></div>`:"";
+      return {readout,warns,chart,
         eq:`screen: brightness ½(1 + cos(2πh/P − φ(t))), h = distance from the camera (mm), P = ${KC_P} mm, between ${G.h0.toFixed(0)} and ${G.h1.toFixed(0)} mm
 φ(t) drifts out at ${KC_HZ} cycle/s for ${KC_SEG} s, then back: display–camera lag adds +ωτ one way and −ωτ the other, and cancels in the mean
 per pixel: I(t) = a + b·cos ωt + c·sin ωt (+ 2nd harmonic for camera gamma) → phase ψ = 2πh/P: which screen radius that pixel sees
@@ -7013,7 +7022,7 @@ ${cs?"letters 2.8° tall (the size of Pelli–Robson letters at 1 m); threshold 
       }
 
       else if(NT[m]){ const r_=NT[m].draw({W,H,dpr,dev,cx,cy0,d,k,vw,vh,eye,other,g,svg,stage,am})||{};
-        readout=r_.readout||""; if("μρφ".includes(m)&&$("nflChart")) $("nflChart").innerHTML=r_.chart||""; eq=r_.eq||""; opt=r_.opt||""; rows=r_.rows||""; steps=r_.steps||""; const sw=scrSuspect(); if(sw) warns.push(sw); (r_.warns||[]).forEach(w=>warns.push(w)); }
+        readout=r_.readout||""; if("μρφΨκ".includes(m)&&$("nflChart")) $("nflChart").innerHTML=r_.chart||""; eq=r_.eq||""; opt=r_.opt||""; rows=r_.rows||""; steps=r_.steps||""; const sw=scrSuspect(); if(sw) warns.push(sw); (r_.warns||[]).forEach(w=>warns.push(w)); }
       else if(m==="e"){ // eye movements
         const deg_=a=>d*Math.tan(a*Math.PI/180), Wt="#e8e8e8", typ=S.emType;
         const res=(S.emRes||{})[typ];

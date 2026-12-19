@@ -4887,7 +4887,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const sigma=sig.length>=3?sig.sort((x,y)=>x-y)[Math.floor(sig.length/2)]:2, er=opt.erode??Math.max(D_?2:3,Math.min(D_?6:10,Math.round(2.8*sigma)));
     px=collect(erode(er));
     if(px.length<200) return {ok:false,why:"too little of the pattern is visible",nPx:px.length};
-    c=centreOf(px);
+    c=opt.c0?opt.c0.slice():centreOf(px);
     // 3) unwrap: h ≈ h_in + (ρ − ρ_in)/m with m from the phase gradient, then whole turns from that guess
     const gm=px.map(p=>Math.hypot(p.gx,p.gy)).sort((x,y)=>x-y)[Math.floor(px.length/2)], m=2*Math.PI/(P*gm);
     const rho=p=>Math.hypot(p.x-c[0],p.y-c[1]), rr=px.map(rho).sort((x,y)=>x-y), rin=rr[Math.floor(rr.length*0.01)], hin=geo.h0+(opt.er_mm??0);
@@ -4901,11 +4901,16 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       while(hp_.length){ const [,i,k]=pop(); if(seen[i]) continue; seen[i]=1; U[i]=U[k]+kcWrap(psi[px[i].j]-psi[px[k].j]); nb(i).forEach(q=>push(B[px[q].j],q,i)); }
       const off=[]; px.forEach((p,i)=>{ if(!seen[i]){ p.out=true; return; } const hu=P*U[i]/(2*Math.PI); p.hu=hu; off.push((hin+(rho(p)-rin)/m-hu)/P); });
       off.sort((a,b)=>a-b); const kk=Math.round(off[Math.floor(off.length/2)]||0); px.forEach(p=>{ if(p.hu!=null) p.h=p.hu+kk*P; }); px=px.filter(p=>!p.out); }
+    // the faded inner and outer bands of the pattern are dim, so blur fills them with the phase of their brighter
+    // neighbours: leave them out of the fit (only after unwrapping, which needs them as bridges)
+    if(geo.tp){ const lo=geo.h0+geo.tp, hi=(geo.h1||1e9)-geo.tp; px.forEach(p=>{ if(p.h<lo||p.h>hi) p.out=true; }); const keep=px.filter(p=>!p.out); if(keep.length>=40) px=keep; else px.forEach(p=>p.out=false); }
     // 4) fit h = a0 + a1·ρe + a2·ρe², ρe = ρ·(1 − e1·cos2θ − e2·sin2θ), centre free
     let pr=[c[0],c[1],0,0,hin-rin/m,1/m,0,0]; const NP=opt.inv?8:7, sg2=0, sB=opt.blurFix===false?0:(opt.sigma||sigma)**2/2;
     const hAt=(x,y)=>{ const dx=x-pr[0], dy=y-pr[1], r=Math.hypot(dx,dy), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)); return pr[4]+pr[5]*re+pr[6]*re*re*re/1e4; };
     const lap=(x,y)=>hAt(x+1,y)+hAt(x-1,y)+hAt(x,y+1)+hAt(x,y-1)-4*hAt(x,y);   // blur moves the phase by (σ²/2)·∇²ψ: fitted as s·∇²h
-    let lam=1e-4; const costNow=()=>{ let ss=0; for(const p of px){ if(p.out) continue; const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy); if(r0_<1) continue; const r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)), rs=p.h-(pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+(NP>7?pr[7]*10/re:0)+(sB?sB*lap(p.x,p.y):0)); ss+=p.w*rs*rs; } return ss; };
+    // a prior on the centre (the reflection of the camera sits near the pupil's centre), worth ~20 pixels at ±σ px
+    const cPriW=()=>{ let sw=0,k=0; for(const p of px){ if(!p.out){ sw+=p.w; k++; } } return (k?sw/k:1)*pr[5]*pr[5]*20/((opt.cSig||3)**2); };
+    let lam=1e-4; const costNow=()=>{ let ss=0; for(const p of px){ if(p.out) continue; const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy); if(r0_<1) continue; const r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)), rs=p.h-(pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+(NP>7?pr[7]*10/re:0)+(sB?sB*lap(p.x,p.y):0)); ss+=p.w*rs*rs; } if(opt.c0){ const lc=cPriW(); ss+=lc*((pr[0]-opt.c0[0])**2+(pr[1]-opt.c0[1])**2); } return ss; };
     const fitOnce=(it_)=>{ lam=1e-4; for(let it=0;it<it_;it++){ const Mx=Array.from({length:NP},()=>new Float64Array(NP)), bv=new Float64Array(NP); let ss=0,sw=0;
         for(const p of px){ if(p.out) continue; const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy); if(r0_<1) continue; const r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), c2=Math.cos(2*th), s2=Math.sin(2*th), f=1-pr[2]*c2-pr[3]*s2, re=r*f;
           const L_=NP>7?10/re:0, hm=pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+pr[7]*L_+(sB?sB*lap(p.x,p.y):0), dh=pr[5]+3*pr[6]*re*re/1e4-pr[7]*10/(re*re), rs=p.h-hm;
@@ -4913,6 +4918,7 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
           const dfdth=2*pr[2]*s2-2*pr[3]*c2, drdcx=-dx/r, drdcy=-dy/r, dthdcx=dy/(r*r), dthdcy=-dx/(r*r);
           const J=[-dh*(drdcx*f+r*dfdth*dthdcx), -dh*(drdcy*f+r*dfdth*dthdcy), dh*r*c2, dh*r*s2, -1, -re, -re*re*re/1e4, -L_], w=p.w;
           for(let i=0;i<NP;i++){ bv[i]-=w*J[i]*rs; for(let k=0;k<NP;k++) Mx[i][k]+=w*J[i]*J[k]; } ss+=w*rs*rs; sw+=w; }
+        if(opt.c0){ const lc=cPriW(); for(let a=0;a<2;a++){ Mx[a][a]+=lc; bv[a]-=lc*(pr[a]-opt.c0[a]); ss+=lc*(pr[a]-opt.c0[a])**2; } }
         // Levenberg–Marquardt: damp the step, and keep it only if it lowers the misfit
         let acc=false; for(let tries=0;tries<8&&!acc;tries++){ const M2=Mx.map((r,i)=>{ const q=Float64Array.from(r); q[i]*=1+lam; return q; }); const dd=kcSolveLin(M2,Float64Array.from(bv)); if(!dd) return null;
           const old_=pr.slice(); for(let i=0;i<NP;i++) pr[i]+=dd[i]; const c2=costNow(); if(c2<ss){ acc=true; lam=Math.max(1e-7,lam/4); if(Math.hypot(dd[0],dd[1])<1e-5&&it>3) return true; } else { for(let i=0;i<NP;i++) pr[i]=old_[i]; lam*=6; } }
@@ -5011,6 +5017,22 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     for(let i=0;i<px;i++){ const K=38+13*i/px, c=col(K); l.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`; l.fillRect(i,0,1,lg.height*0.5); }
     l.fillStyle="#000"; l.font=`${Math.round(px/26)}px sans-serif`; [38,40,42,44,46,48,50].forEach(K=>l.fillText(String(K),(K-38)/13*px-4,lg.height*0.9));
     return {map:cv.toDataURL("image/png"),legend:lg.toDataURL("image/png")}; }
+  // screen radius h seen at image radius rho off a sphere (radius R, vertex D mm away, focal length f px)
+  function kcHofRho(rho,R,D,f){ const ang=ps=>{ const Px=R*Math.sin(ps), Pz=D+R-R*Math.cos(ps); return f*Px/Pz; }; let lo=0, hi=1.2; for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(ang(mid)<rho) lo=mid; else hi=mid; }
+    const ps=(lo+hi)/2, Px=R*Math.sin(ps), Pz=D+R-R*Math.cos(ps), L=Math.hypot(Px,Pz), vx=Px/L, vz=Pz/L, nx=Math.sin(ps), nz=-Math.cos(ps), dt=vx*nx+vz*nz, rx=vx-2*dt*nx, rz=vz-2*dt*nz; return Px+(-Pz/rz)*rx; }
+  // physical fit for small reflections: the sphere's own mapping, with centre, ellipse (e1, e2), radius R and an offset
+  function kcFitSphere(pts,c0,D,f,opt){ opt=opt||{}; let p=[c0[0],c0[1],0,0,7.8,0]; const P=pts.map(q=>({x:q[0],y:q[1],h:q[2],w:q[3]||1}));
+    const res=(pp,q)=>{ const dx=q.x-pp[0], dy=q.y-pp[1], r=Math.hypot(dx,dy), th=Math.atan2(dy,dx), re=r*(1-pp[2]*Math.cos(2*th)-pp[3]*Math.sin(2*th)); return q.h-(kcHofRho(re,pp[4],D,f)+pp[5]); };
+    const cost=pp=>{ let s=0; for(const q of P){ if(q.out) continue; const r=res(pp,q); s+=q.w*r*r; } if(opt.c0){ s+=(opt.cw||0)*((pp[0]-opt.c0[0])**2+(pp[1]-opt.c0[1])**2); } return s; };
+    let lam=1e-3, c=cost(p); const eps=[0.05,0.05,1e-4,1e-4,0.01,0.05], free=opt.fixA0?[1,1,1,1,1,0]:[1,1,1,1,1,1];
+    for(let it=0;it<30;it++){ const M=Array.from({length:6},()=>new Float64Array(6)), b=new Float64Array(6);
+      for(const q of P){ if(q.out) continue; const r0=res(p,q), J=eps.map((e,i)=>{ if(!free[i]) return 0; const pp=p.slice(); pp[i]+=e; return (res(pp,q)-r0)/e; }); for(let i=0;i<6;i++){ b[i]-=q.w*J[i]*r0; for(let j=0;j<6;j++) M[i][j]-=-q.w*J[i]*J[j]; } }
+      if(opt.c0){ for(let a=0;a<2;a++){ M[a][a]+=opt.cw||0; b[a]-=(opt.cw||0)*(p[a]-opt.c0[a]); } }
+      let ok=false; for(let tr=0;tr<8&&!ok;tr++){ const M2=M.map((r,i)=>{ const q=Float64Array.from(r); q[i]=q[i]*(1+lam)+(free[i]?0:1); return q; }), d=kcSolveLin(M2,Float64Array.from(b)); if(!d) break; const pn=p.map((v,i)=>v+d[i]); pn[4]=Math.max(5,Math.min(12,pn[4])); const cn=cost(pn); if(cn<c){ p=pn; c=cn; ok=true; lam=Math.max(1e-7,lam/4); } else lam*=6; }
+      if(!ok) break;
+      if(it===8){ const rs=P.filter(q=>!q.out).map(q=>Math.abs(res(p,q))).sort((a,b)=>a-b), mad=rs[Math.floor(rs.length/2)]||0.1; P.forEach(q=>{ q.out=Math.abs(res(p,q))>Math.max(1,5*1.4826*mad); }); c=cost(p); } }
+    const inl=P.filter(q=>!q.out), sw=inl.reduce((a,q)=>a+q.w,0), rms=Math.sqrt(inl.reduce((a,q)=>a+q.w*res(p,q)**2,0)/sw), E=Math.hypot(p[2],p[3]), phi=0.5*Math.atan2(p[3],p[2]);
+    return {cx:p[0],cy:p[1],e1:p[2],e2:p[3],R:p[4],a0:p[5],E,ax:Math.cos(phi),ay:Math.sin(phi),rms,n:inl.length}; }
   // ---------------- κ: camera keratometry: a drifting Placido pattern centred on the front camera ----------------
   // The screen shows rings of brightness ½(1 + cos(2πh/P − φ)) around the camera (h = distance from the camera on the
   // screen), drifting outward for 2.2 s and back for 2.2 s. The cornea reflects them into the camera. Each camera pixel
@@ -5023,8 +5045,13 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
   // camera position in canvas device px, from where it sits on the device's frame (as the patient sees the screen)
   // camera position in canvas device px. The page is taken to fill the screen (full screen or the home-screen app), so the
   // viewport's corners are the screen's; the canvas may sit anywhere in it.
-  function kcGeo(env){ const Wd=Math.round(env.W*env.dpr), Hd=Math.round(env.H*env.dpr), mm=env.dev, dpr=env.dpr, gap=+S.kcGap>0?+S.kcGap:CAM.yAbove, side=S.kcSide||"top";
-    let rc={left:0,top:0}; try{ rc=$("cvs").getBoundingClientRect(); }catch(e){} const VW=innerWidth, VH=innerHeight, mmc=mm*dpr, off=(+S.kcOff||0)/mmc;
+  // iPhones: the front camera sits inside the top of the display (notch or Dynamic Island), right of centre as you
+  // look at the screen. Approximate positions (mm; gap < 0 = below the display's top edge). Override in the settings.
+  function kcPhoneCam(){ if(!/iPhone/.test(navigator.userAgent)) return null; const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);
+    const island=[[393,852],[430,932],[402,874],[440,956]].some(([x,y])=>x===a&&y===b);
+    return island?{gap:-4.9,off:6.5}:{gap:-2.8,off:9}; }
+  function kcGeo(env){ const Wd=Math.round(env.W*env.dpr), Hd=Math.round(env.H*env.dpr), mm=env.dev, dpr=env.dpr, gap=S.kcGap!==""&&S.kcGap!=null&&isFinite(+S.kcGap)?+S.kcGap:(kcPhoneCam()?kcPhoneCam().gap:CAM.yAbove), side=S.kcSide||"top";
+    let rc={left:0,top:0}; try{ rc=$("cvs").getBoundingClientRect(); }catch(e){} const VW=innerWidth, VH=innerHeight, mmc=mm*dpr, off=(S.kcOff!==""&&S.kcOff!=null&&isFinite(+S.kcOff)?+S.kcOff:(kcPhoneCam()?kcPhoneCam().off:0))/mmc;
     const cv= side==="bottom"?[VW/2+off,VH+gap/mmc]: side==="left"?[-gap/mmc,VH/2+off]: side==="right"?[VW+gap/mmc,VH/2+off]:[VW/2+off,-gap/mmc];
     const cam=[(cv[0]-rc.left)*dpr,(cv[1]-rc.top)*dpr];
     // rings cover the cornea from 0.75 to 4 mm out, faded in and out over the first and last 18% (a hard edge, blurred, smears one phase across the image) (screen radius h ↦ corneal height h·R/(2D+R)), at the distance found
@@ -5208,12 +5235,13 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
     const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; const A1=KC_LOC+KC_SEG; F.forEach((o,i)=>{ if(o.t<A1){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*A1-o.t); } });
     if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
     const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=KRT.geoCap||kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
-    const disc=C.ir?[C.ex,C.ey,C.ir*0.95]:null, r0=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0},{disc}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found"+(C.found?"":" (no eye found in the camera view)")+": about "+Math.round(G.Dt/10)+" cm away, looking into the lens, other eye covered, room dim":r0.why};
+    const disc=C.ir?[C.ex,C.ey,C.ir*0.95]:null, r0=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0,h1:G.h1,tp:G.tp},{disc,c0:C.ir?[C.ex,C.ey]:null}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found"+(C.found?"":" (no eye found in the camera view)")+": about "+Math.round(G.Dt/10)+" cm away, looking into the lens, other eye covered, room dim":r0.why};
     if(!isFinite(r0.rms)||r0.rms>3||!(r0.a1>0)) return {ok:false,why:`the rings' reflection wasn't clear${C.found?"":" (no eye found in the camera view)"}: about ${Math.round(G.Dt/10)} cm away, looking into the lens, room dim`};
     const wtw=+S.kcWTW>0?+S.kcWTW:11.7, rIn=Math.max(15,(r0.rMax||0)*1.12), rOut=Sc*0.48, LB=rIn<rOut-12?kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],rIn,rOut):null;
     const sec=Math.hypot((r0.cx-ppx)/f,(r0.cy-ppy)/f,1), D=LB?sec*f*wtw/(2*LB.r)-2.5:G.Dt;
-    const r=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0,f,ppx,ppy,D},{disc}); if(!r.ok) return {ok:false,why:r.why};
+    const r=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0,h1:G.h1,tp:G.tp,f,ppx,ppy,D},{disc,c0:C.ir?[C.ex,C.ey]:null}); if(!r.ok) return {ok:false,why:r.why};
     const Rm=7.8, href=Math.min(G.h1-(G.tp||8),Math.max(G.h0+(G.tp||6),1.5*(2*D+Rm)/Rm)), re=r.rhoOf(href), RL=kcRfromRho(re*(1+r.E),href,D,f), RS=kcRfromRho(re*(1-r.E),href,D,f);
+    if(r.off&&r.off.alpha>8) return {ok:false,why:`the eye was ${r.off.alpha.toFixed(0)}° off the camera's axis: hold the device so the measured eye is straight in front of the camera (on a phone: eye level with the camera, the phone's top edge at eye height)`};
     const ax=((Math.atan2(-r.ay,r.ax)*180/Math.PI)%180+180)%180, K1=337.5/RL, K2=337.5/RS;
     if(!(K1>33&&K2<62)||r.rms>1.2) return {ok:false,why:`the fit didn't make sense (K ${K1.toFixed(1)}/${K2.toFixed(1)}, fit error ${r.rms.toFixed(2)} mm, distance ${D.toFixed(0)} mm): check the camera settings and that the reflection shows clearly in the right-hand picture below`};
     return {ok:true,K1:+K1.toFixed(2),K2:+K2.toFixed(2),ax1:Math.round(ax)%180,cyl:+(K2-K1).toFixed(2),Km:+((K1+K2)/2).toFixed(2),R1:+RL.toFixed(2),R2:+RS.toFixed(2),
@@ -5238,8 +5266,8 @@ verdict: likely = every defining sign met and ≥ 2 supporting; possible = defin
       <label data-modes="κ">Working distance<select data-ntk="kcDt" data-ntt="num"><option value="11">11 cm</option><option value="13" selected>13 cm</option><option value="16">16 cm</option><option value="20">20 cm</option></select></label>
       <label data-modes="κ">Patient's white-to-white <span class="u">(mm)</span><input data-ntk="kcWTW" data-ntt="num" type="number" step="0.1" min="9" max="14" placeholder="11.7"></label>
       <label data-modes="κ">Camera is on the screen's<select data-ntk="kcSide"><option value="top">top edge</option><option value="left">left edge</option><option value="right">right edge</option><option value="bottom">bottom edge</option></select></label>
-      <label data-modes="κ">Camera beyond the screen edge <span class="u">(mm)</span><input data-ntk="kcGap" data-ntt="num" type="number" step="0.5" placeholder="auto"></label>
-      <label data-modes="κ">Camera offset along the edge <span class="u">(mm, + = right/down)</span><input data-ntk="kcOff" data-ntt="num" type="number" step="0.5" placeholder="0"></label>
+      <label data-modes="κ">Camera beyond the screen edge <span class="u">(mm)</span><input data-ntk="kcGap" data-ntt="num" type="number" step="0.5" title="Negative if the camera is inside the screen (notch or Dynamic Island)" placeholder="auto (iPhone: −2.8)"></label>
+      <label data-modes="κ">Camera offset along the edge <span class="u">(mm, + = right/down)</span><input data-ntk="kcOff" data-ntt="num" type="number" step="0.5" placeholder="auto (iPhone: +9)"></label>
       <label data-modes="κ">Calibrate with an eye of known K <span class="u">(mean K, D)</span><input data-ntk="kcKnownK" data-ntt="num" type="number" step="0.01" placeholder="e.g. 43.50"><div class="btns"><button type="button" data-nta="κ:cal">Calibrate from last measurement</button><button type="button" data-nta="κ:calx">Clear calibration</button></div></label>`,
     stop(){ if(KRT.phase==="tear"){ KRT.tok.dead=true; KRT.phase="align"; } kcStopCap(); kcCamOff(); }, clear(){ S.ntRes&&(S.ntRes["κ"]={}); KRT.dbg=null; },
     act(a){ if(a==="cam"){ if(KRT.cam){ kcStopCap(); kcCamOff(); KRT.msg="Camera off."; } else kcCamOn(); }

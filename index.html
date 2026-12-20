@@ -378,7 +378,6 @@ body.quiet #tapX.keep{display:flex!important}
       <button type="button" class="ni" data-m="7"><span>Haidinger's brushes<span class="new beta">BETA</span></span></button>
     </div></div>
     <div class="ng" data-g="to"><button type="button" class="nh" aria-expanded="true"><span class="car" aria-hidden="true"></span><span class="nt">Tools</span><i class="nc">1</i></button><div class="nb">
-      <button type="button" class="ni" data-m="κ"><span>Keratometry (camera)<span class="new beta">BETA</span></span></button>
       <button type="button" class="ni" data-m="Q"><span>Prism check</span><span class="kd"><i class="dot dr"></i><i class="dot dg"></i></span></button>
     </div></div>
   </nav>
@@ -407,7 +406,7 @@ body.quiet #tapX.keep{display:flex!important}
             <option value="4">6/24 equivalent</option>
           </select>
         </label>
-        <label data-modes="THSFWDACXGVKBMEPYQNROJfvrcdebkmsoaxitwyhjlgzq1234567890μρφΨκ" id="eyeWrap"><span id="eyeLbl">Maddox rod over</span>
+        <label data-modes="THSFWDACXGVKBMEPYQNROJfvrcdebkmsoaxitwyhjlgzq1234567890μρφΨ" id="eyeWrap"><span id="eyeLbl">Maddox rod over</span>
           <div class="seg" role="group" aria-label="Eye">
             <button type="button" id="eOD">OD (right)</button>
             <button type="button" id="eOS">OS (left)</button>
@@ -738,7 +737,7 @@ body.quiet #tapX.keep{display:flex!important}
     </section>
 
     <div class="panels">
-  <section class="card" data-modes="μρφΨκ">
+  <section class="card" data-modes="μρφΨ">
     <h2>Results</h2>
     <div id="nflChart"></div>
   </section>
@@ -1276,7 +1275,7 @@ Sheard prism = (2 × phoria − reserve) ÷ 3;  Percival = (greater − 2 × les
   }
 
   // ===== tests added in v17: tonic vergence, Maxwell's spot, vernier acuity, blur suppression =====
-  const TMETA = {"w": {"g": "Colour", "n": "Tritan test", "d": "Tritan (S-cone) threshold by odd-one-out on large soft patches, calibrated colours, age-adjusted provisional limit.", "k": ["colour", "tritan", "blue-yellow", "acquired"]}, "3": {"g": "Fusion & suppression", "n": "Sustained binocular stability", "d": "Percentage of time single, suppressed (each eye) or diplopic over 30–120 s, with an optional prism load.", "k": ["rg", "fusion", "suppression", "intermittent"]}, "4": {"g": "Stereo & correspondence", "n": "Depth-cue conflict", "d": "Relative weight of stereo versus perspective in judging slant, from cue-conflict surfaces.", "k": ["rg", "stereo", "perspective"]}, "5": {"g": "Accommodation", "n": "Astigmatism (lens-free)", "d": "Cylinder and axis from the eye's own chromatic aberration: coloured line patches compared by colour and by orientation, no lenses.", "k": ["refraction", "cylinder", "chromatic"]}, "9": {"g": "Accommodation", "n": "Anisometropia (lens-free)", "d": "Interocular focus difference and accommodative lag from red/green chromatic focus through the dichoptic glasses.", "k": ["rg", "refraction", "aniso"]}, "0": {"g": "Fusion & suppression", "n": "Anisometropia tolerance", "d": "Stereo threshold with blur (monovision) or a size difference (aniseikonia) added to one eye.", "k": ["rg", "monovision", "aniseikonia"]}, "8": {"g": "Strabismus & motility", "n": "Cover test", "d": "Dichoptic cover with flashed lines (H and V, each eye, DVD), or a camera-tracked cover–uncover and alternate cover.", "k": ["rg", "phoria", "tropia", "camera"]}, "6": {"g": "Retina, media & glare", "n": "Moreland's blue arcs", "d": "Entoptic blue arcs from a red bar in the dark-adapted eye: nerve fibre activity, experimental.", "k": ["entoptic", "optic nerve"]}, "7": {"g": "Retina, media & glare", "n": "Haidinger's brushes", "d": "Macular pigment brushes in the screen's polarised blue light: fixation (eccentric fixation) and macular pigment.", "k": ["entoptic", "fixation", "macula"]}, "T": {"g": "Phoria", "n": "Thorington", "d": "Maddox rod streak read on a calibrated prism-dioptre scale.", "k": ["maddox", "pen"]}, "H": {"g": "Phoria", "n": "Howell", "d": "6 Δ base-down dissociation with an accommodation lock, at 33 cm.", "k": ["prism"]}, "S": {"g": "Phoria", "n": "Schober", "d": "Red cross for one eye, green rings for the other.", "k": ["rg"]}, "V": {"g": "Vergence", "n": "Ranges & facility", "d": "Software prism: smooth blur, break and recovery ramps, and jump facility.", "k": ["rg"]}, "K": {"g": "Vergence", "n": "Adaptation", "d": "How quickly the phoria shifts toward a sustained vergence demand, and how it decays.", "k": ["rg"]}, "F": {"g": "Vergence", "n": "Fixation disparity", "d": "Graded nonius pairs under fusion, the fixation disparity curve, and a compensation check.", "k": ["rg", "prism"]}, "N": {"g": "Vergence", "n": "Tonic vergence", "d": "Where vergence rests with nothing to fuse and nothing sharp to focus on.", "k": ["rg"]}, "W": {"g": "Fusion & suppression", "n": "Worth 4 dot", "d": "Fusion, suppression or diplopia, at an exact visual angle.", "k": ["rg"]}, "D": {"g": "Stereo & correspondence", "n": "Stereo", "d": "Random-dot plates for screening, or a fine line-stereo staircase down to a few arcseconds.", "k": ["rg"]}, "A": {"g": "Stereo & correspondence", "n": "Aniseikonia", "d": "Size-match two half squares in 0.5% steps.", "k": ["rg"]}, "C": {"g": "Stereo & correspondence", "n": "Cyclo", "d": "Torsional deviation with red-green lines or double Maddox.", "k": ["rg", "maddox"]}, "M": {"g": "Fusion & suppression", "n": "Suppression map", "d": "Dichoptic probes map suppression zones out to 8°.", "k": ["rg"]}, "E": {"g": "Fusion & suppression", "n": "Eye dominance", "d": "Contrast balance point between the eyes, in dB.", "k": ["rg"]}, "Y": {"g": "Fusion & suppression", "n": "Binocular acuity", "d": "One eye's acuity measured with both eyes open.", "k": ["rg"]}, "R": {"g": "Fusion & suppression", "n": "Blur suppression", "d": "How much defocus one eye can carry before binocular vision looks blurred: a monovision tolerance test.", "k": ["rg"]}, "X": {"g": "Accommodation", "n": "Facility", "d": "±2.00 D or 12 BO / 3 BI flipper facility with a timer.", "k": ["flip", "rg"]}, "U": {"g": "Accommodation", "n": "Duochrome", "d": "Red-green near duochrome for lag and add checks.", "k": ["none"]}, "J": {"g": "Acuity & contrast", "n": "Vernier acuity", "d": "Hyperacuity for each eye, compared with letter acuity to separate optical from neural loss.", "k": ["none"]}, "O": {"g": "Retina, media & glare", "n": "Maxwell's spot", "d": "An entoptic image of the fovea shows where the eye is really pointing.", "k": ["none"]}, "L": {"g": "Retina, media & glare", "n": "Halometer", "d": "Map of the glare halo around a bright source.", "k": ["none"]}, "G": {"g": "Strabismus & motility", "n": "Hess / Lancaster", "d": "Near Hess screen in nine gazes, with optional torsion.", "k": ["rg"]}, "Q": {"g": "Tools", "n": "Prism check", "d": "Measures any prism's true power on a dissociated scale.", "k": ["rg", "prism"]}, "p": {"g": "Accommodation", "n": "Near points", "d": "Push-up amplitude and near point of convergence, with the camera measuring your distance as you lean in.", "k": ["none"]}, "i": {"g": "Colour", "n": "Ishihara-style plates", "d": "Generated dot plates along cone-confusion lines: a 12-plate screening set and a 39-plate detailed set with graded red–green, protan/deutan classification and tritan plates.", "k": ["none"]}, "t": {"g": "Acuity & contrast", "n": "N-point reading card", "d": "Near reading card in N notation at true physical size, with M and logMAR equivalents.", "k": ["none"]}, "x": {"g": "Accommodation", "n": "Fused cross cylinder", "d": "Accommodative lag with a ±0.50 cross cylinder and plus lenses: binocular, monocular, or dichoptic with one cross cylinder.", "k": ["jcc", "rg"]}, "I": {"g": "Accommodation", "n": "Chromatic lag", "d": "A chromatic optometer: the eye's own colour fringing measures how far focus lags behind the target, with no lenses.", "k": ["none", "flip"]}, "f": {"g": "Phoria", "n": "Flashed phoria", "d": "Forced-choice dissociated phoria from brief flashes, with its own uncertainty. Works at near and at distance.", "k": ["rg"]}, "v": {"g": "Neuro & fields", "n": "Visual field", "d": "24-2 or 10-2 pattern, Bayesian thresholds (dB map) or threshold-related screening, with blind-spot, false-positive and false-negative catch trials.", "k": ["none"]}, "r": {"g": "Neuro & fields", "n": "Red desaturation", "d": "How much red saturation, or brightness, one eye loses compared with the other.", "k": ["none"]}, "c": {"g": "Acuity & contrast", "n": "Contrast", "d": "Letter contrast sensitivity and low-contrast acuity, with dithering for contrasts finer than the screen's 256 levels.", "k": ["none"]}, "e": {"g": "Strabismus & motility", "n": "Saccades & pursuit", "d": "Pursuit gain and catch-up saccades, saccade latency and accuracy, antisaccades and nine-gaze motility tracked by the camera; plus camera-free versions.", "k": ["none"]}, "b": {"g": "Fusion & suppression", "n": "Binocular combination", "d": "Binocular balance by orientation combination and by dichoptic motion, suppression by dichoptic global motion, and rivalry dynamics.", "k": ["rg"]}, "n": {"g": "Vergence", "n": "Reserves & AC/A", "d": "Positive and negative fusional vergence with a Risley at near and 3 m, calculated, gradient and proximal AC/A, Sheard and Percival.", "k": ["prism"]}, "k": {"g": "Colour", "n": "Colour vision", "d": "Cone-confusion-line thresholds (protan, deutan, tritan) in luminance noise, plus screening plates.", "k": ["none"]}, "m": {"g": "Neuro & fields", "n": "Motion-defined form", "d": "Digits visible only through motion: a test of the motion pathway, sensitive after optic neuritis.", "k": ["none"]}, "s": {"g": "Retina, media & glare", "n": "Straylight", "d": "Intraocular light scatter by the compensation-comparison method (as in the C-Quant).", "k": ["none"]}, "d": {"g": "Acuity & contrast", "n": "Distance acuity", "d": "A logMAR line at the exact size for the distance (3 m or more), with a duochrome.", "k": ["none"]}, "l": {"g": "Strabismus & motility", "n": "Binocular single vision field", "d": "Where in the field of gaze the eyes stay single, charted on rings out to 40°.", "k": ["rg"]}, "z": {"g": "Colour", "n": "Colour arrangement", "d": "A D-15-style hue arrangement on the calibrated screen: the type of defect from the pattern of errors, with confusion and selectivity indices.", "k": ["none"]}, "μ": {"g": "Neuro & fields", "n": "Hemifield balance", "d": "Mirror-image spots above and below fixation, matched along nerve fibre bundles: one-sided (arcuate) loss pointed to a disc sector, no calibration needed.", "k": ["glaucoma", "nerve fibre", "arcuate", "OCT"]}, "ρ": {"g": "Neuro & fields", "n": "Ring perimetry", "d": "Vanishing ring targets (Frisén high-pass resolution): the smallest ring seen estimates local ganglion cell capacity, by disc sector.", "k": ["glaucoma", "ganglion cell", "neural capacity"]}, "φ": {"g": "Neuro & fields", "n": "Frequency doubling", "d": "Flickering coarse gratings in the FDT C-20 layout: magnocellular loss relative to the eye's own centre.", "k": ["glaucoma", "FDT", "frequency doubling"]}, "Ψ": {"g": "Acuity & contrast", "n": "Contrast sensitivity function", "d": "Quick CSF (Bayesian, about 40 trials): the whole contrast sensitivity curve from tilted Gabor gratings, with AULCSF, peak and cut-off.", "k": ["contrast", "csf", "qcsf", "gratings", "aulcsf", "spatial frequency"]}, "β": {"g": "Vergence", "n": "BV diagnosis (rules + CISS)", "d": "CISS symptom questionnaire and a rule check of phorias, AC/A, reserves, NPC and accommodation against Scheiman & Wick categories, every rule shown.", "k": ["diagnosis", "ciss", "convergence insufficiency", "convergence excess", "accommodative", "binocular vision", "rules"]}, "κ": {"g": "Tools", "n": "Keratometry (camera)", "d": "Corneal K readings, astigmatism and axis from a drifting Placido pattern around the front camera, analysed pixel by pixel.", "k": ["keratometry", "k readings", "corneal astigmatism", "placido", "cornea", "topography"]}};
+  const TMETA = {"w": {"g": "Colour", "n": "Tritan test", "d": "Tritan (S-cone) threshold by odd-one-out on large soft patches, calibrated colours, age-adjusted provisional limit.", "k": ["colour", "tritan", "blue-yellow", "acquired"]}, "3": {"g": "Fusion & suppression", "n": "Sustained binocular stability", "d": "Percentage of time single, suppressed (each eye) or diplopic over 30–120 s, with an optional prism load.", "k": ["rg", "fusion", "suppression", "intermittent"]}, "4": {"g": "Stereo & correspondence", "n": "Depth-cue conflict", "d": "Relative weight of stereo versus perspective in judging slant, from cue-conflict surfaces.", "k": ["rg", "stereo", "perspective"]}, "5": {"g": "Accommodation", "n": "Astigmatism (lens-free)", "d": "Cylinder and axis from the eye's own chromatic aberration: coloured line patches compared by colour and by orientation, no lenses.", "k": ["refraction", "cylinder", "chromatic"]}, "9": {"g": "Accommodation", "n": "Anisometropia (lens-free)", "d": "Interocular focus difference and accommodative lag from red/green chromatic focus through the dichoptic glasses.", "k": ["rg", "refraction", "aniso"]}, "0": {"g": "Fusion & suppression", "n": "Anisometropia tolerance", "d": "Stereo threshold with blur (monovision) or a size difference (aniseikonia) added to one eye.", "k": ["rg", "monovision", "aniseikonia"]}, "8": {"g": "Strabismus & motility", "n": "Cover test", "d": "Dichoptic cover with flashed lines (H and V, each eye, DVD), or a camera-tracked cover–uncover and alternate cover.", "k": ["rg", "phoria", "tropia", "camera"]}, "6": {"g": "Retina, media & glare", "n": "Moreland's blue arcs", "d": "Entoptic blue arcs from a red bar in the dark-adapted eye: nerve fibre activity, experimental.", "k": ["entoptic", "optic nerve"]}, "7": {"g": "Retina, media & glare", "n": "Haidinger's brushes", "d": "Macular pigment brushes in the screen's polarised blue light: fixation (eccentric fixation) and macular pigment.", "k": ["entoptic", "fixation", "macula"]}, "T": {"g": "Phoria", "n": "Thorington", "d": "Maddox rod streak read on a calibrated prism-dioptre scale.", "k": ["maddox", "pen"]}, "H": {"g": "Phoria", "n": "Howell", "d": "6 Δ base-down dissociation with an accommodation lock, at 33 cm.", "k": ["prism"]}, "S": {"g": "Phoria", "n": "Schober", "d": "Red cross for one eye, green rings for the other.", "k": ["rg"]}, "V": {"g": "Vergence", "n": "Ranges & facility", "d": "Software prism: smooth blur, break and recovery ramps, and jump facility.", "k": ["rg"]}, "K": {"g": "Vergence", "n": "Adaptation", "d": "How quickly the phoria shifts toward a sustained vergence demand, and how it decays.", "k": ["rg"]}, "F": {"g": "Vergence", "n": "Fixation disparity", "d": "Graded nonius pairs under fusion, the fixation disparity curve, and a compensation check.", "k": ["rg", "prism"]}, "N": {"g": "Vergence", "n": "Tonic vergence", "d": "Where vergence rests with nothing to fuse and nothing sharp to focus on.", "k": ["rg"]}, "W": {"g": "Fusion & suppression", "n": "Worth 4 dot", "d": "Fusion, suppression or diplopia, at an exact visual angle.", "k": ["rg"]}, "D": {"g": "Stereo & correspondence", "n": "Stereo", "d": "Random-dot plates for screening, or a fine line-stereo staircase down to a few arcseconds.", "k": ["rg"]}, "A": {"g": "Stereo & correspondence", "n": "Aniseikonia", "d": "Size-match two half squares in 0.5% steps.", "k": ["rg"]}, "C": {"g": "Stereo & correspondence", "n": "Cyclo", "d": "Torsional deviation with red-green lines or double Maddox.", "k": ["rg", "maddox"]}, "M": {"g": "Fusion & suppression", "n": "Suppression map", "d": "Dichoptic probes map suppression zones out to 8°.", "k": ["rg"]}, "E": {"g": "Fusion & suppression", "n": "Eye dominance", "d": "Contrast balance point between the eyes, in dB.", "k": ["rg"]}, "Y": {"g": "Fusion & suppression", "n": "Binocular acuity", "d": "One eye's acuity measured with both eyes open.", "k": ["rg"]}, "R": {"g": "Fusion & suppression", "n": "Blur suppression", "d": "How much defocus one eye can carry before binocular vision looks blurred: a monovision tolerance test.", "k": ["rg"]}, "X": {"g": "Accommodation", "n": "Facility", "d": "±2.00 D or 12 BO / 3 BI flipper facility with a timer.", "k": ["flip", "rg"]}, "U": {"g": "Accommodation", "n": "Duochrome", "d": "Red-green near duochrome for lag and add checks.", "k": ["none"]}, "J": {"g": "Acuity & contrast", "n": "Vernier acuity", "d": "Hyperacuity for each eye, compared with letter acuity to separate optical from neural loss.", "k": ["none"]}, "O": {"g": "Retina, media & glare", "n": "Maxwell's spot", "d": "An entoptic image of the fovea shows where the eye is really pointing.", "k": ["none"]}, "L": {"g": "Retina, media & glare", "n": "Halometer", "d": "Map of the glare halo around a bright source.", "k": ["none"]}, "G": {"g": "Strabismus & motility", "n": "Hess / Lancaster", "d": "Near Hess screen in nine gazes, with optional torsion.", "k": ["rg"]}, "Q": {"g": "Tools", "n": "Prism check", "d": "Measures any prism's true power on a dissociated scale.", "k": ["rg", "prism"]}, "p": {"g": "Accommodation", "n": "Near points", "d": "Push-up amplitude and near point of convergence, with the camera measuring your distance as you lean in.", "k": ["none"]}, "i": {"g": "Colour", "n": "Ishihara-style plates", "d": "Generated dot plates along cone-confusion lines: a 12-plate screening set and a 39-plate detailed set with graded red–green, protan/deutan classification and tritan plates.", "k": ["none"]}, "t": {"g": "Acuity & contrast", "n": "N-point reading card", "d": "Near reading card in N notation at true physical size, with M and logMAR equivalents.", "k": ["none"]}, "x": {"g": "Accommodation", "n": "Fused cross cylinder", "d": "Accommodative lag with a ±0.50 cross cylinder and plus lenses: binocular, monocular, or dichoptic with one cross cylinder.", "k": ["jcc", "rg"]}, "I": {"g": "Accommodation", "n": "Chromatic lag", "d": "A chromatic optometer: the eye's own colour fringing measures how far focus lags behind the target, with no lenses.", "k": ["none", "flip"]}, "f": {"g": "Phoria", "n": "Flashed phoria", "d": "Forced-choice dissociated phoria from brief flashes, with its own uncertainty. Works at near and at distance.", "k": ["rg"]}, "v": {"g": "Neuro & fields", "n": "Visual field", "d": "24-2 or 10-2 pattern, Bayesian thresholds (dB map) or threshold-related screening, with blind-spot, false-positive and false-negative catch trials.", "k": ["none"]}, "r": {"g": "Neuro & fields", "n": "Red desaturation", "d": "How much red saturation, or brightness, one eye loses compared with the other.", "k": ["none"]}, "c": {"g": "Acuity & contrast", "n": "Contrast", "d": "Letter contrast sensitivity and low-contrast acuity, with dithering for contrasts finer than the screen's 256 levels.", "k": ["none"]}, "e": {"g": "Strabismus & motility", "n": "Saccades & pursuit", "d": "Pursuit gain and catch-up saccades, saccade latency and accuracy, antisaccades and nine-gaze motility tracked by the camera; plus camera-free versions.", "k": ["none"]}, "b": {"g": "Fusion & suppression", "n": "Binocular combination", "d": "Binocular balance by orientation combination and by dichoptic motion, suppression by dichoptic global motion, and rivalry dynamics.", "k": ["rg"]}, "n": {"g": "Vergence", "n": "Reserves & AC/A", "d": "Positive and negative fusional vergence with a Risley at near and 3 m, calculated, gradient and proximal AC/A, Sheard and Percival.", "k": ["prism"]}, "k": {"g": "Colour", "n": "Colour vision", "d": "Cone-confusion-line thresholds (protan, deutan, tritan) in luminance noise, plus screening plates.", "k": ["none"]}, "m": {"g": "Neuro & fields", "n": "Motion-defined form", "d": "Digits visible only through motion: a test of the motion pathway, sensitive after optic neuritis.", "k": ["none"]}, "s": {"g": "Retina, media & glare", "n": "Straylight", "d": "Intraocular light scatter by the compensation-comparison method (as in the C-Quant).", "k": ["none"]}, "d": {"g": "Acuity & contrast", "n": "Distance acuity", "d": "A logMAR line at the exact size for the distance (3 m or more), with a duochrome.", "k": ["none"]}, "l": {"g": "Strabismus & motility", "n": "Binocular single vision field", "d": "Where in the field of gaze the eyes stay single, charted on rings out to 40°.", "k": ["rg"]}, "z": {"g": "Colour", "n": "Colour arrangement", "d": "A D-15-style hue arrangement on the calibrated screen: the type of defect from the pattern of errors, with confusion and selectivity indices.", "k": ["none"]}, "μ": {"g": "Neuro & fields", "n": "Hemifield balance", "d": "Mirror-image spots above and below fixation, matched along nerve fibre bundles: one-sided (arcuate) loss pointed to a disc sector, no calibration needed.", "k": ["glaucoma", "nerve fibre", "arcuate", "OCT"]}, "ρ": {"g": "Neuro & fields", "n": "Ring perimetry", "d": "Vanishing ring targets (Frisén high-pass resolution): the smallest ring seen estimates local ganglion cell capacity, by disc sector.", "k": ["glaucoma", "ganglion cell", "neural capacity"]}, "φ": {"g": "Neuro & fields", "n": "Frequency doubling", "d": "Flickering coarse gratings in the FDT C-20 layout: magnocellular loss relative to the eye's own centre.", "k": ["glaucoma", "FDT", "frequency doubling"]}, "Ψ": {"g": "Acuity & contrast", "n": "Contrast sensitivity function", "d": "Quick CSF (Bayesian, about 40 trials): the whole contrast sensitivity curve from tilted Gabor gratings, with AULCSF, peak and cut-off.", "k": ["contrast", "csf", "qcsf", "gratings", "aulcsf", "spatial frequency"]}, "β": {"g": "Vergence", "n": "BV diagnosis (rules + CISS)", "d": "CISS symptom questionnaire and a rule check of phorias, AC/A, reserves, NPC and accommodation against Scheiman & Wick categories, every rule shown.", "k": ["diagnosis", "ciss", "convergence insufficiency", "convergence excess", "accommodative", "binocular vision", "rules"]}};
   const KITS = {jcc:'<span class="tag">⊕ ±0.50 cross cylinder + trial lenses</span>', rg:'<span class="tag"><i class="dot dr"></i><i class="dot dg"></i>Red-green flippers</span>', prism:'<span class="tag">▲ Prism or Risley</span>', maddox:'<span class="tag">≡ Maddox rod</span>', pen:'<span class="tag">✺ Penlight</span>', flip:'<span class="tag">± Flippers</span>', none:'<span class="tag">Screen only</span>'};
   const lin = v => v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);      // sRGB/P3 decode
   const enc = v => v<=0.0031308 ? 12.92*v : 1.055*Math.pow(v,1/2.4)-0.055;     // sRGB/P3 encode
@@ -3718,7 +3717,7 @@ threshold elevation = 20·log10(threshold masked / threshold alone) dB, for each
 
   // ======================= tests added in v108 =======================
   ["μ","ρ","φ"].forEach(m=>{ S.dist=S.dist||{}; S.eye=S.eye||{}; if(S.dist[m]==null) S.dist[m]=30; if(S.eye[m]==null) S.eye[m]="OD"; });
-  [["Ψ",60],["κ",30],["β",40]].forEach(([m,d])=>{ S.dist=S.dist||{}; S.eye=S.eye||{}; if(S.dist[m]==null) S.dist[m]=d; if(S.eye[m]==null) S.eye[m]="OD"; });
+  [["Ψ",60],["β",40]].forEach(([m,d])=>{ S.dist=S.dist||{}; S.eye=S.eye||{}; if(S.dist[m]==null) S.dist[m]=d; if(S.eye[m]==null) S.eye[m]="OD"; });
   [["asN",6],["mbLvl",35],["mbDur",500],["hbPulse","1"],["hbField","blue"],["ctMethod","soft"],["tlMode","blur"],["tlEye","OD"],["coPupil",S.coPupil||4]].forEach(([k,v])=>{ if(S[k]==null) S[k]=v; });
   // colour panel of the chromatic tests: black pattern (mask M, 0..1) on a red or green field with a soft (raised-cosine)
   // edge, so the field's own outline carries no sharp edge that the eye's red/green focus difference could act on
@@ -4825,494 +4824,8 @@ CISS (15 items, 0–4 each): symptomatic ≥ 16 (age 9–18, Borsting 2003) or �
 verdict: likely = every defining sign met and ≥ 2 supporting; possible = defining signs met; needs data = a defining sign can't be checked`,
         opt:`<p>The Convergence Insufficiency Symptom Survey (CISS) is the questionnaire used in the CITT trials. The diagnostic groups follow Scheiman and Wick's classification by distance and near phoria, AC/A, fusional reserves and accommodative findings. CI is defined as in the CITT: exo at near at least 4 Δ more than at distance, plus a receded NPC or reduced positive fusional vergence.</p><p>Findings typed in the Reserves &amp; AC/A test show here too (they're the same fields). "Fill from other tests" copies amplitude, NPC, flashed phoria and chromatic lag into empty fields only.</p>`,
         steps:`<li>Turn the tablet to the patient and press Start: they answer the 15 questions by tapping (or you press 0–4 on the console). Back one undoes the last.</li><li>Enter the findings you have (or press Fill from other tests). Empty fields are fine: the rules that need them show "–".</li><li>Read the table: each diagnosis, which signs were met (✓), not met (✗) or not measured (–).</li>` }; } };
-  // ---- κ helpers ----
-  function kcBlur(src,W,H,s){ const r=Math.ceil(3*s), k=new Float32Array(2*r+1); let t=0; for(let i=-r;i<=r;i++){ const v=Math.exp(-i*i/(2*s*s)); k[i+r]=v; t+=v; } for(let i=0;i<k.length;i++) k[i]/=t;
-    const n=W*H, a=new Float32Array(n), tmp=new Float32Array(n), out=new Float32Array(n); for(let i=0;i<n;i++) a[i]=src[i];
-    for(let y=0;y<H;y++){ const o=y*W; for(let x=0;x<W;x++){ let v=0; if(x>=r&&x<W-r){ const b0=o+x-r; for(let i=0;i<=2*r;i++) v+=k[i]*a[b0+i]; } else { for(let i=-r;i<=r;i++){ let xx=x+i; xx=xx<0?0:xx>=W?W-1:xx; v+=k[i+r]*a[o+xx]; } } tmp[o+x]=v; } }
-    for(let y=0;y<H;y++){ for(let x=0;x<W;x++){ let v=0; if(y>=r&&y<H-r){ let b0=(y-r)*W+x; for(let i=0;i<=2*r;i++,b0+=W) v+=k[i]*tmp[b0]; } else { for(let i=-r;i<=r;i++){ let yy=y+i; yy=yy<0?0:yy>=H?H-1:yy; v+=k[i+r]*tmp[yy*W+x]; } } out[y*W+x]=v; } }
-    return out; }
-  const kcBil=(I,W,H,x,y)=>{ if(x<0||y<0||x>W-2||y>H-2) return NaN; const x0=x|0, y0=y|0, fx=x-x0, fy=y-y0, i=y0*W+x0;
-    return (I[i]*(1-fx)+I[i+1]*fx)*(1-fy)+(I[i+W]*(1-fx)+I[i+W+1]*fx)*fy; };
-  function kcProf(B,W,H,c,dx,dy,r0,r1){ const n=Math.max(0,Math.ceil((r1-r0)/0.25)), p=new Float32Array(n); for(let i=0;i<n;i++){ const r=r0+i*0.25; p[i]=kcBil(B,W,H,c[0]+r*dx,c[1]+r*dy); } return p; }
-  function kcSolveLin(M,b){ const n=b.length, A=M.map((r,i)=>[...r,b[i]]);
-    for(let i=0;i<n;i++){ let p=i; for(let j=i+1;j<n;j++) if(Math.abs(A[j][i])>Math.abs(A[p][i])) p=j; if(Math.abs(A[p][i])<1e-14) return null; [A[i],A[p]]=[A[p],A[i]];
-      for(let j=i+1;j<n;j++){ const f=A[j][i]/A[i][i]; if(!f) continue; for(let k=i;k<=n;k++) A[j][k]-=f*A[i][k]; } }
-    const x=new Float64Array(n); for(let i=n-1;i>=0;i--){ let s=A[i][n]; for(let k=i+1;k<n;k++) s-=A[i][k]*x[k]; x[i]=s/A[i][i]; } return x; }
-  function kcLimbus(gray,W,H,c,rIn,rOut){ const B=kcBlur(gray,W,H,1.2), R=[];
-    for(let a=-35;a<=35;a+=2.5) for(const side of [0,180]){ const t=(a+side)*Math.PI/180, dx=Math.cos(t), dy=Math.sin(t), p=kcProf(B,W,H,c,dx,dy,rIn,rOut); let bi=-1,bv=0;
-      for(let i=6;i<p.length-6;i++){ const d=p[i+6]-p[i-6]; if(isFinite(d)&&d>bv){ bv=d; bi=i; } } if(bi>0) R.push({r:rIn+bi*0.25,g:bv}); }
-    if(R.length<6) return null; const g=R.map(x=>x.g).sort((a,b)=>a-b), gm=g[Math.floor(g.length/2)]; const rr=R.filter(x=>x.g>0.5*gm).map(x=>x.r).sort((a,b)=>a-b);
-    return rr.length>=5?{r:rr[Math.floor(rr.length/2)],spread:(rr[Math.floor(rr.length*0.75)]-rr[Math.floor(rr.length*0.25)]),n:rr.length}:null; }
-  // ---- κ: phase-shifting analysis (the screen shows ½(1 + cos(2πh/P − ωt)), h = distance from the camera on screen) ----
-  // Each camera pixel's brightness over time is a + B·cos(ωt − ψ); ψ = 2πh/P (+ a constant from display/camera lag).
-  // Iris texture and blur don't move the phase, so every pixel of the reflection says which screen radius it sees.
-  function kcPhaseMap(frames,ts,W,H,hz){ const N=frames.length, w=2*Math.PI*hz, Bf=ts.map(t=>[1,Math.cos(w*t),Math.sin(w*t),Math.cos(2*w*t),Math.sin(2*w*t)]), K=5;
-    // least squares with the 2nd harmonic too (camera gamma), so the capture needn't be whole cycles
-    const G=Array.from({length:K},()=>new Float64Array(K)); Bf.forEach(r=>{ for(let i=0;i<K;i++) for(let j=0;j<K;j++) G[i][j]+=r[i]*r[j]; });
-    const Gi=[]; for(let i=0;i<K;i++){ const e=new Float64Array(K); e[i]=1; Gi.push(kcSolveLin(G.map(r=>Float64Array.from(r)),e)); }   // columns of G⁻¹
-    const n=W*H, S=Array.from({length:K},()=>new Float64Array(n)), sq=new Float64Array(n);
-    for(let t=0;t<N;t++){ const F=frames[t], r=Bf[t]; for(let j=0;j<n;j++){ const v=F[j]; for(let i=0;i<K;i++) S[i][j]+=v*r[i]; sq[j]+=v*v; } }
-    const A=new Float32Array(n), Bm=new Float32Array(n), Ps=new Float32Array(n), Rs=new Float32Array(n), c=new Float64Array(K);
-    for(let j=0;j<n;j++){ for(let i=0;i<K;i++){ let v=0; for(let k=0;k<K;k++) v+=Gi[k][i]*S[k][j]; c[i]=v; }
-      let fit=0; for(let i=0;i<K;i++) fit+=c[i]*S[i][j];
-      A[j]=c[0]; Bm[j]=Math.hypot(c[1],c[2]); Ps[j]=Math.atan2(c[2],c[1]); Rs[j]=Math.sqrt(Math.max(0,sq[j]-fit)/Math.max(1,N-K)); }
-    return {A,B:Bm,psi:Ps,res:Rs}; }
-  function kcInv3(m){ const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2], A=e*i-f*h, B=-(d*i-f*g), C=d*h-e*g, det=a*A+b*B+c*C;
-    return [[A/det,-(b*i-c*h)/det,(b*f-c*e)/det],[B/det,(a*i-c*g)/det,-(a*f-c*d)/det],[C/det,-(a*h-b*g)/det,(a*e-b*d)/det]]; }
-  const kcWrap=x=>x-2*Math.PI*Math.round(x/(2*Math.PI));
-  // geo: {P (mm), h0 (inner edge of the pattern, mm), vis(dx,dy,h) → that screen radius is drawn in that image direction}
-  function kcPhaseFit(PM,W,H,geo,opt){ opt=opt||{}; const {B,psi,res}=PM, n=W*H, P=geo.P;
-    // 1) mask: strong, clean modulation, away from the pattern's borders (blur mixes in one side only there)
-    // only inside the iris when its position is known (the lids and limbus flicker from small movements, not from the rings)
-    const D_=opt.disc, inD=j=>!D_||Math.hypot(j%W-D_[0],Math.floor(j/W)-D_[1])<D_[2];
-    const bs=[]; for(let j=0;j<n;j++) if(B[j]>0&&inD(j)) bs.push(B[j]); bs.sort((a,b)=>a-b); const bRef=bs[Math.floor(bs.length*0.99)]||1, M=new Uint8Array(n);
-    const Bs=D_?kcBlur(B,W,H,1.5):B, bs2=[]; if(D_){ for(let j=0;j<n;j++) if(inD(j)) bs2.push(Bs[j]); bs2.sort((a,b)=>a-b); }
-    const bRef2=D_?(bs2[Math.floor(bs2.length*0.98)]||1):bRef;
-    for(let j=0;j<n;j++) M[j]=D_?(inD(j)&&Bs[j]>0.35*bRef2?1:0):(B[j]>0.3*bRef&&res[j]<0.6*B[j]?1:0);
-    const erode=er=>{ const M2=new Uint8Array(n); for(let y=er;y<H-er;y++) for(let x=er;x<W-er;x++){ let ok=1; for(let dy=-er;dy<=er&&ok;dy++) for(let dx=-er;dx<=er;dx++){ if(dx*dx+dy*dy>er*er) continue; if(!M[(y+dy)*W+x+dx]){ ok=0; break; } } M2[y*W+x]=ok; } return M2; };
-    // keep only the largest connected patch: the cornea's reflection (the sclera and lid margins reflect the screen too)
-    const largest=M2=>{ const lab=new Int32Array(n), sizes=[0]; let id=0; for(let j=0;j<n;j++){ if(!M2[j]||lab[j]) continue; id++; let cnt=0; const st=[j]; lab[j]=id;
-        while(st.length){ const k=st.pop(); cnt++; const x=k%W; for(const nb of [k-1,k+1,k-W,k+W]){ if(nb<0||nb>=n) continue; if((nb===k-1&&x===0)||(nb===k+1&&x===W-1)) continue; if(M2[nb]&&!lab[nb]){ lab[nb]=id; st.push(nb); } } } sizes.push(cnt); }
-      let bi=0; for(let i=1;i<sizes.length;i++) if(sizes[i]>sizes[bi]) bi=i; const out=new Uint8Array(n); if(bi) for(let j=0;j<n;j++) out[j]=lab[j]===bi?1:0; return out; };
-    const collect=M2=>{ M2=largest(M2); const L=[]; for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const j=y*W+x; if(!M2[j]) continue;
-      const gx=kcWrap(psi[j+1]-psi[j-1])/2, gy=kcWrap(psi[j+W]-psi[j-W])/2; L.push({x,y,j,gx,gy,w:B[j]*B[j]}); } return L; };
-    const centreOf=L=>{ let a=0,b=0,d=0,e1=0,e2=0; for(const p of L){ const g=Math.hypot(p.gx,p.gy); if(g<1e-4) continue; const nx=-p.gy/g, ny=p.gx/g, w=p.w, t=w*(nx*p.x+ny*p.y); a+=w*nx*nx; b+=w*nx*ny; d+=w*ny*ny; e1+=t*nx; e2+=t*ny; } return [(d*e1-b*e2)/(a*d-b*b),(a*e2-b*e1)/(a*d-b*b)]; };
-    let px=collect(erode(D_?1:3)); if(px.length<(D_?80:200)) return {ok:false,why:"too little of the pattern is visible",nPx:px.length};
-    let c=centreOf(px);
-    // focus blur: width of the modulation's rise at the pattern's inner edge (25–75% = 1.35σ), on rays straight down
-    const sig=[]; for(let a=65;a<=115;a+=2.5){ const t=a*Math.PI/180, dx=Math.cos(t), dy=Math.sin(t), pr_=[]; for(let r=1;r<Math.min(W,H)/2-2;r+=0.25) pr_.push(kcBil(B,W,H,c[0]+r*dx,c[1]+r*dy));
-      let i0=pr_.findIndex(v=>v>0.5*bRef); if(i0<4) continue; let plat=0; for(let i=i0;i<Math.min(pr_.length,i0+60);i++) plat=Math.max(plat,pr_[i]); if(!(plat>0)) continue;
-      const lvl=f=>{ for(let i=i0;i>0;i--) if(pr_[i]<f*plat) return i+(f*plat-pr_[i])/(pr_[i+1]-pr_[i]); return null; }, a25=lvl(0.25), a75=(()=>{ for(let i=i0;i<pr_.length-1;i++) if(pr_[i]>=0.75*plat) return i-1+(0.75*plat-pr_[i-1])/(pr_[i]-pr_[i-1]); return null; })();
-      if(a25!=null&&a75!=null) sig.push((a75-a25)*0.25/1.349); }
-    const sigma=sig.length>=3?sig.sort((x,y)=>x-y)[Math.floor(sig.length/2)]:2, er=opt.erode??Math.max(D_?2:3,Math.min(D_?6:10,Math.round(2.8*sigma)));
-    px=collect(erode(er));
-    if(px.length<200) return {ok:false,why:"too little of the pattern is visible",nPx:px.length};
-    c=opt.c0?opt.c0.slice():centreOf(px);
-    // 3) unwrap: h ≈ h_in + (ρ − ρ_in)/m with m from the phase gradient, then whole turns from that guess
-    const gm=px.map(p=>Math.hypot(p.gx,p.gy)).sort((x,y)=>x-y)[Math.floor(px.length/2)], m=2*Math.PI/(P*gm);
-    const rho=p=>Math.hypot(p.x-c[0],p.y-c[1]), rr=px.map(rho).sort((x,y)=>x-y), rin=rr[Math.floor(rr.length*0.01)], hin=geo.h0+(opt.er_mm??0);
-    px.forEach(p=>{ const hg=hin+(rho(p)-rin)/m, hp=P*psi[p.j]/(2*Math.PI); p.h=hp+P*Math.round((hg-hp)/P); });
-    // quality-guided flood-fill unwrapping (strongest modulation first), then whole turns from the radial guess, globally
-    if(opt.flood!==false){ const at=new Map(); px.forEach((p,i)=>at.set(p.j,i)); const N_=px.length, U=new Float64Array(N_), seen=new Uint8Array(N_), hp_=[], push=(pri,i,k)=>{ hp_.push([pri,i,k]); let a=hp_.length-1; while(a>0){ const b=(a-1)>>1; if(hp_[b][0]>=hp_[a][0]) break; [hp_[a],hp_[b]]=[hp_[b],hp_[a]]; a=b; } },
-        pop=()=>{ const top=hp_[0], last=hp_.pop(); if(hp_.length){ hp_[0]=last; let a=0; for(;;){ const l=2*a+1, r=l+1; let m_=a; if(l<hp_.length&&hp_[l][0]>hp_[m_][0]) m_=l; if(r<hp_.length&&hp_[r][0]>hp_[m_][0]) m_=r; if(m_===a) break; [hp_[a],hp_[m_]]=[hp_[m_],hp_[a]]; a=m_; } } return top; };
-      let s0=0; px.forEach((p,i)=>{ if(B[p.j]>B[px[s0].j]) s0=i; }); U[s0]=psi[px[s0].j]; seen[s0]=1;
-      const nb=i=>{ const j=px[i].j, x=j%W; return [x>0?j-1:-1,x<W-1?j+1:-1,j-W,j+W].map(q=>at.has(q)?at.get(q):-1).filter(q=>q>=0&&!seen[q]); };
-      nb(s0).forEach(q=>push(B[px[q].j],q,s0));
-      while(hp_.length){ const [,i,k]=pop(); if(seen[i]) continue; seen[i]=1; U[i]=U[k]+kcWrap(psi[px[i].j]-psi[px[k].j]); nb(i).forEach(q=>push(B[px[q].j],q,i)); }
-      const off=[]; px.forEach((p,i)=>{ if(!seen[i]){ p.out=true; return; } const hu=P*U[i]/(2*Math.PI); p.hu=hu; off.push((hin+(rho(p)-rin)/m-hu)/P); });
-      off.sort((a,b)=>a-b); const kk=Math.round(off[Math.floor(off.length/2)]||0); px.forEach(p=>{ if(p.hu!=null) p.h=p.hu+kk*P; }); px=px.filter(p=>!p.out); }
-    // the faded inner and outer bands of the pattern are dim, so blur fills them with the phase of their brighter
-    // neighbours: leave them out of the fit (only after unwrapping, which needs them as bridges)
-    if(geo.tp){ const lo=geo.h0+geo.tp, hi=(geo.h1||1e9)-geo.tp; px.forEach(p=>{ if(p.h<lo||p.h>hi) p.out=true; }); const keep=px.filter(p=>!p.out); if(keep.length>=40) px=keep; else px.forEach(p=>p.out=false); }
-    // 4) fit h = a0 + a1·ρe + a2·ρe², ρe = ρ·(1 − e1·cos2θ − e2·sin2θ), centre free
-    let pr=[c[0],c[1],0,0,hin-rin/m,1/m,0,0]; const NP=opt.inv?8:7, sg2=0, sB=opt.blurFix===false?0:(opt.sigma||sigma)**2/2;
-    const hAt=(x,y)=>{ const dx=x-pr[0], dy=y-pr[1], r=Math.hypot(dx,dy), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)); return pr[4]+pr[5]*re+pr[6]*re*re*re/1e4; };
-    const lap=(x,y)=>hAt(x+1,y)+hAt(x-1,y)+hAt(x,y+1)+hAt(x,y-1)-4*hAt(x,y);   // blur moves the phase by (σ²/2)·∇²ψ: fitted as s·∇²h
-    // a prior on the centre (the reflection of the camera sits near the pupil's centre), worth ~20 pixels at ±σ px
-    const cPriW=()=>{ let sw=0,k=0; for(const p of px){ if(!p.out){ sw+=p.w; k++; } } return (k?sw/k:1)*pr[5]*pr[5]*20/((opt.cSig||3)**2); };
-    let lam=1e-4; const costNow=()=>{ let ss=0; for(const p of px){ if(p.out) continue; const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy); if(r0_<1) continue; const r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)), rs=p.h-(pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+(NP>7?pr[7]*10/re:0)+(sB?sB*lap(p.x,p.y):0)); ss+=p.w*rs*rs; } if(opt.c0){ const lc=cPriW(); ss+=lc*((pr[0]-opt.c0[0])**2+(pr[1]-opt.c0[1])**2); } return ss; };
-    const fitOnce=(it_)=>{ lam=1e-4; for(let it=0;it<it_;it++){ const Mx=Array.from({length:NP},()=>new Float64Array(NP)), bv=new Float64Array(NP); let ss=0,sw=0;
-        for(const p of px){ if(p.out) continue; const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy); if(r0_<1) continue; const r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), c2=Math.cos(2*th), s2=Math.sin(2*th), f=1-pr[2]*c2-pr[3]*s2, re=r*f;
-          const L_=NP>7?10/re:0, hm=pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+pr[7]*L_+(sB?sB*lap(p.x,p.y):0), dh=pr[5]+3*pr[6]*re*re/1e4-pr[7]*10/(re*re), rs=p.h-hm;
-          // ∂re/∂cx: r and θ both depend on the centre
-          const dfdth=2*pr[2]*s2-2*pr[3]*c2, drdcx=-dx/r, drdcy=-dy/r, dthdcx=dy/(r*r), dthdcy=-dx/(r*r);
-          const J=[-dh*(drdcx*f+r*dfdth*dthdcx), -dh*(drdcy*f+r*dfdth*dthdcy), dh*r*c2, dh*r*s2, -1, -re, -re*re*re/1e4, -L_], w=p.w;
-          for(let i=0;i<NP;i++){ bv[i]-=w*J[i]*rs; for(let k=0;k<NP;k++) Mx[i][k]+=w*J[i]*J[k]; } ss+=w*rs*rs; sw+=w; }
-        if(opt.c0){ const lc=cPriW(); for(let a=0;a<2;a++){ Mx[a][a]+=lc; bv[a]-=lc*(pr[a]-opt.c0[a]); ss+=lc*(pr[a]-opt.c0[a])**2; } }
-        // Levenberg–Marquardt: damp the step, and keep it only if it lowers the misfit
-        let acc=false; for(let tries=0;tries<8&&!acc;tries++){ const M2=Mx.map((r,i)=>{ const q=Float64Array.from(r); q[i]*=1+lam; return q; }); const dd=kcSolveLin(M2,Float64Array.from(bv)); if(!dd) return null;
-          const old_=pr.slice(); for(let i=0;i<NP;i++) pr[i]+=dd[i]; const c2=costNow(); if(c2<ss){ acc=true; lam=Math.max(1e-7,lam/4); if(Math.hypot(dd[0],dd[1])<1e-5&&it>3) return true; } else { for(let i=0;i<NP;i++) pr[i]=old_[i]; lam*=6; } }
-        if(!acc) return true; } return true; };
-    if(!fitOnce(15)) return {ok:false,why:"fit failed"};
-    // re-unwrap from the model, reject outliers, refit
-    for(let pass=0;pass<2;pass++){ const r_=[]; px.forEach(p=>{ const dx=p.x-pr[0], dy=p.y-pr[1], r0_=Math.hypot(dx,dy), r=r0_-sg2/(2*r0_), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)), hm=pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+(NP>7?pr[7]*10/re:0)+(sB?sB*lap(p.x,p.y):0);
-        const hp=P*psi[p.j]/(2*Math.PI); p.h=hp+P*Math.round((hm-hp)/P); p.rs=p.h-hm; r_.push(Math.abs(p.rs)); });
-      r_.sort((x,y)=>x-y); const mad=r_[Math.floor(r_.length/2)]||0.1; px.forEach(p=>{ p.out=Math.abs(p.rs)>Math.max(0.3,5*1.4826*mad); }); if(!fitOnce(10)) return {ok:false,why:"fit failed"}; }
-    // off-axis: the eye looks at the camera from (cx, cy) in the image. Rotate the camera to face it (homography), and
-    // convert each screen radius h to the radius an on-axis screen would need to send light in from the same angle.
-    let geoOff=null;
-    if(geo.f&&geo.D){ const f=geo.f, X0=(pr[0]-geo.ppx)/f, Y0=(pr[1]-geo.ppy)/f, L0=Math.hypot(X0,Y0,1), z=[X0/L0,Y0/L0,1/L0], D=geo.D, Ev=z.map(v=>v*D);
-      let xa=[z[2],0,-z[0]]; const nx_=Math.hypot(...xa); xa=xa.map(v=>v/nx_); const ya=[z[1]*xa[2]-z[2]*xa[1],z[2]*xa[0]-z[0]*xa[2],z[0]*xa[1]-z[1]*xa[0]];
-      const rot=(u,v)=>{ const r=[(u-geo.ppx)/f,(v-geo.ppy)/f,1], a=r[0]*xa[0]+r[1]*xa[1]+r[2]*xa[2], b=r[0]*ya[0]+r[1]*ya[1]+r[2]*ya[2], c_=r[0]*z[0]+r[1]*z[1]+r[2]*z[2]; return [f*a/c_,f*b/c_]; };
-      const c0=rot(pr[0],pr[1]);
-      const heq=(xp,yp,h)=>{ const ph=Math.atan2(yp-c0[1],xp-c0[0]), ux=Math.cos(ph), uy=Math.sin(ph);
-        const S=bt=>{ const cb=Math.cos(bt), sb=Math.sin(bt), dv=[0,1,2].map(i=>-z[i]*cb+sb*(xa[i]*ux+ya[i]*uy)), t=-Ev[2]/dv[2]; return Math.hypot(Ev[0]+t*dv[0],Ev[1]+t*dv[1]); };
-        let lo=0, hi=1.2; for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(S(mid)<h) lo=mid; else hi=mid; } return D*Math.tan((lo+hi)/2); };
-      const a0=opt.subA0?pr[4]:0; px.forEach(p=>{ const q=rot(p.x,p.y); p.x0=p.x; p.y0=p.y; p.x=q[0]; p.y=q[1]; p.h=heq(q[0],q[1],p.h-a0); p.out=false; });
-      pr=[c0[0],c0[1],pr[2],pr[3],pr[4]-a0,pr[5],pr[6],pr[7]];
-      if(!fitOnce(15)) return {ok:false,why:"fit failed"};
-      for(let pass=0;pass<2;pass++){ const r_=[]; px.forEach(p=>{ const dx=p.x-pr[0], dy=p.y-pr[1], r=Math.hypot(dx,dy), th=Math.atan2(dy,dx), re=r*(1-pr[2]*Math.cos(2*th)-pr[3]*Math.sin(2*th)); p.rs=p.h-(pr[4]+pr[5]*re+pr[6]*re*re*re/1e4+(NP>7?pr[7]*10/re:0)+(sB?sB*lap(p.x,p.y):0)); r_.push(Math.abs(p.rs)); });
-        r_.sort((x,y)=>x-y); const mad=r_[Math.floor(r_.length/2)]||0.1; px.forEach(p=>{ p.out=Math.abs(p.rs)>Math.max(0.3,5*1.4826*mad); }); if(!fitOnce(10)) return {ok:false,why:"fit failed"}; }
-      geoOff={alpha:Math.acos(z[2])*180/Math.PI,a0}; }
-    const inl=px.filter(p=>!p.out), rms=Math.sqrt(inl.reduce((s_,p)=>s_+p.rs*p.rs,0)/Math.max(1,inl.length));
-    const E=Math.hypot(pr[2],pr[3]), phi=0.5*Math.atan2(pr[3],pr[2]);
-    // ρe for a screen radius h (inverse of the radial model)
-    const rhoOf=h=>{ let r=(h-pr[4])/pr[5]; for(let i=0;i<30;i++){ const g=pr[4]+pr[5]*r+pr[6]*r*r*r/1e4+pr[7]*10/r-h, dg=pr[5]+3*pr[6]*r*r/1e4-pr[7]*10/(r*r); r-=g/dg; } return r; };
-    const rhoAll=px.map(p=>Math.hypot((p.x0??p.x)-c[0],(p.y0??p.y)-c[1])).sort((a,b)=>a-b), rMax=rhoAll[Math.floor(rhoAll.length*0.98)]||0;
-    const pts=inl.map(p=>[p.x,p.y,p.h-(sB?sB*lap(p.x,p.y):0)]);
-    return {pts,rMax,ok:true,cx:pr[0],cy:pr[1],e1:pr[2],e2:pr[3],E,q:(1+E)/(1-E),ax:Math.cos(phi),ay:Math.sin(phi),a0:pr[4],a1:pr[5],a3:pr[6]/1e4,blurS:pr[7],rhoOf,rms,n:inl.length,nPx:px.length,m0:m,sigma,er,off:geoOff}; }
-  // exact meridional reflection off a sphere (radius R, vertex d mm from the camera, camera in the screen plane):
-  // image radius (px) of the screen radius h. Corneal point at angle ψ from the axis, solved by bisection.
-  function kcRhoSphere(h,R,d,f){ const hit=ps=>{ const Px=R*Math.sin(ps), Pz=d+R-R*Math.cos(ps), L=Math.hypot(Px,Pz), vx=Px/L, vz=Pz/L, nx=Math.sin(ps), nz=-Math.cos(ps), dt=vx*nx+vz*nz, rx=vx-2*dt*nx, rz=vz-2*dt*nz; return {h:Px+(-Pz/rz)*rx, rho:f*Px/Pz}; };
-    let lo=0, hi=0.8; for(let i=0;i<60;i++){ const mid=(lo+hi)/2; if(hit(mid).h<h) lo=mid; else hi=mid; } return hit((lo+hi)/2).rho; }
-  // R (mm) whose sphere puts screen radius h at image radius rho
-  function kcRfromRho(rho,h,d,f){ let lo=3, hi=20; for(let i=0;i<50;i++){ const mid=(lo+hi)/2; if(kcRhoSphere(h,mid,d,f)<rho) lo=mid; else hi=mid; } return (lo+hi)/2; }
-  // small head/eye movements during the capture: shift each frame to match the average frame (Lucas–Kanade, translation),
-  // using only pixels that don't carry the moving pattern (low temporal variance: iris, limbus, lids)
-  function kcRegister(frames,W,H){ const N=frames.length, n=W*H, mean=new Float32Array(n), sq=new Float32Array(n);
-    for(const F of frames) for(let j=0;j<n;j++){ mean[j]+=F[j]; sq[j]+=F[j]*F[j]; }
-    for(let j=0;j<n;j++){ mean[j]/=N; sq[j]=Math.sqrt(Math.max(0,sq[j]/N-mean[j]*mean[j])); }
-    const Rb=kcBlur(mean,W,H,2.5), gx=new Float32Array(n), gy=new Float32Array(n), vs=Array.from(sq).sort((a,b)=>a-b), vth=Math.max(4,2*vs[Math.floor(n*0.5)]);
-    for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const j=y*W+x; gx[j]=(Rb[j+1]-Rb[j-1])/2; gy[j]=(Rb[j+W]-Rb[j-W])/2; }
-    const use=[]; for(let y=8;y<H-8;y+=2) for(let x=8;x<W-8;x+=2){ const j=y*W+x; if(sq[j]<vth&&Math.hypot(gx[j],gy[j])>0.8) use.push(j); }
-    const shifts=[], out=[];
-    for(const F of frames){ const Fb=kcBlur(F,W,H,2.5); let sx=0, sy=0;
-      for(let it=0;it<4;it++){ let a=0,b=0,c=0,e=0,f=0; for(const j of use){ const x=j%W, y=(j-x)/W, v=kcBil(Fb,W,H,x+sx,y+sy); if(!isFinite(v)) continue; const d=v-Rb[j]; a+=gx[j]*gx[j]; b+=gx[j]*gy[j]; c+=gy[j]*gy[j]; e+=gx[j]*d; f+=gy[j]*d; }
-        const det=a*c-b*b; if(det<=0) break; const dx=(c*e-b*f)/det, dy=(a*f-b*e)/det; sx-=dx; sy-=dy; if(Math.hypot(dx,dy)<0.01) break; }
-      shifts.push([sx,sy]); const G=new Uint8Array(n); for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const v=kcBil(F,W,H,x+sx,y+sy); G[y*W+x]=isFinite(v)?v:F[y*W+x]; } out.push(G); }
-    return {frames:out,shifts,nUse:use.length}; }
-  // outward then inward drift: display/camera lag adds +ωτ to one phase and −ωτ to the other, so their mean is lag-free
-  function kcPhaseJoin(P1,P2){ const n=P1.psi.length, A=new Float32Array(n), B=new Float32Array(n), psi=new Float32Array(n), res=new Float32Array(n); let sd=0, sw=0;
-    for(let j=0;j<n;j++){ const x=P1.B[j]*Math.cos(P1.psi[j])+P2.B[j]*Math.cos(P2.psi[j]), y=P1.B[j]*Math.sin(P1.psi[j])+P2.B[j]*Math.sin(P2.psi[j]);
-      A[j]=(P1.A[j]+P2.A[j])/2; B[j]=Math.hypot(x,y)/2; psi[j]=Math.atan2(y,x); res[j]=Math.max(P1.res[j],P2.res[j]);
-      const w=Math.min(P1.B[j],P2.B[j]); if(w>10){ sd+=w*kcWrap(P1.psi[j]-P2.psi[j]); sw+=w; } }
-    return {A,B,psi,res,lagPhase:sw?sd/sw/2:0}; }
-  // corneal topography from the per-pixel screen radii. At each pixel the corneal point lies on the camera ray, and the
-  // surface normal there bisects the directions to the camera and to the screen point it reflects (law of reflection).
-  // sin(normal angle) / height = axial curvature; its derivative along the meridian = tangential (instantaneous) curvature.
-  function kcTopo(r,D,f){ const raw=[];
-    for(const [x,y,h] of r.pts){ const dx=x-r.cx, dy=y-r.cy, rho=Math.hypot(dx,dy); if(rho<2||!(h>0)) continue; const tb=rho/f; let R0=7.8, yc=0, z=D, sn=0;
-      for(let it=0;it<4;it++){ yc=z*tb; z=D+R0-Math.sqrt(Math.max(1e-6,R0*R0-yc*yc)); const L1=Math.hypot(yc,z), L2=Math.hypot(h-yc,z), nr=(h-yc)/L2-yc/L1, nz=-z/L2-z/L1; sn=nr/Math.hypot(nr,nz); if(sn>0) R0=yc/sn; }
-      if(!(R0>4&&R0<15)) continue; raw.push({th:Math.atan2(dy,dx),y:yc,sn,Ka:337.5/R0}); }
-    if(raw.length<100) return null;
-    // polar bins (6°, 0.2 mm): mean height and sin(normal); tangential from the slope over ±0.3 mm along each meridian
-    const NT_=60, dyb=0.2, bins=new Map(); raw.forEach(p=>{ const ti=Math.floor(((p.th+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*NT_), yi=Math.floor(p.y/dyb), k=ti*1000+yi; let B=bins.get(k); if(!B){ B={ti,yi,n:0,y:0,sn:0,Ka:0}; bins.set(k,B); } B.n++; B.y+=p.y; B.sn+=p.sn; B.Ka+=p.Ka; });
-    const P=[]; bins.forEach(B=>{ if(B.n<2) return; B.y/=B.n; B.sn/=B.n; B.Ka/=B.n; });
-    bins.forEach(B=>{ if(B.n<2) return; let sx=0,sy=0,sxx=0,sxy=0,m=0; for(let k=-1;k<=1;k++){ const C=bins.get(B.ti*1000+B.yi+k); if(!C||C.n<2) continue; sx+=C.y; sy+=C.sn; sxx+=C.y*C.y; sxy+=C.y*C.sn; m++; }
-      const Kt=m>=3?337.5*(m*sxy-sx*sy)/(m*sxx-sx*sx):null; P.push({th:(B.ti+0.5)/NT_*2*Math.PI,y:B.y,K:B.Ka,Kt}); });
-    const th=p=>{ const t=p.th>Math.PI?p.th-2*Math.PI:p.th; return t; }; P.forEach(p=>p.th=th(p));
-    const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
-    const fitZ=(Q,key)=>{ Q=Q.filter(p=>p[key]!=null); if(Q.length<20) return null; const M=Array.from({length:4},()=>new Float64Array(4)), b=new Float64Array(4);
-      for(const p of Q){ const row=[1,p.y*p.y,Math.cos(2*p.th),Math.sin(2*p.th)]; for(let i=0;i<4;i++){ b[i]+=row[i]*p[key]; for(let j=0;j<4;j++) M[i][j]+=row[i]*row[j]; } }
-      const c=kcSolveLin(M,b); if(!c) return null; const res=Q.map(p=>p[key]-(c[0]+c[1]*p.y*p.y+c[2]*Math.cos(2*p.th)+c[3]*Math.sin(2*p.th)));
-      const cyl=2*Math.hypot(c[2],c[3]), stImg=0.5*Math.atan2(c[3],c[2]); return {cyl,steep:((-stImg*180/Math.PI)%180+180)%180,sd:Math.sqrt(mean(res.map(v=>v*v))),n:Q.length}; };
-    const ys=P.map(p=>p.y).sort((a,b)=>a-b), yMin=ys[Math.floor(ys.length*0.02)], yMax=ys[Math.floor(ys.length*0.98)];
-    const inner=fitZ(P.filter(p=>p.y<2.2),"K"), outer=fitZ(P.filter(p=>p.y>=2.2),"K"), irrT=fitZ(P,"Kt");
-    const low=p=>p.th>Math.PI/4&&p.th<3*Math.PI/4, Kc=mean(P.filter(p=>p.y<1.8).map(p=>p.K)), Kinf=mean(P.filter(p=>p.y>=2.0&&p.y<=3.2&&low(p)).map(p=>p.K));
-    const KtC=mean(P.filter(p=>p.y<1.9&&p.Kt!=null).map(p=>p.Kt)), Tl=P.filter(p=>p.Kt!=null&&p.y>=1.8&&p.y<=3.8&&low(p)).sort((a,b)=>b.Kt-a.Kt), KtMax=Tl.length?mean(Tl.slice(0,Math.max(1,Math.round(Tl.length*0.05))).map(p=>p.Kt)):null;
-    let skew=null; if(inner&&outer&&inner.cyl>0.5&&outer.cyl>0.5){ skew=Math.abs(((outer.steep-inner.steep)%180+270)%180-90); }
-    return {P,yMin,yMax,Kc,Kinf,infSteep:Kc!=null&&Kinf!=null?Kinf-Kc:null,KtC,KtMax,tanSteep:KtC!=null&&KtMax!=null?KtMax-KtC:null,irr:irrT?irrT.sd:null,inner,outer,skew}; }
-  // the map as an image, examiner's view, colour = axial power (1 D steps), with 2/4/6/8 mm zone circles
-  function kcTopoImg(T,px){ const cv=document.createElement("canvas"); cv.width=cv.height=px; const x=cv.getContext("2d"), sc=px/9.5, c0=px/2;
-    x.fillStyle="#fff"; x.fillRect(0,0,px,px);
-    const stops=[[38,[30,40,140]],[40,[40,90,220]],[42,[40,170,220]],[43.5,[60,190,90]],[45,[230,220,60]],[46.5,[240,150,40]],[48,[220,50,40]],[51,[120,20,20]]];
-    const col=K=>{ if(K<=stops[0][0]) return stops[0][1]; for(let i=1;i<stops.length;i++) if(K<=stops[i][0]){ const [k0,c0_]=stops[i-1],[k1,c1]=stops[i], t=(K-k0)/(k1-k0); return c0_.map((v,j)=>Math.round(v+t*(c1[j]-v))); } return stops[stops.length-1][1]; };
-    const s_=Math.max(3,sc*0.26), key=T.useT?"Kt":"K";
-    for(const p of T.P){ if(p[key]==null) continue; const X=c0+p.y*Math.cos(p.th)*sc, Y=c0+p.y*Math.sin(p.th)*sc, c=col(Math.round(p[key]*2)/2); x.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(X-s_/2,Y-s_/2,s_,s_); }
-    x.strokeStyle="rgba(0,0,0,.35)"; x.lineWidth=1; [1,2,3,4].forEach(r=>{ x.beginPath(); x.arc(c0,c0,r*sc,0,2*Math.PI); x.stroke(); });
-    x.beginPath(); x.moveTo(0,c0); x.lineTo(px,c0); x.moveTo(c0,0); x.lineTo(c0,px); x.stroke();
-    x.fillStyle="#000"; x.font=`${Math.round(px/24)}px sans-serif`; x.fillText("0°",px-px/14,c0-4); x.fillText("90°",c0+4,px/18); x.fillText("180°",3,c0-4);
-    // legend
-    const lg=document.createElement("canvas"); lg.width=px; lg.height=Math.round(px/7); const l=lg.getContext("2d"); l.fillStyle="#fff"; l.fillRect(0,0,lg.width,lg.height);
-    for(let i=0;i<px;i++){ const K=38+13*i/px, c=col(K); l.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`; l.fillRect(i,0,1,lg.height*0.5); }
-    l.fillStyle="#000"; l.font=`${Math.round(px/26)}px sans-serif`; [38,40,42,44,46,48,50].forEach(K=>l.fillText(String(K),(K-38)/13*px-4,lg.height*0.9));
-    return {map:cv.toDataURL("image/png"),legend:lg.toDataURL("image/png")}; }
-  // screen radius h seen at image radius rho off a sphere (radius R, vertex D mm away, focal length f px)
-  function kcHofRho(rho,R,D,f){ const ang=ps=>{ const Px=R*Math.sin(ps), Pz=D+R-R*Math.cos(ps); return f*Px/Pz; }; let lo=0, hi=1.2; for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(ang(mid)<rho) lo=mid; else hi=mid; }
-    const ps=(lo+hi)/2, Px=R*Math.sin(ps), Pz=D+R-R*Math.cos(ps), L=Math.hypot(Px,Pz), vx=Px/L, vz=Pz/L, nx=Math.sin(ps), nz=-Math.cos(ps), dt=vx*nx+vz*nz, rx=vx-2*dt*nx, rz=vz-2*dt*nz; return Px+(-Pz/rz)*rx; }
-  // physical fit for small reflections: the sphere's own mapping, with centre, ellipse (e1, e2), radius R and an offset
-  function kcFitSphere(pts,c0,D,f,opt){ opt=opt||{}; let p=[c0[0],c0[1],0,0,7.8,0]; const P=pts.map(q=>({x:q[0],y:q[1],h:q[2],w:q[3]||1}));
-    const res=(pp,q)=>{ const dx=q.x-pp[0], dy=q.y-pp[1], r=Math.hypot(dx,dy), th=Math.atan2(dy,dx), re=r*(1-pp[2]*Math.cos(2*th)-pp[3]*Math.sin(2*th)); return q.h-(kcHofRho(re,pp[4],D,f)+pp[5]); };
-    const cost=pp=>{ let s=0; for(const q of P){ if(q.out) continue; const r=res(pp,q); s+=q.w*r*r; } if(opt.c0){ s+=(opt.cw||0)*((pp[0]-opt.c0[0])**2+(pp[1]-opt.c0[1])**2); } return s; };
-    let lam=1e-3, c=cost(p); const eps=[0.05,0.05,1e-4,1e-4,0.01,0.05], free=opt.fixA0?[1,1,1,1,1,0]:[1,1,1,1,1,1];
-    for(let it=0;it<30;it++){ const M=Array.from({length:6},()=>new Float64Array(6)), b=new Float64Array(6);
-      for(const q of P){ if(q.out) continue; const r0=res(p,q), J=eps.map((e,i)=>{ if(!free[i]) return 0; const pp=p.slice(); pp[i]+=e; return (res(pp,q)-r0)/e; }); for(let i=0;i<6;i++){ b[i]-=q.w*J[i]*r0; for(let j=0;j<6;j++) M[i][j]-=-q.w*J[i]*J[j]; } }
-      if(opt.c0){ for(let a=0;a<2;a++){ M[a][a]+=opt.cw||0; b[a]-=(opt.cw||0)*(p[a]-opt.c0[a]); } }
-      let ok=false; for(let tr=0;tr<8&&!ok;tr++){ const M2=M.map((r,i)=>{ const q=Float64Array.from(r); q[i]=q[i]*(1+lam)+(free[i]?0:1); return q; }), d=kcSolveLin(M2,Float64Array.from(b)); if(!d) break; const pn=p.map((v,i)=>v+d[i]); pn[4]=Math.max(5,Math.min(12,pn[4])); const cn=cost(pn); if(cn<c){ p=pn; c=cn; ok=true; lam=Math.max(1e-7,lam/4); } else lam*=6; }
-      if(!ok) break;
-      if(it===8){ const rs=P.filter(q=>!q.out).map(q=>Math.abs(res(p,q))).sort((a,b)=>a-b), mad=rs[Math.floor(rs.length/2)]||0.1; P.forEach(q=>{ q.out=Math.abs(res(p,q))>Math.max(1,5*1.4826*mad); }); c=cost(p); } }
-    const inl=P.filter(q=>!q.out), sw=inl.reduce((a,q)=>a+q.w,0), rms=Math.sqrt(inl.reduce((a,q)=>a+q.w*res(p,q)**2,0)/sw), E=Math.hypot(p[2],p[3]), phi=0.5*Math.atan2(p[3],p[2]);
-    return {cx:p[0],cy:p[1],e1:p[2],e2:p[3],R:p[4],a0:p[5],E,ax:Math.cos(phi),ay:Math.sin(phi),rms,n:inl.length}; }
-  // ---------------- κ: camera keratometry: a drifting Placido pattern centred on the front camera ----------------
-  // The screen shows rings of brightness ½(1 + cos(2πh/P − φ)) around the camera (h = distance from the camera on the
-  // screen), drifting outward for 2.2 s and back for 2.2 s. The cornea reflects them into the camera. Each camera pixel
-  // sees its brightness rise and fall, and the timing (phase) of that says exactly which screen radius it sees, whatever
-  // the iris behind it or the camera's focus. A model of the reflection (centre, ellipse, radial profile) is fitted to
-  // thousands of pixels; the ellipse gives the corneal astigmatism and axis, the scale gives the radii.
-  const KRT={cam:false,stream:null,vid:null,phase:"off",fr:[],msg:"",raf:0,tok:{},pat:null};
-  const KC_P=60, KC_HZ=1.0, KC_SEG=2.2, KC_LOC=1.2;   // KC_LOC: first second or so finds the eye in the whole camera view
-  // white-to-white (mm): typed value if plausible (9–14 mm), else the adult average
-  function kcWTW(){ const v=+S.kcWTW; return v>=9&&v<=14?v:11.7; }
-  function kcFpx(vw){ const f0=vw/(2*Math.tan(CAM.hfov/2*Math.PI/180)); if(S.kcFr&&S.kcFr*vw>0.4*f0&&S.kcFr*vw<2.5*f0) return S.kcFr*vw; try{ const c=ldCalib(vw); if(c) return c.f; }catch(e){} return vw/(2*Math.tan(CAM.hfov/2*Math.PI/180)); }
-  // camera position in canvas device px, from where it sits on the device's frame (as the patient sees the screen)
-  // camera position in canvas device px. The page is taken to fill the screen (full screen or the home-screen app), so the
-  // viewport's corners are the screen's; the canvas may sit anywhere in it.
-  // iPhones: the front camera sits inside the top of the display (notch or Dynamic Island), right of centre as you
-  // look at the screen. Approximate positions (mm; gap < 0 = below the display's top edge). Override in the settings.
-  function kcPhoneCam(){ if(!/iPhone/.test(navigator.userAgent)) return null; const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);
-    const island=[[393,852],[430,932],[402,874],[440,956]].some(([x,y])=>x===a&&y===b);
-    return island?{gap:-4.9,off:6.5}:{gap:-2.8,off:9}; }
-  function kcGeo(env){ const Wd=Math.round(env.W*env.dpr), Hd=Math.round(env.H*env.dpr), mm=env.dev, dpr=env.dpr, gap=S.kcGap!==""&&S.kcGap!=null&&isFinite(+S.kcGap)?+S.kcGap:(kcPhoneCam()?kcPhoneCam().gap:CAM.yAbove), side=S.kcSide||"top";
-    let rc={left:0,top:0}; try{ rc=$("cvs").getBoundingClientRect(); }catch(e){} const VW=innerWidth, VH=innerHeight, mmc=mm*dpr, off=(S.kcOff!==""&&S.kcOff!=null&&isFinite(+S.kcOff)?+S.kcOff:(kcPhoneCam()?kcPhoneCam().off:0))/mmc;
-    const cv= side==="bottom"?[VW/2+off,VH+gap/mmc]: side==="left"?[-gap/mmc,VH/2+off]: side==="right"?[VW+gap/mmc,VH/2+off]:[VW/2+off,-gap/mmc];
-    const cam=[(cv[0]-rc.left)*dpr,(cv[1]-rc.top)*dpr];
-    // rings cover the cornea from 0.75 to 4 mm out, faded in and out over the first and last 18% (a hard edge, blurred, smears one phase across the image) (screen radius h ↦ corneal height h·R/(2D+R)), at the distance found
-    const Dt=KRT.dEst||(+S.kcDt||13)*10, zh=y=>y*(2*Dt+7.8)/7.8, across=(side==="top"||side==="bottom"?VH:VW)*mmc+gap;
-    const h0=Math.max(gap+6,zh(0.75)), h1=Math.max(h0+40,Math.min(across-4,zh(4.0))), tp=0.18*(h1-h0), P=Math.max(30,Math.min(90,(h1-h0)/1.9));
-    return {Wd,Hd,mm,cam,gap,h0,h1,Dt,P,tp}; }
-  function kcPattern(env){ const G=kcGeo(env), q=3, w=Math.ceil(G.Wd/q), h=Math.ceil(G.Hd/q), key=[w,h,G.cam.join(),G.h0,G.h1,G.P].join("|");
-    if(KRT.pat&&KRT.pat.key===key) return KRT.pat;
-    const idx=new Uint8Array(w*h), on=new Uint8Array(w*h), amp=new Float32Array(w*h);
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const X=(x+0.5)*q, Y=(y+0.5)*q, hh=Math.hypot(X-G.cam[0],Y-G.cam[1])*G.mm, i=y*w+x;
-      on[i]=hh>=G.h0&&hh<=G.h1?1:0; const u=Math.max(0,Math.min(1,Math.min(hh-G.h0,G.h1-hh)/G.tp)); amp[i]=0.5-0.5*Math.cos(Math.PI*u); idx[i]=Math.round(hh/G.P*256)&255; }
-    const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
-    KRT.pat={key,w,h,q,idx,on,amp,cv,ctx:cv.getContext("2d"),img:cv.getContext("2d").createImageData(w,h),G}; return KRT.pat; }
-  // phase of the drift at time t (s) from the start: out (finding the eye, then the first half), then back
-  const kcPhi=t=>2*Math.PI*KC_HZ*(t<KC_LOC+KC_SEG?t:Math.max(0,2*(KC_LOC+KC_SEG)-t));
-  function kcPaint(ctx,env,phi){ const P=kcPattern(env), lut=new Uint8Array(256), o=Math.round(phi/(2*Math.PI)*256);
-    const lv=new Float32Array(256); for(let b=0;b<256;b++) lv[b]=0.5+0.5*Math.cos(2*Math.PI*b/256);
-    const D_=P.img.data; for(let i=0;i<P.idx.length;i++){ const v=P.on[i]?Math.round(255*enc(P.amp[i]*lv[(P.idx[i]-o)&255])):0; D_[4*i]=D_[4*i+1]=D_[4*i+2]=v; D_[4*i+3]=255; }
-    P.ctx.putImageData(P.img,0,0); ctx.imageSmoothingEnabled=true; ctx.fillStyle="#000"; ctx.fillRect(0,0,P.G.Wd,P.G.Hd); ctx.drawImage(P.cv,0,0,P.w*P.q,P.h*P.q); }
-  async function kcCamOn(){ if(KRT.cam) return; try{ if(typeof LD!=="undefined"&&LD.on) ldStop(true); }catch(e){}
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ KRT.msg="No camera access in this view."; draw(); return; }
-    KRT.msg="Asking for the camera…"; draw();
-    try{ KRT.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}}); }
-    catch(e){ KRT.msg=`Camera blocked (${e.name||e}).`; draw(); return; }
-    const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.srcObject=KRT.stream; KRT.vid=v; try{ await v.play(); }catch(e){}
-    for(let i=0;i<40&&!v.videoWidth;i++) await new Promise(r=>setTimeout(r,50));
-    KRT.vw=v.videoWidth; KRT.vh=v.videoHeight; KRT.cam=true; KRT.phase="align"; KRT.msg=`Camera ${KRT.vw}×${KRT.vh}. Loading the face tracker…`; kcPreview(); draw(); await kcFaceInit(); KRT.msg=`Camera ${KRT.vw}×${KRT.vh}.${KRT.fm?"":" (Face tracker unavailable: the eye is found from the rings' reflection instead.)"}`; draw(); }
-  // eye position from the face tracker (iris landmarks), while lining up: where to measure, and the distance from the
-  // iris size. Falls back to finding the rings' reflection if the tracker can't load.
-  async function kcFaceInit(){ if(KRT.fm||KRT.fmFail) return; try{
-      if(!window.FaceMesh) await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=FM_BASE+"face_mesh.js"; sc.crossOrigin="anonymous"; sc.onload=res; sc.onerror=()=>rej(new Error("blocked")); document.head.appendChild(sc); });
-      const fm=new window.FaceMesh({locateFile:f=>FM_BASE+f}); fm.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5,selfieMode:false});
-      fm.onResults(r=>{ const lm=r.multiFaceLandmarks&&r.multiFaceLandmarks[0]; if(!lm||lm.length<478){ KRT.eyeTr=null; return; } const W=KRT.vw, H=KRT.vh;
-        const iris=a=>{ const c=lm[a], d=Math.hypot((lm[a+1].x-lm[a+3].x)*W,(lm[a+1].y-lm[a+3].y)*H), d2=Math.hypot((lm[a+2].x-lm[a+4].x)*W,(lm[a+2].y-lm[a+4].y)*H); return {x:c.x*W,y:c.y*H,r:(d+d2)/4}; };
-        const A=iris(468), B=iris(473), od=A.x<B.x?A:B, os=A.x<B.x?B:A;      // unmirrored camera: the right eye is on the image's left
-        KRT.eyeTr={OD:od,OS:os,t:performance.now()}; });
-      await fm.initialize(); KRT.fm=fm; }catch(e){ KRT.fmFail=true; } }
-  function kcFaceTick(){ if(!KRT.fm||KRT.fmBusy||!KRT.vid||KRT.phase!=="align") return; KRT.fmBusy=true; KRT.fm.send({image:KRT.vid}).catch(()=>{}).finally(()=>{ KRT.fmBusy=false; }); }
-  function kcEyeNow(){ const T=KRT.eyeTr; if(!T||performance.now()-T.t>1500) return null; const e=T[S.eye["κ"]]; if(!e||!(e.r>3)) return null;
-    const f=kcFpx(KRT.vw), D=f*(kcWTW())/(2*e.r)-2.5; return {x:e.x,y:e.y,r:e.r,D}; }
-  function kcCamOff(){ KRT.cam=false; if(KRT.phase!=="analyse") KRT.phase="off"; cancelAnimationFrame(KRT.raf); try{ KRT.stream&&KRT.stream.getTracks().forEach(t=>t.stop()); }catch(e){} KRT.stream=null; KRT.vid=null; }
-  function kcCrop(c,D){ const f=kcFpx(KRT.vw||1280), Sc=D?2*Math.round(Math.max(60,Math.min(Math.min(KRT.vw,KRT.vh)*0.45,2.2*f*6/D))):2*Math.round(Math.min(KRT.vw,KRT.vh)*0.22), cx=c?c[0]:KRT.vw/2, cy=c?c[1]:KRT.vh/2;
-    return {Sc,sx:Math.round(Math.max(0,Math.min(KRT.vw-Sc,cx-Sc/2))),sy:Math.round(Math.max(0,Math.min(KRT.vh-Sc,cy-Sc/2)))}; }
-  // live camera view (whole frame, mirrored) in the far corner while lining up; the box is where the eye was found last time
-  function kcPreview(){ cancelAnimationFrame(KRT.raf); const tick=()=>{ if(!KRT.cam||KRT.phase!=="align"||S.mode!=="κ") return; const env=NT["κ"].env; if(env&&KRT.vid&&KRT.vid.videoWidth){
-        const cv=$("cvs"), ctx=p3ctx(cv), G=kcGeo(env), w=Math.round(Math.min(G.Wd,G.Hd)*0.42), h=Math.round(w*KRT.vh/KRT.vw), far=G.cam[0]<G.Wd/2?G.Wd-w-8:8, y0=G.cam[1]<G.Hd/2?G.Hd-h-8:8, k=w/KRT.vw;
-        ctx.save(); ctx.translate(far+w,y0); ctx.scale(-1,1); ctx.drawImage(KRT.vid,0,0,KRT.vw,KRT.vh,0,0,w,h);
-        kcFaceTick(); const E=kcEyeNow();
-        if(E){ const C=kcCrop([E.x,E.y],E.D); ctx.strokeStyle="#3ad"; ctx.lineWidth=2; ctx.strokeRect(C.sx*k,C.sy*k,C.Sc*k,C.Sc*k); }
-        ctx.restore();
-        const fs=Math.max(12,Math.round(w/16)); ctx.font=`600 ${fs}px sans-serif`; ctx.textAlign="left"; ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(far,y0,w,fs*1.6);
-        ctx.fillStyle=E?(E.D<90||E.D>200?"#fb4":"#6e6"):"#f66"; ctx.fillText(E?`${S.eye["κ"]} · ${Math.round(E.D/10)} cm (iris ${(2*E.r).toFixed(0)} px)${E.D<90?" · move back":E.D>200?" · come closer":" · good"}`:(KRT.fm?`${S.eye["κ"]} not found`:"live view"),far+6,y0+fs*1.15); }
-      KRT.raf=requestAnimationFrame(tick); }; KRT.raf=requestAnimationFrame(tick); }
-  // where in the whole view the screen's drifting rings are reflected (a cornea, the brightest flicker of all): the phase
-  // fit on small frames, high-passed so that skin lit by the screen doesn't count
-  // where in the whole view the cornea reflects the drifting rings. Walls and skin lit by the screen brighten and dim too,
-  // but all together (one phase over a patch); a corneal reflection shows the rings themselves, so its phase changes
-  // across a few pixels. Score = local modulation that doesn't add up in phase (Σ|z| − |Σz|, z = B·e^{iψ}), weighted
-  // toward dark ground (the reflection sits on the pupil and iris).
-  function kcLocate(sm,ts,sw,sh,q){ const PM=kcPhaseMap(sm,ts,sw,sh,KC_HZ), n=sw*sh, re=new Float32Array(n), im=new Float32Array(n);
-    for(let j=0;j<n;j++){ re[j]=PM.B[j]*Math.cos(PM.psi[j]); im[j]=PM.B[j]*Math.sin(PM.psi[j]); }
-    const s=2.5, Re=kcBlur(re,sw,sh,s), Im=kcBlur(im,sw,sh,s), Mb=kcBlur(PM.B,sw,sh,s), Ab=kcBlur(PM.A,sw,sh,4);
-    const as=Array.from(PM.A).sort((a,b)=>a-b), aMed=as[Math.floor(as.length/2)]||128; let bi=-1, bv=0;
-    const mg=Math.round(Math.min(sw,sh)*0.04);
-    for(let y=mg;y<sh-mg;y++) for(let x=mg;x<sw-mg;x++){ const i=y*sw+x, inc=Mb[i]-Math.hypot(Re[i],Im[i]), wd=Math.max(0,Math.min(1,1.3-Ab[i]/aMed)), v=inc*wd; if(v>bv){ bv=v; bi=i; } }
-    return bi<0?null:{x:(bi%sw+0.5)*q,y:(Math.floor(bi/sw)+0.5)*q,peak:bv,A:PM.A}; }
-  // radius (px) of the dark iris disc around a point: widest dark row near it (lids hide its top and bottom)
-  function kcIrisR(A,w,h,x0,y0){ const R=Math.round(Math.min(w,h)*0.25), vals=[]; for(let y=Math.max(0,Math.round(y0-R));y<Math.min(h,y0+R);y+=2) for(let x=Math.max(0,Math.round(x0-R));x<Math.min(w,x0+R);x+=2) vals.push(A[y*w+x]);
-    if(vals.length<50) return null; vals.sort((a,b)=>a-b); const thr=0.5*(vals[Math.floor(vals.length*0.1)]+vals[Math.floor(vals.length*0.7)]); let best=0;
-    for(let dy=-Math.round(R*0.5);dy<=0;dy++){ const y=Math.round(y0+dy); if(y<0||y>=h) continue; let xl=Math.round(x0), xr=Math.round(x0); if(A[y*w+xl]>=thr) continue;
-      while(xl>0&&A[y*w+xl-1]<thr) xl--; while(xr<w-1&&A[y*w+xr+1]<thr) xr++; best=Math.max(best,(xr-xl+1)/2); }
-    return best>=4&&best<R?best:null; }
-  function kcStopCap(){ KRT.tok.dead=true; KRT.tok={}; if(KRT.phase==="capture") KRT.phase=KRT.cam?"align":"off"; }
-  function kcMeasure(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
-    const tok={}; KRT.tok=tok; KRT.fr=[]; KRT.msg=""; KRT.dEst=null; KRT.geoCap=null; KRT.pat=null; KRT.C=kcCrop(null);
-    const E0=kcEyeNow(); if(KRT.fm&&!E0){ KRT.msg=`The ${S.eye["κ"]} isn't in the camera's view (or the face tracker can't see it): face the screen with that eye open.`; draw(); return; }
-    KRT.phase="capture"; if(E0){ KRT.dEst=Math.max(50,Math.min(300,E0.D)); KRT.C=kcCrop([E0.x,E0.y],KRT.dEst); KRT.C.found=true; KRT.C.src="tracker"; KRT.C.ir=E0.r; KRT.C.ex=E0.x-KRT.C.sx; KRT.C.ey=E0.y-KRT.C.sy; KRT.geoCap=kcGeo(env); } cancelAnimationFrame(KRT.raf);
-    const v=KRT.vid, cv=$("cvs"), ctx=p3ctx(cv), q=Math.max(1,Math.round(KRT.vw/960)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q);
-    const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
-    let oc=null, ox=null; const T=KC_LOC+2*KC_SEG+0.15, A1=KC_LOC+KC_SEG;
-    KRT.t0=performance.now();
-    const paint=()=>{ if(tok.dead) return; const t=(performance.now()-KRT.t0)/1000; if(t>T){ kcAnalyseRun(tok); return; } kcPaint(ctx,env,kcPhi(t)); requestAnimationFrame(paint); };
-    const grab=(now,md)=>{ if(tok.dead) return; const tc=((md&&(md.captureTime||md.expectedDisplayTime))||now||performance.now()), t=(tc-KRT.t0)/1000;
-      if(t<KC_LOC-0.05){ if(t>0.15){ sx_.drawImage(v,0,0,sw,sh); const d_=sx_.getImageData(0,0,sw,sh).data, g=new Uint8Array(sw*sh); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; sm.push(g); st.push(t); } }
-      else { if(!oc&&KRT.C.src==="tracker"){ oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); }
-        if(!oc){ const L=sm.length>=8?kcLocate(sm,st,sw,sh,q):null; KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0;
-          if(L&&L.A){ const r_=kcIrisR(L.A,sw,sh,L.x/q,L.y/q); if(r_){ const f=kcFpx(KRT.vw), De=f*(kcWTW())/(2*r_*q)-2.5; KRT.dEst=Math.max(50,Math.min(300,De)); } }
-          KRT.C=kcCrop(L?[L.x,L.y]:null,KRT.dEst); KRT.C.found=!!L; KRT.C.peak=L?+L.peak.toFixed(1):0; KRT.geoCap=kcGeo(env); KRT.pat=null;
-          oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); }
-        const C=KRT.C; if(t>KC_LOC+0.1&&t<T&&!(t>A1&&t<A1+0.3)){ ox.drawImage(v,C.sx,C.sy,C.Sc,C.Sc,0,0,C.Sc,C.Sc); const d_=ox.getImageData(0,0,C.Sc,C.Sc).data, g=new Uint8Array(C.Sc*C.Sc);
-          for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; KRT.fr.push({g,t}); } }
-      if(t<T) next(); };
-    let lastT=-1; const next=()=>{ if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(grab); else requestAnimationFrame(now=>{ if(v.currentTime!==lastT){ lastT=v.currentTime; grab(now,null); } else next(); }); };
-    draw(); requestAnimationFrame(paint); next(); }
-  // ---- tear film: non-invasive break-up time from the same drifting rings ----
-  // After the eye is found, the patient blinks; from the end of that blink, a phase map is fitted every 0.5 s over the
-  // last 1 s of frames. Each map is compared with the first one: a global shift (head movement) is removed, and pixels
-  // whose phase moved by more than ~0.35 rad (the reflection locally distorted) or whose ring contrast halved count as
-  // broken up. NIBUT = time from the blink until that share passes 5% (and stays). Blinks: sudden change in brightness
-  // over the cornea (the lid).
-  function kcTear(){ if(!KRT.cam){ kcCamOn(); return; } if(KRT.phase!=="align") return; const env=NT["κ"].env; if(!env) return;
-    const tok={}; KRT.tok=tok; KRT.msg="Find the eye…"; KRT.C=kcCrop(null); const E0=kcEyeNow(); if(KRT.fm&&!E0){ KRT.msg=`The ${S.eye["κ"]} isn't in the camera's view: face the screen with that eye open.`; draw(); return; } KRT.phase="tear"; if(E0){ KRT.C=kcCrop([E0.x,E0.y],Math.max(50,Math.min(300,E0.D))); KRT.C.found=true; KRT.C.src="tracker"; } cancelAnimationFrame(KRT.raf);
-    const v=KRT.vid, ctx=p3ctx($("cvs")), q=Math.max(1,Math.round(KRT.vw/320)), sw=Math.floor(KRT.vw/q), sh=Math.floor(KRT.vh/q), w=2*Math.PI*KC_HZ;
-    const sc=document.createElement("canvas"); sc.width=sw; sc.height=sh; const sx_=sc.getContext("2d",{willReadFrequently:true}), sm=[], st=[];
-    let oc=null, ox=null, n=0, mask=null, lum=[], state="wait", tOpen=null, blinks=0, inBlink=false, base=null, wins=[], hist=[], lastMap=null, ended=null;
-    KRT.t0=performance.now();
-    const MAXT=30, MAXOPEN=22;
-    const paint=()=>{ if(tok.dead) return; const t=(performance.now()-KRT.t0)/1000; kcPaint(ctx,env,w*t);
-      const G=kcGeo(env), fs=Math.round(Math.min(G.Wd,G.Hd)/30); ctx.fillStyle="#bbb"; ctx.font=`${fs}px sans-serif`; ctx.textAlign="center";
-      const msg=state==="wait"?(oc?"Blink twice, then keep your eyes open":"Look into the camera"):state==="open"?`Keep your eyes open… ${(t-tOpen).toFixed(0)} s`:"";
-      ctx.fillText(msg,G.cam[1]<G.Hd/2?G.Wd/2:G.Wd/2,G.cam[1]<G.Hd/2?G.Hd-fs:fs*1.5);
-      if(state!=="done") requestAnimationFrame(paint); };
-    const finish=why=>{ if(state==="done") return; state="done"; ended=why; const R_=ntR("κ"); R_.tear=R_.tear||{};
-      const open=tOpen!=null?(Math.min((performance.now()-KRT.t0)/1000,MAXT)-tOpen):0; let nib=null;
-      for(let i=0;i+1<hist.length;i++) if(hist[i][1]>0.05&&hist[i+1][1]>0.05){ nib=hist[i][0]; break; }
-      if(nib==null&&hist.length&&hist[hist.length-1][1]>0.08) nib=hist[hist.length-1][0];
-      const W_=320,H_=150,x0=34,pw=W_-44,ph=H_-34, Tm=Math.max(10,open), X=t=>x0+t/Tm*pw, Y=f=>8+ph*(1-Math.min(1,f/0.4));
-      let svg=`<svg viewBox="0 0 ${W_} ${H_}" style="width:320px" font-size="10"><rect x="${x0}" y="8" width="${pw}" height="${ph}" fill="none" stroke="currentColor" stroke-opacity=".3"/>`;
-      [0,0.1,0.2,0.3,0.4].forEach(f=>svg+=`<text x="${x0-4}" y="${Y(f)+3}" text-anchor="end" fill="currentColor">${Math.round(f*100)}%</text>`);
-      for(let t=0;t<=Tm;t+=5) svg+=`<text x="${X(t)}" y="${H_-12}" text-anchor="middle" fill="currentColor">${t}s</text>`;
-      svg+=`<line x1="${x0}" x2="${x0+pw}" y1="${Y(0.05)}" y2="${Y(0.05)}" stroke="#d0342c" stroke-dasharray="3 3"/>`;
-      if(hist.length) svg+=`<polyline points="${hist.map(([t,f])=>`${X(t).toFixed(1)},${Y(f).toFixed(1)}`).join(" ")}" fill="none" stroke="#2563eb" stroke-width="2"/>`;
-      if(nib!=null) svg+=`<line x1="${X(nib)}" x2="${X(nib)}" y1="8" y2="${8+ph}" stroke="#d0342c"/>`;
-      svg+=`</svg>`;
-      R_.tear[S.eye["κ"]]={nibut:nib,open,blinks,ended:why,svg,map:lastMap,hist:hist.map(([t,f])=>[+t.toFixed(2),+f.toFixed(3)]),when:Date.now()};
-      KRT.phase=KRT.cam?"align":"off"; KRT.msg=nib!=null?`Tear film: break-up at ${nib.toFixed(1)} s.`:`Tear film: no break-up seen in ${open.toFixed(1)} s.`; save(); beep(660,200); draw(); if(KRT.cam) kcPreview(); };
-    const winMap=W=>{ const Sc=KRT.C.Sc, N=W.t.length; let S11=N,S12=0,S13=0,S22=0,S23=0,S33=0; W.t.forEach(t=>{ const c=Math.cos(w*t), s=Math.sin(w*t); S12+=c; S13+=s; S22+=c*c; S23+=c*s; S33+=s*s; });
-      const M=[[S11,S12,S13],[S12,S22,S23],[S13,S23,S33]], inv=[0,1,2].map(i=>{ const e=[0,0,0]; e[i]=1; return kcSolveLin(M.map(r=>Float64Array.from(r)),Float64Array.from(e)); });
-      const ps=new Float32Array(Sc*Sc), B=new Float32Array(Sc*Sc); for(let j=0;j<Sc*Sc;j++){ const a0=W.s0[j], a1=W.s1[j], a2=W.s2[j];
-        const b=inv[0][1]*a0+inv[1][1]*a1+inv[2][1]*a2, c=inv[0][2]*a0+inv[1][2]*a1+inv[2][2]*a2; B[j]=Math.hypot(b,c); ps[j]=Math.atan2(c,b); } return {ps,B}; };
-    const newWin=t=>({t0:t,t:[],s0:new Float32Array(KRT.C.Sc**2),s1:new Float32Array(KRT.C.Sc**2),s2:new Float32Array(KRT.C.Sc**2)});
-    const compare=(Mw,tc)=>{ const Sc=KRT.C.Sc, idx=[], d=[]; for(let j=0;j<Sc*Sc;j++){ if(!mask[j]) continue; idx.push(j); d.push(kcWrap(Mw.ps[j]-base.ps[j])); }
-      // remove offset + head shift: Δψ ≈ a + b·∂ψ/∂x + c·∂ψ/∂y
-      const M=[[0,0,0],[0,0,0],[0,0,0]], r=[0,0,0]; idx.forEach((j,k)=>{ const row=[1,base.gx[j],base.gy[j]]; for(let a=0;a<3;a++){ r[a]+=row[a]*d[k]; for(let b=0;b<3;b++) M[a][b]+=row[a]*row[b]; } });
-      const cf=kcSolveLin(M.map(x=>Float64Array.from(x)),Float64Array.from(r))||[0,0,0]; let bad=0; const map=new Uint8Array(Sc*Sc);
-      idx.forEach((j,k)=>{ const res=d[k]-(cf[0]+cf[1]*base.gx[j]+cf[2]*base.gy[j]); if(Math.abs(res)>0.35||Mw.B[j]<0.5*base.B[j]){ bad++; map[j]=2; } else map[j]=1; });
-      hist.push([tc,bad/Math.max(1,idx.length)]); return map; };
-    const mapImg=mp=>{ const Sc=KRT.C.Sc, c=document.createElement("canvas"); c.width=c.height=Sc; const x=c.getContext("2d"), im=x.createImageData(Sc,Sc);
-      for(let j=0;j<Sc*Sc;j++){ const v=mp[j], g=base.A?Math.min(255,base.A[j]):0; im.data[4*j]=v===2?220:v===1?g*0.5:g*0.3; im.data[4*j+1]=v===2?40:v===1?g*0.5+60:g*0.3; im.data[4*j+2]=v===2?40:g*0.3; im.data[4*j+3]=255; }
-      x.putImageData(im,0,0); return c.toDataURL("image/jpeg",0.8); };
-    const grab=(now,md)=>{ if(tok.dead||state==="done") return; const tc=((md&&(md.captureTime||md.expectedDisplayTime))||now||performance.now()), t=(tc-KRT.t0)/1000;
-      if(t>MAXT){ finish("time limit"); return; }
-      if(t<KC_LOC-0.05){ if(t>0.15){ sx_.drawImage(v,0,0,sw,sh); const d_=sx_.getImageData(0,0,sw,sh).data, g=new Uint8Array(sw*sh); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8; sm.push(g); st.push(t); } next(); return; }
-      if(!oc){ const L=KRT.C.src==="tracker"?null:(sm.length>=8?kcLocate(sm,st,sw,sh,q):null); if(KRT.C.src!=="tracker"){ KRT.C=kcCrop(L?[L.x,L.y]:null); KRT.C.found=!!L; } oc=document.createElement("canvas"); oc.width=oc.height=KRT.C.Sc; ox=oc.getContext("2d",{willReadFrequently:true}); KRT.msg="Blink twice, then keep the eyes open."; draw(); }
-      const C=KRT.C, Sc=C.Sc; ox.drawImage(v,C.sx,C.sy,Sc,Sc,0,0,Sc,Sc); const d_=ox.getImageData(0,0,Sc,Sc).data, g=new Uint8Array(Sc*Sc); for(let i=0;i<g.length;i++) g[i]=(77*d_[4*i]+150*d_[4*i+1]+29*d_[4*i+2])>>8;
-      // blink detector: mean brightness of the central half of the crop against its recent level
-      let m=0,c_=0; const r0=Sc/4; for(let y=Math.round(Sc/2-r0);y<Sc/2+r0;y+=2) for(let x=Math.round(Sc/2-r0);x<Sc/2+r0;x+=2){ m+=g[y*Sc+x]; c_++; } m/=c_;
-      const ref=lum.length>=6?lum.slice().sort((a,b)=>a-b)[Math.floor(lum.length/2)]:m, dev=Math.abs(m-ref), blinkNow=lum.length>=6&&dev>Math.max(6,0.08*ref);
-      if(blinkNow&&!inBlink){ inBlink=true; blinks++; if(state==="open"){ if(t-tOpen<2.0){ state="wait"; wins=[]; base=null; hist=[]; lastMap=null; } else { finish("a blink"); return; } } }
-      if(!blinkNow){ if(inBlink){ inBlink=false; if(state==="wait"){ state="open"; tOpen=t+0.15; wins=[]; base=null; } } lum.push(m); if(lum.length>20) lum.shift(); }
-      if(state==="wait"&&t>KC_LOC+8&&blinks===0){ state="open"; tOpen=t; }      // no blink seen: start anyway
-      if(state==="open"&&t>=tOpen&&!inBlink){
-        if(!wins.length||t-wins[wins.length-1].t0>=0.5) wins.push(newWin(t));
-        for(const W of wins){ const c=Math.cos(w*t), s=Math.sin(w*t); W.t.push(t); for(let j=0;j<g.length;j++){ const v_=g[j]; W.s0[j]+=v_; W.s1[j]+=v_*c; W.s2[j]+=v_*s; } }
-        while(wins.length&&t-wins[0].t0>=1.0){ const W=wins.shift(), Mw=winMap(W), tc_=W.t0+0.5-tOpen;
-          if(!base){ base=Mw; const bs=Array.from(Mw.B).sort((a,b)=>a-b), ref_=bs[Math.floor(bs.length*0.995)]||1; mask=new Uint8Array(Sc*Sc); base.gx=new Float32Array(Sc*Sc); base.gy=new Float32Array(Sc*Sc);
-            base.A=new Float32Array(Sc*Sc); for(let j=0;j<Sc*Sc;j++) base.A[j]=W.s0[j]/W.t.length;
-            for(let y=2;y<Sc-2;y++) for(let x=2;x<Sc-2;x++){ const j=y*Sc+x; base.gx[j]=kcWrap(Mw.ps[j+1]-Mw.ps[j-1])/2; base.gy[j]=kcWrap(Mw.ps[j+Sc]-Mw.ps[j-Sc])/2; mask[j]=Mw.B[j]>0.35*ref_?1:0; }
-            hist.push([tc_,0]); }
-          else { const mp=compare(Mw,tc_); lastMap=mapImg(mp); } }
-        if(t-tOpen>MAXOPEN){ finish("time limit"); return; } }
-      next(); };
-    let lastT=-1; const next=()=>{ if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(grab); else requestAnimationFrame(now=>{ if(v.currentTime!==lastT){ lastT=v.currentTime; grab(now,null); } else next(); }); };
-    KRT.tearStop=()=>finish("stopped"); draw(); requestAnimationFrame(paint); next(); }
-  function kcAnalyseRun(tok){ KRT.phase="analyse"; KRT.msg="Analysing…"; draw();
-    setTimeout(()=>{ if(tok.dead) return; let out; try{ out=kcSolve(); }catch(e){ out={ok:false,why:`analysis error (${String(e&&e.message||e)})`}; }
-      KRT.phase=KRT.cam?"align":"off"; if(!out.ok){ KRT.msg=`No measurement: ${out.why}. (${KRT.fr.length} frames, camera ${KRT.vw}×${KRT.vh}, distance ≈ ${KRT.dEst?Math.round(KRT.dEst/10)+" cm":"?"}, eye area ${KRT.C?KRT.C.Sc:0} px${KRT.C?(KRT.C.found?`, eye ${KRT.C.src==="tracker"?"from the face tracker":`found (strength ${KRT.C.peak})`}`:", eye not found"):""})`; beep(330,250); }
-      else { const eye=S.eye["κ"], R_=ntR("κ"); (R_[eye]=R_[eye]||[]).forEach(o=>{ if(o.topo){ delete o.topo.img; delete o.topo.leg; } }); R_[eye].push(out); if(R_[eye].length>5) R_[eye].shift(); KRT.msg=`Measured (${out.nf} frames).`; save(); beep(660,200); }
-      draw(); if(KRT.cam) kcPreview(); },30); }
-  // what the camera saw on the last attempt: the average frame, and where the rings' reflection was found (how much
-  // each pixel brightened and dimmed with the drift)
-  function kcDbg(PM,Sc){ try{ const mk=(arr,norm)=>{ const c=document.createElement("canvas"); c.width=c.height=Sc; const x=c.getContext("2d"), im=x.createImageData(Sc,Sc);
-        for(let i=0;i<Sc*Sc;i++){ const v=Math.max(0,Math.min(255,Math.round(255*arr[i]/norm))); im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=v; im.data[4*i+3]=255; } x.putImageData(im,0,0); return c.toDataURL("image/jpeg",0.8); };
-      const bs=Array.from(PM.B).sort((a,b)=>a-b), bm=bs[Math.floor(bs.length*0.995)]||1; let am=0; for(const v of PM.A) am=Math.max(am,v);
-      KRT.dbg={A:mk(PM.A,am||255),B:mk(PM.B,bm),bm:+bm.toFixed(1)}; }catch(e){} }
-  function kcSave(){ const L=KRT.lastCap; if(!L){ KRT.msg="No capture to save yet."; return; }
-    const hdr=JSON.stringify({v:1,Sc:L.C.Sc,C:L.C,vw:L.vw,vh:L.vh,f:L.f,G:L.G,ts:L.fr.map(o=>o.t),dEst:L.dEst,hz:KC_HZ,seg:KC_SEG,loc:KC_LOC,ua:navigator.userAgent}), hb=new TextEncoder().encode(hdr), len=new Uint8Array(new Uint32Array([hb.length]).buffer);
-    const blob=new Blob([len,hb,...L.fr.map(o=>o.g)],{type:"application/octet-stream"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`eyelab-kerato-${Date.now()}.bin`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); KRT.msg="Capture saved (send it to Claude to check)."; }
-  function kcSolve(){ const C=KRT.C, Sc=C.Sc, F=KRT.fr; KRT.lastCap={fr:F,C,vw:KRT.vw,vh:KRT.vh,f:kcFpx(KRT.vw),G:KRT.geoCap,dEst:KRT.dEst};
-    if(KRT.dEst&&KRT.dEst<45) return {ok:false,why:`too close (about ${Math.round(KRT.dEst/10)} cm by the iris size): move back to 12–16 cm. If you weren't that close, use "I'm at 30 cm" to calibrate the distance`}; if(F.length<40) return {ok:false,why:`only ${F.length} camera frames came in (need 40+): the camera is too slow or was busy`};
-    const RG=kcRegister(F.map(o=>o.g),Sc,Sc), g1=[],t1=[],g2=[],t2=[]; const A1=KC_LOC+KC_SEG; F.forEach((o,i)=>{ if(o.t<A1){ g1.push(RG.frames[i]); t1.push(o.t); } else { g2.push(RG.frames[i]); t2.push(2*A1-o.t); } });
-    if(g1.length<15||g2.length<15) return {ok:false,why:"too few frames in one direction"};
-    const PM=kcPhaseJoin(kcPhaseMap(g1,t1,Sc,Sc,KC_HZ),kcPhaseMap(g2,t2,Sc,Sc,KC_HZ)); kcDbg(PM,Sc); const env=NT["κ"].env, G=KRT.geoCap||kcGeo(env), f=kcFpx(KRT.vw), ppx=KRT.vw/2-C.sx, ppy=KRT.vh/2-C.sy;
-    const disc=C.ir?[C.ex,C.ey,C.ir*0.95]:null, r0=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0,h1:G.h1,tp:G.tp},{disc,c0:C.ir?[C.ex,C.ey]:null}); if(!r0.ok) return {ok:false,why:r0.why==="too little of the pattern is visible"?"the rings' reflection wasn't found"+(C.found?"":" (no eye found in the camera view)")+": about "+Math.round(G.Dt/10)+" cm away, looking into the lens, other eye covered, room dim":r0.why};
-    if(!isFinite(r0.rms)||r0.rms>3||!(r0.a1>0)) return {ok:false,why:`the rings' reflection wasn't clear${C.found?"":" (no eye found in the camera view)"}: about ${Math.round(G.Dt/10)} cm away, looking into the lens, room dim`};
-    const wtw=kcWTW(), rIn=Math.max(15,(r0.rMax||0)*1.12), rOut=Sc*0.48, LB=rIn<rOut-12?kcLimbus(PM.A,Sc,Sc,[r0.cx,r0.cy],rIn,rOut):null;
-    const sec=Math.hypot((r0.cx-ppx)/f,(r0.cy-ppy)/f,1), D=LB?sec*f*wtw/(2*LB.r)-2.5:G.Dt;
-    const r=kcPhaseFit(PM,Sc,Sc,{P:G.P,h0:G.h0,h1:G.h1,tp:G.tp,f,ppx,ppy,D},{disc,c0:C.ir?[C.ex,C.ey]:null}); if(!r.ok) return {ok:false,why:r.why};
-    const Rm=7.8, href=Math.min(G.h1-(G.tp||8),Math.max(G.h0+(G.tp||6),1.5*(2*D+Rm)/Rm)), re=r.rhoOf(href), RL=kcRfromRho(re*(1+r.E),href,D,f), RS=kcRfromRho(re*(1-r.E),href,D,f);
-    if(r.off&&r.off.alpha>8) return {ok:false,why:`the eye was ${r.off.alpha.toFixed(0)}° off the camera's axis: hold the device so the measured eye is straight in front of the camera (on a phone: eye level with the camera, the phone's top edge at eye height)`};
-    const ax=((Math.atan2(-r.ay,r.ax)*180/Math.PI)%180+180)%180, K1=337.5/RL, K2=337.5/RS;
-    if(!(K1>33&&K2<62)||r.rms>1.2) return {ok:false,why:`the fit didn't make sense (K ${K1.toFixed(1)}/${K2.toFixed(1)}, fit error ${r.rms.toFixed(2)} mm, distance ${D.toFixed(0)} mm): check the camera settings and that the reflection shows clearly in the right-hand picture below`};
-    return {ok:true,K1:+K1.toFixed(2),K2:+K2.toFixed(2),ax1:Math.round(ax)%180,cyl:+(K2-K1).toFixed(2),Km:+((K1+K2)/2).toFixed(2),R1:+RL.toFixed(2),R2:+RS.toFixed(2),
-      zone:+(2*href*((RL+RS)/2)/(2*D+(RL+RS)/2)).toFixed(1),D:+D.toFixed(0),Dsrc:LB?"limbus":"assumed",alpha:+(r.off?r.off.alpha:0).toFixed(1),sigma:+r.sigma.toFixed(1),rms:+r.rms.toFixed(2),n:r.n,nf:F.length,
-      lag:+(PM.lagPhase/(2*Math.PI*KC_HZ)*1000).toFixed(0),reg:+Math.max(...RG.shifts.map(s=>Math.hypot(s[0],s[1]))).toFixed(1),wtw,cal:!!S.kcFr,
-      topo:(()=>{ try{ const T=kcTopo(r,D,f); if(!T) return null; T.useT=true; const im=kcTopoImg(T,280); return {img:im.map,leg:im.legend,KtC:T.KtC&&+T.KtC.toFixed(2),KtMax:T.KtMax&&+T.KtMax.toFixed(2),tanSteep:T.tanSteep!=null?+T.tanSteep.toFixed(2):null,yMin:+T.yMin.toFixed(1),yMax:+T.yMax.toFixed(1),Kc:T.Kc&&+T.Kc.toFixed(2),Kinf:T.Kinf&&+T.Kinf.toFixed(2),infSteep:T.infSteep!=null?+T.infSteep.toFixed(2):null,irr:T.irr!=null?+T.irr.toFixed(2):null,skew:T.skew!=null?Math.round(T.skew):null,cylIn:T.inner&&+T.inner.cyl.toFixed(2),cylOut:T.outer&&+T.outer.cyl.toFixed(2)}; }catch(e){ return null; } })(),
-      fit:{a0:r.a0,a1:r.a1,a3:r.a3,E:r.E,href,rL:LB?LB.r:null,sec,f,vw:KRT.vw},when:Date.now()}; }
-  // device calibration: the focal length that makes the last measurement of this eye read the known mean K
-  function kcCalibrate(){ const eye=S.eye["κ"], L=(ntR("κ")[eye]||[]), m=L[L.length-1], Kk=+S.kcKnownK;
-    if(!m||!m.fit||!m.fit.rL){ KRT.msg="Measure an eye whose K you know first (with the limbus visible)."; return; } if(!(Kk>30&&Kk<60)){ KRT.msg="Type the known mean K (D) first."; return; }
-    const F=m.fit, rho=h=>{ let r=(h-F.a0)/F.a1; for(let i=0;i<30;i++){ const g=F.a0+F.a1*r+F.a3*r*r*r-h, dg=F.a1+3*F.a3*r*r; r-=g/dg; } return r; };
-    const Kof=f=>{ const D=F.sec*f*m.wtw/(2*F.rL)-2.5, re=rho(F.href), R=(kcRfromRho(re*(1+F.E),F.href,D,f)+kcRfromRho(re*(1-F.E),F.href,D,f))/2; return 337.5/R; };
-    let lo=F.f*0.6, hi=F.f*1.6; for(let i=0;i<50;i++){ const mid=(lo+hi)/2; if(Kof(mid)>Kk) lo=mid; else hi=mid; }
-    const fN=(lo+hi)/2; S.kcFr=fN/F.vw; save(); KRT.msg=`Calibrated: focal length ${fN.toFixed(0)} px (was ${F.f.toFixed(0)}). Measure again to use it.`; }
-  function kcMean(L){ if(!L||!L.length) return null; const n=L.length, J=L.map(o=>[o.cyl/2*Math.cos(2*o.ax1*Math.PI/180),o.cyl/2*Math.sin(2*o.ax1*Math.PI/180)]);
-    const j0=J.reduce((a,b)=>a+b[0],0)/n, j1=J.reduce((a,b)=>a+b[1],0)/n, cyl=2*Math.hypot(j0,j1), ax=((Math.atan2(j1,j0)/2*180/Math.PI)+180)%180, Km=L.reduce((a,o)=>a+o.Km,0)/n;
-    const sdK=n>1?Math.sqrt(L.reduce((a,o)=>a+(o.Km-Km)**2,0)/(n-1)):null, sdC=n>1?Math.sqrt(J.reduce((a,b)=>a+((b[0]-j0)**2+(b[1]-j1)**2)*4,0)/(n-1)):null;
-    return {n,Km,cyl,ax1:Math.round(ax)%180,K1:Km-cyl/2,K2:Km+cyl/2,sdK,sdC}; }
-  const kcType=ax=>{ const st=(ax+90)%180; return st>=60&&st<=120?"with-the-rule":st<=30||st>=150?"against-the-rule":"oblique"; };
-  NT["κ"]={ name:"Keratometry (camera)",
-    ctl:`<label data-modes="κ">Camera<div class="btns"><button type="button" data-nta="κ:cam" class="primary">Start / stop camera (C)</button><button type="button" data-nta="κ:start">Measure K (S)</button><button type="button" data-nta="κ:tear">Tear film (T)</button><button type="button" data-nta="κ:tearstop">End tear film</button><button type="button" data-nta="κ:save">Save last capture</button><button type="button" data-nta="κ:dcal">I'm at 30 cm (calibrate distance)</button></div></label>
-      <label data-modes="κ">Working distance<select data-ntk="kcDt" data-ntt="num"><option value="11">11 cm</option><option value="13" selected>13 cm</option><option value="16">16 cm</option><option value="20">20 cm</option></select></label>
-      <label data-modes="κ">Patient's white-to-white <span class="u">(mm)</span><input data-ntk="kcWTW" data-ntt="num" type="number" step="0.1" min="9" max="14" placeholder="11.7"></label>
-      <label data-modes="κ">Camera is on the screen's<select data-ntk="kcSide"><option value="top">top edge</option><option value="left">left edge</option><option value="right">right edge</option><option value="bottom">bottom edge</option></select></label>
-      <label data-modes="κ">Camera beyond the screen edge <span class="u">(mm)</span><input data-ntk="kcGap" data-ntt="num" type="number" step="0.5" title="Negative if the camera is inside the screen (notch or Dynamic Island)" placeholder="auto (iPhone: −2.8)"></label>
-      <label data-modes="κ">Camera offset along the edge <span class="u">(mm, + = right/down)</span><input data-ntk="kcOff" data-ntt="num" type="number" step="0.5" placeholder="auto (iPhone: +9)"></label>
-      <label data-modes="κ">Calibrate with an eye of known K <span class="u">(mean K, D)</span><input data-ntk="kcKnownK" data-ntt="num" type="number" step="0.01" placeholder="e.g. 43.50"><div class="btns"><button type="button" data-nta="κ:cal">Calibrate from last measurement</button><button type="button" data-nta="κ:calx">Clear calibration</button></div></label>`,
-    stop(){ if(KRT.phase==="tear"){ KRT.tok.dead=true; KRT.phase="align"; } kcStopCap(); kcCamOff(); }, clear(){ S.ntRes&&(S.ntRes["κ"]={}); KRT.dbg=null; },
-    act(a){ if(a==="cam"){ if(KRT.cam){ kcStopCap(); kcCamOff(); KRT.msg="Camera off."; } else kcCamOn(); }
-      else if(a==="start") kcMeasure(); else if(a==="tear") kcTear(); else if(a==="save") kcSave(); else if(a==="dcal"){ const T=KRT.eyeTr&&performance.now()-KRT.eyeTr.t<1500?KRT.eyeTr:null; if(!KRT.cam||!T){ KRT.msg="Start the camera and face it with both eyes open first."; } else { const r=(T.OD.r+T.OS.r)/2, wtw=kcWTW(), f=2*r*(300+2.5)/wtw, f0=KRT.vw/(2*Math.tan(CAM.hfov/2*Math.PI/180)); if(!(f>0.4*f0&&f<2.5*f0)){ KRT.msg=`That doesn't look right (iris ${r.toFixed(1)} px wide → focal length ${f.toFixed(0)} px): check both eyes are open and you're at 30 cm, and try again.`; draw(); return; } S.kcFr=f/KRT.vw; save(); KRT.msg=`Distance calibrated: camera focal length ${f.toFixed(0)} px (from your iris size at 30 cm). The live view distance should now read right.`; } } else if(a==="tearstop"){ if(KRT.phase==="tear"&&KRT.tearStop) KRT.tearStop(); } else if(a==="cal") kcCalibrate(); else if(a==="calx"){ S.kcFr=null; save(); KRT.msg="Calibration cleared (distance and K)."; }
-      else { kcStopCap(); } draw(); },
-    hud(){ return KRT.phase==="tear"?"blink twice, then keep the eyes open · Space ends":KRT.phase==="capture"?"look into the camera lens · hold still · don't blink":KRT.cam?"S measure · C camera off":"C start the camera"; },
-    key(k,e,up){ if(up) return false; if(k==="s"||k==="S"){ kcMeasure(); return true; } if(k==="c"||k==="C"){ this.act("cam"); return true; } if(k==="t"||k==="T"){ kcTear(); return true; } if(k===" "&&KRT.phase==="tear"&&KRT.tearStop){ KRT.tearStop(); return true; } return false; },
-    draw(env){ this.env=env; const g_=ntCv(env,"#000"), ctx=g_.ctx; env.stage.style.background="#000";
-      kcPaint(ctx,env,KRT.phase==="capture"?kcPhi((performance.now()-KRT.t0)/1000):KRT.phase==="tear"?2*Math.PI*KC_HZ*(performance.now()-KRT.t0)/1000:0);
-      const R_=ntR("κ"), eye=S.eye["κ"], G=kcGeo(env), fmt=e=>{ const L=R_[e]; if(!L||!L.length) return `${e}: –`; const M=kcMean(L), last=L[L.length-1], st=(M.ax1+90)%180;
-        return `${e}: K1 <b>${M.K1.toFixed(2)}</b> @ ${M.ax1}° · K2 <b>${M.K2.toFixed(2)}</b> @ ${st}° · corneal astigmatism <b>${M.cyl.toFixed(2)} D @ ${st}°</b> (${M.cyl<0.25?"near spherical":kcType(M.ax1)}) · mean K ${M.Km.toFixed(2)}${last.cal?"":" (uncalibrated)"} · ${M.n} measurement${M.n>1?"s":""}${M.n>1?` (SD mean K ${M.sdK.toFixed(2)}, cyl ${M.sdC.toFixed(2)})`:""}`; };
-      const L=R_[eye], last=L&&L[L.length-1];
-      const readout=`<span>${KRT.msg||""} ${KRT.phase==="tear"?"<b>tear film: blink twice, then keep the eyes open (Space ends)</b>":KRT.phase==="capture"?"<b>measuring: hold still</b>":KRT.phase==="analyse"?"<b>analysing…</b>":KRT.cam?"camera on: line up, then Measure":"camera off"}</span><span>${fmt("OD")}</span><span>${fmt("OS")}</span>`+
-        (last?`<span>last ${eye}: R ${last.R1}/${last.R2} mm · zone ${last.zone} mm · distance ${last.D} mm (${last.Dsrc}, WTW ${last.wtw}) · off-axis ${last.alpha}° · focus blur ${last.sigma} px · fit rms ${last.rms} mm · ${last.n} px · lag ${last.lag} ms · movement ${last.reg} px</span>`:"");
-      const warns=[]; if(last){ if(last.alpha>5) warns.push(`The eye was ${last.alpha}° off the camera's axis: centre it on the camera and measure again (above 5° the astigmatism reads less accurately).`);
-        if(last.sigma>3) warns.push(`The reflection was blurred (σ ${last.sigma} px): try a little further away.`); if(last.Dsrc!=="limbus") warns.push("The limbus wasn't found, so the distance was assumed: K values are rough."); }
-      if(!S.kcFr) warns.push("Uncalibrated: astigmatism and axis are good, but mean K depends on the camera's focal length. Calibrate once with an eye of known K (and its white-to-white).");
-      warns.push("Present full screen so the rings are centred on the camera. Experimental: compare with a keratometer before relying on it.");
-      const fig=(src,w,cap,mir)=>`<figure style="margin:0"><img src="${src}" style="width:${w}px${mir?";transform:scaleX(-1)":""}"><figcaption class="u" style="font-size:12px;max-width:${w}px">${cap}</figcaption></figure>`;
-      const tp=last&&last.topo, TB=ntR("κ").tear&&ntR("κ").tear[eye];
-      let chart=`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">`;
-      if(tp&&tp.img) chart+=`<figure style="margin:0"><img src="${tp.img}" style="width:280px"><img src="${tp.leg}" style="width:280px;display:block"><figcaption class="u" style="font-size:12px;max-width:280px">${eye} tangential (instantaneous) power, D; examiner's view; circles every 1 mm from the centre. Lower cornea only: the upper half reflects the bezel.</figcaption></figure>`;
-      if(KRT.dbg) chart+=fig(KRT.dbg.A,170,"Last attempt: average camera view (mirrored)",true)+fig(KRT.dbg.B,170,`Rings' reflection (bright = found; peak ${KRT.dbg.bm} levels)`,true);
-      if(TB&&TB.svg) chart+=`<figure style="margin:0">${TB.svg}<figcaption class="u" style="font-size:12px;max-width:320px">Tear film: share of the reflection distorted since the blink</figcaption></figure>`;
-      if(TB&&TB.map) chart+=fig(TB.map,170,"Where it broke up (red), last window",true);
-      chart+=`</div>`;
-      const topoLine=tp?`<span>${eye} topography (${tp.yMin}–${tp.yMax} mm from the centre, lower cornea): steepest inferior tangential ${tp.KtMax??"–"} vs central ${tp.KtC??"–"} → <b>${tp.tanSteep!=null?(tp.tanSteep>0?"+":"")+tp.tanSteep.toFixed(2):"–"} D</b>${tp.tanSteep>1.5?" (<b>localised inferior steepening</b>: keratoconus screen positive, experimental)":""} · axial inferior − central ${tp.infSteep!=null?(tp.infSteep>0?"+":"")+tp.infSteep.toFixed(2):"–"} D · cyl inner/outer zone ${tp.cylIn??"–"}/${tp.cylOut??"–"} D${tp.skew!=null?` · axis skew ${tp.skew}°${tp.skew>21?" (<b>skewed</b>)":""}`:""} · irregularity ${tp.irr??"–"} D${tp.irr>0.5?" (<b>irregular</b>)":""}</span>`:"";
-      const tearLine=TB?`<span>${eye} tear film: <b>${TB.nibut!=null?`NIBUT ${TB.nibut.toFixed(1)} s`:`no break-up in ${TB.open.toFixed(1)} s`}</b>${TB.nibut!=null&&TB.nibut<10?" (short: below 10 s)":""} · eyes open ${TB.open.toFixed(1)} s · ${TB.blinks} blink${TB.blinks===1?"":"s"} seen${TB.ended?` · ended by ${TB.ended}`:""}</span>`:"";
-      return {readout:readout+topoLine+tearLine,warns,chart,
-        eq:`screen: brightness ½(1 + cos(2πh/P − φ(t))), h = distance from the camera (mm), P = ${G.P.toFixed(0)} mm, between ${G.h0.toFixed(0)} and ${G.h1.toFixed(0)} mm (set from the distance found at the start: corneal zone 1.15–3.2 mm)
-φ(t) drifts out at ${KC_HZ} cycle/s for ${KC_SEG} s, then back: display–camera lag adds +ωτ one way and −ωτ the other, and cancels in the mean
-per pixel: I(t) = a + b·cos ωt + c·sin ωt (+ 2nd harmonic for camera gamma) → phase ψ = 2πh/P: which screen radius that pixel sees
-frames aligned for small head movements (Lucas–Kanade on the iris and limbus, where the pattern doesn't move)
-fit: h = a0 + a1·ρe + a3·ρe³ + (σ²/2)·∇²h, ρe = ρ·(1 − e1·cos2θ − e2·sin2θ), centre free; σ = focus blur from the pattern's edges
-off-axis: camera rotated to face the eye (homography); each h converted to the radius an on-axis screen would need
-radii: exact reflection off a sphere in each principal meridian, at the 3 mm zone: R = r such that ρ(h; R, D) matches
-distance D from the limbus: D = f·WTW/(2·r_limbus) − 2.5 mm; f = camera focal length in px (calibrated or from the field of view)
-K = 337.5 / R (mm)`,
-        opt:`<p>A keratometer measures the size of a reflected target in two meridians. This does the same with the screen as a Placido disc centred on the front camera, but instead of finding ring edges (which blur, and which the iris texture behind them shifts) it moves the pattern slowly and times each pixel's brightening: the timing says which point of the screen that pixel sees. That's immune to focus and iris pattern, and uses thousands of points.</p><p>Astigmatism and its axis come from the shape of the reflection and barely depend on the distance; in simulations with realistic blur, noise, iris texture, head movement and display lag, the cylinder vector error was about 0.07 D (median), 0.15 D (90th centile) with the eye centred, rising to about 0.2 D at 5–6° off-axis. Mean K depends on distance squared: the distance comes from the limbus (white-to-white), so a 0.4 mm WTW error is about 3 D. Typing the WTW from biometry, and calibrating the camera once with an eye of known K, are what make mean K usable.</p>`,
-        rows:`<tr><th>Corneal astigmatism</th><th>Notes</th></tr><tr><td>Steep axis 60–120°</td><td>With-the-rule (typical when young)</td></tr><tr><td>Steep axis 0–30° or 150–180°</td><td>Against-the-rule (increases with age)</td></tr><tr><td>Repeat SD of cylinder &gt; 0.4 D, or irregular fit</td><td>Tear film or surface irregularity: blink, re-measure</td></tr><tr><td>Inferior tangential steepening &gt; 1.5 D, irregularity &gt; 0.5 D, or axis skew &gt; 21°</td><td>Possible keratoconus or ectasia (experimental screen): refer for Pentacam/OCT topography</td></tr><tr><td>NIBUT &lt; 10 s</td><td>Unstable tear film (dry eye); repeat after the eye has rested</td></tr>`,
-        steps:`<li>Full screen. Set where the camera is (default: centred above the top edge) and the patient's white-to-white if known.</li><li>Press C: the rings appear around the camera and a live view of the eye shows in the far corner. Other eye covered; the patient looks straight into the camera lens, about ${G.Dt/10} cm away, room dim.</li><li>First time on a device: hold a ruler, put your eyes exactly 30 cm from the screen and press "I'm at 30 cm": that sets the camera's scale, so the distance reads right. (Calibrating with a known K later refines it.)</li><li>The live view shows a box on the chosen eye (OD/OS above) and the distance: get it to say "good" (9–20 cm), then press S. Hold still and don't blink for about 6 seconds while the rings drift out and back; the first second finds the eye wherever it is in the camera's view.</li><li>Measure 2–3 times per eye; the readout shows the mean and its spread, and the topography map of the last measurement.</li><li>Tear film: press T. The patient looks into the camera, blinks twice, then keeps the eyes open as long as comfortable (up to 22 s). It ends at the next blink, or press Space. NIBUT is the time from the blink until 5% of the reflection is distorted.</li>` }; } };
   try{ Object.assign(window.__thorTest=window.__thorTest||{},{HB2,hb2Start,hb2Resp,RP,rpStart,FD,fdStart,nflSector,nflPhi0,midgetSpacing,rpAnalyse}); }catch(e){}
-  try{ Object.assign(window.__thorTest,{QF,qcStart,qcResp,qcSummary,BVQ,bvVals,bvRules,bvFill,bvAns,KRT,kcSolve,kcTopo,kcTear,kcPhaseFit,kcPhaseMap,kcPhaseJoin,kcRegister,kcGeo,kcPattern,kcMean,kcCalibrate}); }catch(e){}
+  try{ Object.assign(window.__thorTest,{QF,qcStart,qcResp,qcSummary,BVQ,bvVals,bvRules,bvFill,bvAns,}); }catch(e){}
   // ---------------- visual field → ganglion cells (Harwerth) ----------------
   // Harwerth et al.: local ganglion cell count from perimetric sensitivity at each eccentricity (as used in Medeiros'
   // combined structure–function index), with the screen dB anchored to an age-normal HFA hill at the eye's own
@@ -7247,7 +6760,7 @@ ${cs?"letters 2.8° tall (the size of Pelli–Robson letters at 1 m); threshold 
       }
 
       else if(NT[m]){ const r_=NT[m].draw({W,H,dpr,dev,cx,cy0,d,k,vw,vh,eye,other,g,svg,stage,am})||{};
-        readout=r_.readout||""; if("μρφΨκ".includes(m)&&$("nflChart")) $("nflChart").innerHTML=r_.chart||""; eq=r_.eq||""; opt=r_.opt||""; rows=r_.rows||""; steps=r_.steps||""; const sw=scrSuspect(); if(sw) warns.push(sw); (r_.warns||[]).forEach(w=>warns.push(w)); }
+        readout=r_.readout||""; if("μρφΨ".includes(m)&&$("nflChart")) $("nflChart").innerHTML=r_.chart||""; eq=r_.eq||""; opt=r_.opt||""; rows=r_.rows||""; steps=r_.steps||""; const sw=scrSuspect(); if(sw) warns.push(sw); (r_.warns||[]).forEach(w=>warns.push(w)); }
       else if(m==="e"){ // eye movements
         const deg_=a=>d*Math.tan(a*Math.PI/180), Wt="#e8e8e8", typ=S.emType;
         const res=(S.emRes||{})[typ];
@@ -7428,7 +6941,7 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     for(let i=0;i<=10;i++){const t=document.createElement("div");t.style.cssText=`position:absolute;bottom:0;left:${i*10/k-1}px;width:2px;height:${i%5?10:20}px;background:currentColor`;r.appendChild(t);}
     try{ linkAfterDraw(); }catch(e){}
   }
-  function eyeLabel(m){ return {"Ψ":"Eye being tested","κ":"Eye being measured","μ":"Eye being tested","ρ":"Eye being tested","φ":"Eye being tested",w:"Eye being tested","5":"Eye being tested","6":"Eye being tested","7":"Eye being tested",z:"Eye being tested",g:"Eye being tested",i:"Eye being tested",t:"Eye being tested",x:"Eye being tested",k:"Eye being tested",m:"Eye being tested",s:"Eye being tested",o:"Eye being tested",a:"Eye being tested",v:"Eye being tested",c:"Eye being tested",d:"Eye being tested",r:"Suspected (worse) eye",O:"Eye being tested",J:"Eye being tested",T:"Maddox rod over",H:"Prism over",C:S.cyMethod==="dm"?"Red Maddox over":lensOverTxt()}[m] || lensOverTxt(); }
+  function eyeLabel(m){ return {"Ψ":"Eye being tested","μ":"Eye being tested","ρ":"Eye being tested","φ":"Eye being tested",w:"Eye being tested","5":"Eye being tested","6":"Eye being tested","7":"Eye being tested",z:"Eye being tested",g:"Eye being tested",i:"Eye being tested",t:"Eye being tested",x:"Eye being tested",k:"Eye being tested",m:"Eye being tested",s:"Eye being tested",o:"Eye being tested",a:"Eye being tested",v:"Eye being tested",c:"Eye being tested",d:"Eye being tested",r:"Suspected (worse) eye",O:"Eye being tested",J:"Eye being tested",T:"Maddox rod over",H:"Prism over",C:S.cyMethod==="dm"?"Red Maddox over":lensOverTxt()}[m] || lensOverTxt(); }
   function lensOverTxt(){ const n=LA().name; return n[0].toUpperCase()+n.slice(1)+" lens over"; }
   function pairTxt(){ const a=LA().name, b=LB().name; return a[0].toUpperCase()+a.slice(1)+"-"+b; }
   const setv=(id,v)=>{const e=$(id); if(e) e.value=String(v);};
@@ -8326,7 +7839,6 @@ accommodative demand at ${d6} m: ${(1/d6).toFixed(2)} D (vs 0.17 D at 6 m)`;
     "φ":()=>({run:FD.active,ans:true,start:"s",z:[[" ","I saw something"]],how:"Look at the cross. Tap whenever you see stripes or flicker."}),
     "Ψ":()=>({run:QF.active,ans:QF.phase==="show",start:"s",z:[["ArrowLeft","Stripes lean LEFT  \\"],["ArrowRight","Stripes lean RIGHT  /"]],how:"Look at the small cross. A faint striped patch appears: tap the left half if the stripes lean left (\\), the right half if they lean right (/). Guess when unsure."}),
     "β":()=>({run:BVQ.active,ans:BVQ.active,start:"s",z:[],keepX:true,x:CISS_A.map((a,i)=>[String(i),a]),how:"Some questions about reading and close work. Tap how often each one happens."}),
-    "κ":()=>({run:KRT.phase==="capture"||KRT.phase==="analyse"||KRT.phase==="tear",ans:false,start:"s",z:[],how:"Cover the other eye and look straight into the camera lens, about 13 cm away. Hold still and don't blink for 5 seconds while the rings drift."}),
     "6":()=>({run:MB.active,ans:MB.phase==="answer",start:"s",z:[],keepX:true,x:MB_PICS.map(([k,l])=>[k,k]),how:"Look at the dim dot. A bar flashes beside it (red, or on some flashes green or nothing: those are checks). Then tap the button for the picture that matches what you saw."}),
     "7":()=>({run:HB.active,ans:true,start:"s",v:1,z:[["ArrowUp","Centred on the dot"],["ArrowLeft","Off to the LEFT"],["ArrowRight","Off to the RIGHT"],["ArrowDown","Not seen"]],how:"Look at the black dot and rotate the tablet back and forth. Then tap a band, top to bottom: hourglass centred on the dot · centred to the left · centred to the right · not seen."}),
     y:()=>({run:VT.active,ans:VT.phase==="answer",start:"s",z:[["ArrowLeft","Top line LEFT"],["ArrowRight","Top line RIGHT"]],how:"Keep the dots single and look at the gap. After each jump two short lines flash: tap LEFT if the top one was left of the bottom one, RIGHT if it was right. Guess when unsure."}),
